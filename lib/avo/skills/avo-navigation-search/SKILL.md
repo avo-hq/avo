@@ -127,7 +127,7 @@ self.search = {
       query.ransack(first_name_cont: q, last_name_cont: q, email_cont: q, m: "or").result(distinct: false)
     when :association  # picker — tightest
       query.ransack(first_name_cont: q).result(distinct: false)
-    else               # :resource — the Index search bar
+    else               # :resource, :kanban, or no search_type
       query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false)
     end
   }
