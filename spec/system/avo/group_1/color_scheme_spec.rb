@@ -36,4 +36,23 @@ RSpec.describe "Color scheme", type: :system do
     system_scheme("light")
     expect(page).to have_css("html.scheme-auto:not(.dark)")
   end
+
+  it "uses the current scheme when a Turbo response contains older appearance settings" do
+    # Model a response rendered before the new preference has been persisted.
+    allow(Avo.configuration.appearance).to receive(:load_settings_block).and_return(-> { {color_scheme: "light"} })
+    allow(Avo.configuration.appearance).to receive(:save_settings_block).and_return(-> {})
+
+    visit "/admin/failed_to_load"
+    click_button "Dark", exact: true
+
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0];
+      document.addEventListener('turbo:load', () => done(), {once: true});
+      window.Turbo.visit("/admin/failed_to_load?theme_snapshot=second");
+    JS
+
+    expect(page).to have_current_path("/admin/failed_to_load?theme_snapshot=second")
+    expect(page).to have_css("html.scheme-dark.dark")
+    expect(page).to have_css('meta[name="color-scheme"][content="dark"]', visible: :all)
+  end
 end

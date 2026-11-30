@@ -85,6 +85,13 @@ document.addEventListener('turbo:frame-render', (e) => {
 })
 
 document.addEventListener('turbo:load', () => {
+  // Turbo replaces head metadata but preserves the active scheme on <html>.
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]')
+  if (schemeMeta) {
+    const scheme = ['light', 'dark'].find((value) => document.documentElement.classList.contains(`scheme-${value}`))
+    schemeMeta.content = scheme || 'light dark'
+  }
+
   // Badge visibility preference is restored pre-paint on <html> in
   // _color_theme_override.html.erb; the class persists across Turbo navigations.
   if (window.Avo?.configuration?.hotkeys?.enabled !== false) installHotkeys()
