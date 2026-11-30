@@ -5,6 +5,40 @@ RSpec.describe "Appearance overrides", type: :request do
 
   before { login_as admin_user }
 
+  describe "color-scheme metadata" do
+    {"light" => "light", "dark" => "dark", "auto" => "light dark"}.each do |scheme, content|
+      it "advertises #{content} for a saved #{scheme} preference" do
+        allow(Avo.configuration).to receive(:appearance).and_return(
+          Avo::Configuration::Appearance.new(
+            persistence: :database,
+            load_settings: -> { {color_scheme: scheme} }
+          )
+        )
+
+        get "/admin/failed_to_load"
+
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('meta[name="color-scheme"]')["content"]).to eq(content)
+      end
+    end
+
+    it "uses the locked scheme instead of the saved preference" do
+      allow(Avo.configuration).to receive(:appearance).and_return(
+        Avo::Configuration::Appearance.new(
+          scheme: :light,
+          lock: [:scheme],
+          persistence: :database,
+          load_settings: -> { {color_scheme: "dark"} }
+        )
+      )
+
+      get "/admin/failed_to_load"
+
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('meta[name="color-scheme"]')["content"]).to eq("light")
+    end
+  end
+
   context "when neither neutral_colors nor accent_colors is configured" do
     before do
       allow(Avo.configuration.appearance).to receive(:brand_css_overrides).and_return(nil)
