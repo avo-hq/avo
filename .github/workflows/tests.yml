@@ -429,6 +429,22 @@ jobs:
         run: |
           bin/rails db:create db:migrate
 
+      # Held at 157: Chrome 158 rejects the "*" origin Capybara 3.40 clears storage with after every spec
+      # (teamcapybara/capybara#2865). Drop this and the next step once a Capybara release fixes it.
+      - name: Install Chrome 157
+        env:
+          CHROME_DEB: https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_157.0.8103.78-1_amd64.deb
+          CHROME_SHA256: 4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/chrome.deb" "$CHROME_DEB"
+          echo "$CHROME_SHA256  $RUNNER_TEMP/chrome.deb" | sha256sum -c -
+          sudo apt-get update && sudo apt-get install --no-install-recommends --allow-downgrades -y "$RUNNER_TEMP/chrome.deb"
+          google-chrome --version
+
+      # The image's chromedriver matches its own Chrome, not 157, and Selenium Manager prefers one on PATH.
+      - name: Remove the runner's chromedriver
+        run: for driver in $(which -a chromedriver); do sudo rm -f "$driver"; done
+
       - name: Run tests
         id: run_tests
         run: bundle exec rspec spec/a11y
