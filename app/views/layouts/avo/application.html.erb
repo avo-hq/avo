@@ -4,6 +4,7 @@
 <html lang="<%= I18n.locale %>" dir="<%= text_direction %>" class="<%= class_names(*html_theme_classes) %>">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="<%= current_scheme.in?(%w[light dark]) ? current_scheme : "light dark" %>">
 
     <%# Exposes the resource's index path so the go-to-index hotkey can return to it from show/edit pages. %>
     <% if @resource.present? && action_name.in?(%w[show edit update]) %>
@@ -28,6 +29,7 @@
     <%= render partial: "avo/partials/javascript" %>
     <%= render partial: "avo/partials/appearance" %>
     <%= render partial: "avo/partials/pre_head" %>
+    <%= render partial: "avo/partials/color_theme_override" %>
     <%= stylesheet_link_tag "avo/dependencies", "data-turbo-track": "reload", as: "style" %>
     <%= render Avo::AssetManager::StylesheetComponent.new asset_manager: Avo.asset_manager %>
     <%= stylesheet_link_tag "avo/application", "data-turbo-track": "reload", as: "style" %>
@@ -45,7 +47,6 @@
 
     <%= render Avo::AssetManager::JavascriptComponent.new asset_manager: Avo.asset_manager %>
     <%= render partial: "avo/partials/head" %>
-    <%= render partial: "avo/partials/color_theme_override" %>
     <%= render partial: "avo/partials/sidebar_width_override" %>
 
     <%# appearance_overrides MUST render after the application stylesheet so its inline %>

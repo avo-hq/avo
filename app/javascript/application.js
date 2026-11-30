@@ -143,6 +143,8 @@ document.addEventListener('turbo:before-cache', () => {
 
 // Watch for live changes when the user has "auto" as the default setting.
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+  if (!document.documentElement.classList.contains('scheme-auto')) return
+
   const method = event.matches ? 'add' : 'remove'
 
   document.documentElement.classList[method]('dark')
