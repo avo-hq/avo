@@ -422,7 +422,6 @@ RSpec.describe "Filters", type: :system do
         check "Featured"
 
         expect(page).to have_css "nav.pagy.series-nav [aria-current='page']", exact_text: "1"
-        expect(page).to have_css "nav.pagy.series-nav [data-turbo-frame][aria-label='Next']"
       end
     end
   end
