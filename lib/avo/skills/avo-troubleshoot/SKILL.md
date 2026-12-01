@@ -81,7 +81,7 @@ grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 | Authorization suddenly denies everything (after upgrade) | `explicit_authorization` default flipped `false → true` in v4 | [↓](#authorization-suddenly-denies-everything) |
 | 500 on save / create / update / destroy | A **model** validation or exception surfaced by Avo — usually not an Avo bug | [↓](#500-on-save--create--update--destroy) |
 | 404 in the admin | `ActiveRecord::RecordNotFound`; Avo defers to Rails' 404 unless you rescue it | [↓](#404-in-the-admin) |
-| `No valid predicate for combinator` when filtering | `config.ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
+| `No valid predicate for combinator` when filtering | Ransack's `ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
 | `undefined method 'xxx_path'` inside an Avo block | Avo is a Rails engine — needs `main_app.` prefix | [↓](#url-helpers-blow-up-inside-avo-blocks) |
 | Index search box does nothing — the unfiltered rows stay | `self.search[:query]` returns an Array; the index needs a relation | [↓](#the-index-search-box-silently-does-nothing) |
 | License won't validate / status page errors | Key not set on the server; check the status page | [↓](#license-wont-validate) |
@@ -164,11 +164,13 @@ end
 
 ### `No valid predicate for combinator` when filtering
 
-The app has `config.ignore_unknown_conditions = false`. Set it to `true`:
+Ransack raises this when its `ignore_unknown_conditions` option is `false`. It is a Ransack setting, not an Avo one. Set it back to `true` (Ransack's default):
 
 ```ruby
-# config/initializers/avo.rb
-config.ignore_unknown_conditions = true
+# config/initializers/ransack.rb
+Ransack.configure do |config|
+  config.ignore_unknown_conditions = true
+end
 ```
 
 → `faq.html`
@@ -240,15 +242,15 @@ WebMock::NetConnectNotAllowedError:
   POST https://clerk-1.avohq.io/api/v4/licenses/check with body '...'
 ```
 
-**Cause:** Avo 4 verifies the license via an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment, including `test`. Avo 3 didn't make this request, so a suite that passed on v3 can start failing the moment you upgrade. WebMock/VCR `disable_net_connect!` blocks it. From `avo-licensing` 4.4.0 a failed check renders the "Temporarily unavailable" page on every Avo page, so request and system specs fail on that page instead of running on a silently invalid license.
+**Cause:** Avo 4 verifies the license via an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment, including `test`. Avo 3 didn't make this request, so a suite that passed on v3 can start failing the moment you upgrade. When both clerk hosts fail, Avo sends a report (license key redacted) to `reports.avohq.io`. WebMock/VCR `disable_net_connect!` blocks these requests. From `avo-licensing` 4.4.0 a failed check renders the "Temporarily unavailable" page on every Avo page, so request and system specs fail on that page instead of running on a silently invalid license.
 
-**Fix:** add the two hosts to your **existing** allow list — don't replace the call and lose your other options:
+**Fix:** add the clerk hosts and `reports.avohq.io` to your **existing** allow list — don't replace the call and lose your other options:
 
 ```ruby
 # spec/rails_helper.rb, spec/spec_helper.rb, or test/test_helper.rb
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # add to whatever is already here
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # add to whatever is already here
 )
 ```
 
@@ -256,7 +258,7 @@ VCR equivalent:
 
 ```ruby
 VCR.configure do |config|
-  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io"
+  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"
 end
 ```
 
