@@ -407,7 +407,8 @@ RSpec.describe "Filters", type: :system do
   end
 
   describe "pagination resets when filters change" do
-    let!(:published_posts) { create_list(:post, 40, published_at: rand((DateTime.now - 3.months)..DateTime.now)) }
+    # Featured so the filtered list still has a page 3 to stay on if the reset breaks.
+    let!(:published_posts) { create_list(:post, 40, is_featured: true, published_at: rand((DateTime.now - 3.months)..DateTime.now)) }
     let!(:unpublished_post) { create :post, name: "Unpublished post", published_at: nil }
     let(:url) { "/admin/resources/posts?view_type=table&per_page=12" }
 
@@ -420,13 +421,8 @@ RSpec.describe "Filters", type: :system do
         wait_for_loaded
         check "Featured"
 
-        expect(page).to have_css "[data-turbo-frame][aria-label='Next']"
-        expect(page).to have_css "[data-turbo-frame][aria-label='Previous']"
-
-        within("nav.pagy.series-nav") do
-          expect(find("[aria-current='page']")).to have_text "1"
-          expect(find("[aria-current='page']")).not_to have_text "2"
-        end
+        expect(page).to have_css "nav.pagy.series-nav [aria-current='page']", exact_text: "1"
+        expect(page).to have_css "nav.pagy.series-nav [data-turbo-frame][aria-label='Next']"
       end
     end
   end
