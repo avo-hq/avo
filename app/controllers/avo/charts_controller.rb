@@ -1,7 +1,6 @@
-require_dependency "avo/base_controller"
 
 module Avo
-  class ChartsController < BaseController
+  class ChartsController < Avo::BaseController
     # A chart summarizes the resource's index, or on an association page the association's panel,
     # which `association_scope` authorizes.
     before_action -> { authorize_action @resource.model_class, :index }, unless: :is_associated_summary

@@ -1,7 +1,6 @@
-require_dependency "avo/application_controller"
 
 module Avo
-  class SearchController < ApplicationController
+  class SearchController < Avo::ApplicationController
     include Rails.application.routes.url_helpers
     include ActionView::Helpers::TextHelper
 
