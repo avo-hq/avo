@@ -1,4 +1,3 @@
-
 module Avo
   class ActionsController < Avo::ApplicationController
     before_action :set_resource_name, :set_resource

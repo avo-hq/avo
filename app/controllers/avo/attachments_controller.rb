@@ -1,4 +1,3 @@
-
 module Avo
   class AttachmentsController < Avo::ApplicationController
     before_action :set_resource_name, only: [:destroy, :create]

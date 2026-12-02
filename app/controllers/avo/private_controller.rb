@@ -1,4 +1,3 @@
-
 module Avo
   class PrivateController < Avo::ApplicationController
     before_action :authenticate_developer_or_admin!

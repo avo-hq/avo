@@ -1,4 +1,3 @@
-
 module Avo
   class ChartsController < Avo::BaseController
     # A chart summarizes the resource's index, or on an association page the association's panel,

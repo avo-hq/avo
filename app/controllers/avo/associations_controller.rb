@@ -1,4 +1,3 @@
-
 module Avo
   class AssociationsController < Avo::BaseController
     before_action :set_record, only: [:show, :index, :new, :create, :destroy]

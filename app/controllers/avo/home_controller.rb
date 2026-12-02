@@ -1,4 +1,3 @@
-
 module Avo
   class HomeController < Avo::ApplicationController
     def index

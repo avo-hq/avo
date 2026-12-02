@@ -1,4 +1,3 @@
-
 module Avo
   class BaseController < Avo::ApplicationController
     include Avo::Concerns::FiltersSessionHandler

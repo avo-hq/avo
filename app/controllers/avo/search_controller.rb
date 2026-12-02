@@ -1,4 +1,3 @@
-
 module Avo
   class SearchController < Avo::ApplicationController
     include Rails.application.routes.url_helpers
