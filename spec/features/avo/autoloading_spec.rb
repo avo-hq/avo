@@ -32,6 +32,20 @@ RSpec.describe "Avo autoloading" do
       expect(::ApplicationController).not_to eq(Avo::ApplicationController)
     end
 
+    # Under Zeitwerk a bare superclass still resolves to Avo's class, so the
+    # superclass checks below cannot catch one. Check the source instead.
+    it "fully qualifies every controller superclass" do
+      offenders = Dir.glob(Avo::Engine.root.join("app", "controllers", "avo", "**", "*.rb")).select do |path|
+        File.foreach(path).any? { |line| line.match?(/^\s*class \w+ < (Application|Base)Controller\b/) }
+      end
+
+      relative = offenders.map { |path| Pathname.new(path).relative_path_from(Avo::Engine.root).to_s }
+
+      expect(relative).to be_empty,
+        "Use Avo::ApplicationController or Avo::BaseController as the superclass:\n" \
+        "#{relative.map { |path| "  #{path}" }.join("\n")}"
+    end
+
     {
       "Avo::ActionsController" => "Avo::ApplicationController",
       "Avo::AttachmentsController" => "Avo::ApplicationController",
@@ -41,6 +55,7 @@ RSpec.describe "Avo autoloading" do
       "Avo::MediaLibraryController" => "Avo::ApplicationController",
       "Avo::PrivateController" => "Avo::ApplicationController",
       "Avo::SearchController" => "Avo::ApplicationController",
+      "Avo::SiteDataController" => "Avo::ApplicationController",
       "Avo::ArrayController" => "Avo::BaseController",
       "Avo::AssociationsController" => "Avo::BaseController",
       "Avo::ChartsController" => "Avo::BaseController",
