@@ -1,7 +1,7 @@
 <%= content_tag :div, id: resource_body_content_id(@resource) do %>
   <%= render Avo::SearchOverlayComponent.new %>
 
-  <% if @resources.present? %>
+  <% if render_view_type? %>
     <div class="relative mt-0 flex w-full flex-1">
       <%= render(@resource.resolve_component(specific_view_component).new(
         resources: @resources,

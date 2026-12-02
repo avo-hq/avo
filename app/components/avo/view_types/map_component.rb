@@ -7,6 +7,8 @@ class Avo::ViewTypes::MapComponent < Avo::ViewTypes::BaseViewTypeComponent
 
   delegate :js_map, to: :helpers
 
+  def self.renders_without_records? = true
+
   def grid_layout_classes
     return unless render_table?
 
@@ -106,6 +108,6 @@ class Avo::ViewTypes::MapComponent < Avo::ViewTypes::BaseViewTypeComponent
   end
 
   def resource_mappable?
-    map_options[:record_marker].present? || map_options[:extra_markers].present? || @resources.first.record.respond_to?(:coordinates)
+    map_options[:record_marker].present? || map_options[:extra_markers].present? || @resources.first&.record.respond_to?(:coordinates)
   end
 end
