@@ -516,7 +516,7 @@ module Avo
       @locale || I18n.default_locale
     end
 
-    # The locales the profile-menu language picker offers, as strings.
+    # The locales the top-navbar language picker offers, as strings.
     #   true  -> the app's I18n.available_locales that Avo ships (or the app adds) an `avo` tree for, sorted by code
     #   false -> none
     #   array -> exactly those, in that order, minus any the app does not enable
