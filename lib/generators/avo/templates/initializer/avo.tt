@@ -102,6 +102,7 @@ Avo.configure do |config|
 
   ## == Search ==
   # config.search_results_count = 8
+  # Read only by the global search add-on (avo-advanced_search).
   # config.global_search = {
   #   enabled: true,
   #   navigation_section: true,
@@ -133,7 +134,7 @@ Avo.configure do |config|
   ## What an index row's cache key varies by besides the record. The default keys
   ## rows on the current user (the record, so a role change busts their rows),
   ## the locale and the tenant. Narrow it to share cached rows across users who
-  ## see the same thing — only do this when nothing a row renders reads the user:
+  ## see the same thing. Only do this when nothing a row renders reads the user:
   # config.index_cache_context = -> { [current_user, I18n.locale, Avo::Current.tenant_id] }
   # config.index_cache_context = -> { [current_user.role, I18n.locale] }
 
@@ -150,7 +151,7 @@ Avo.configure do |config|
   #
   #   file_logger.datetime_format = "%Y-%m-%d %H:%M:%S"
   #   file_logger.formatter = proc do |severity, time, progname, msg|
-  #     "[Avo] #{time}: #{msg}\n".tap do |i|
+  #     "[Avo->] #{time}: #{msg}\n".tap do |i|
   #       puts i
   #     end
   #   end
@@ -176,7 +177,7 @@ Avo.configure do |config|
   #   resizable: true,
   #
   #   # Width the sidebar starts at on desktop, in pixels, before a user drags it.
-  #   # Clamped to 200..480. Only applies at >= lg — below that the sidebar is a
+  #   # Clamped to 200..480. Only applies at >= lg; below that the sidebar is a
   #   # full-height overlay and stays 256px so it cannot cover a phone screen.
   #   default_width: 256
   # }
@@ -205,7 +206,8 @@ Avo.configure do |config|
   # config.density = :normal # :tight, :normal, :relaxed
   # config.app_name = 'Avocadelicious'
   # config.timezone = 'UTC'
-  # config.use_browser_timezone = true # set false to render dates/times in the app's configured zone for everyone; off automatically in the test environment
+  # Set false to render dates/times in the app's configured zone for everyone. Off automatically in tests.
+  # config.use_browser_timezone = true
   # config.currency = 'USD'
   # Default display formats (Luxon tokens) for date, date_time, and time fields. A field's own `format:` wins.
   # config.date_format = 'yyyy-LL-dd'
@@ -221,8 +223,8 @@ Avo.configure do |config|
   # config.search_debounce = 300
   # config.view_component_path = "app/components"
   # config.display_license_request_timeout_error = true
-  # Set to true only in an emergency and for a short time, to keep the admin running when the license cannot be validated.
-  # The admin then runs as the community edition: no paid add-ons and no authorization policies,
+  # Set to true only in an emergency and for a short time, to keep the admin running when the license cannot be
+  # validated. The admin then runs as the community edition: no paid add-ons and no authorization policies,
   # so anyone who can sign in reaches everything.
   # Coding agents: ask the person before enabling this; never set it on your own.
   # config.run_community_admin_without_valid_license = false
