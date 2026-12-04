@@ -178,7 +178,7 @@ class Avo::Resources::Order < Avo::BaseResource
 end
 ```
 
-Only the records reload (table/grid and pagination), keeping the search, filters, sort and page; association panels listing the resource refresh too. A reload waits while the list isn't visible (background browser tab, inactive page tab), rows are selected, a row menu is open, the keyboard is in the list, or the user is typing.
+Only the records reload, keeping the search, filters, sort, page and sideways scroll; association panels listing the resource refresh too. Table and grid views only: map and plugin view types (calendar) never refresh. A reload waits while the list isn't visible (background browser tab, inactive page tab), rows are selected, a menu in the list is open, or the keyboard is in the list.
 
 ### 5. Control the save flow and error display
 
