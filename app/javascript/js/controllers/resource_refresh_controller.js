@@ -1,12 +1,11 @@
 import { Controller } from '@hotwired/stimulus'
-import { get } from '@rails/request.js'
+import { Turbo } from '@hotwired/turbo-rails'
 
-const TYPING_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable]'
+// How far a wide table was scrolled sideways, handed from a list to the one its reload puts in its place.
+const scrollPositions = new Map()
 
-// Reloads an index's records every few seconds, for resources that set `index_refresh_every`.
-// It asks for the list the way the search does, so the server answers with a Turbo Stream that replaces
-// this element. The new element schedules the next reload, and a reload still on its way when the element
-// goes (a search or a navigation replaced it) is dropped, so it can't put back an older list.
+// Reloads an index's records for resources that set `index_refresh_every`. The server answers the way it answers
+// a search, by replacing this element, and a reload still on its way when the element goes is dropped.
 export default class extends Controller {
   static values = { url: String, interval: Number }
 
@@ -15,39 +14,45 @@ export default class extends Controller {
   #abortController = null
 
   connect() {
+    this.#restoreScroll()
     this.#schedule()
   }
 
   disconnect() {
     clearTimeout(this.#timer)
     this.#abortController?.abort()
+    // A tooltip whose trigger goes while it's hovered never gets its mouseleave, so it would stay on screen.
+    this.element.querySelectorAll('[has-data-tippy]').forEach((element) => element._tippy?.hide())
   }
 
   // Private
 
   async #refresh() {
-    if (this.#shouldWait) {
-      this.#schedule()
+    if (!this.#shouldWait) {
+      this.#abortController = new AbortController()
 
-      return
+      try {
+        const response = await fetch(this.urlValue, {
+          headers: {
+            Accept: 'text/vnd.turbo-stream.html',
+            'X-Search-Request': 'resource-search-controller',
+            'X-Index-Refresh': 'true',
+          },
+          signal: this.#abortController.signal,
+        })
+        const stream = await response.text()
+
+        // Asked again, because the user may have started something while the reload was on its way.
+        if (response.ok && response.headers.get('Content-Type')?.startsWith('text/vnd.turbo-stream.html') && !this.#shouldWait) {
+          scrollPositions.set(this.element.id, this.#scrollers.map((scroller) => scroller.scrollLeft))
+          Turbo.renderStreamMessage(stream)
+        }
+      } catch {
+        // A failed or dropped reload leaves the list as it is.
+      }
     }
 
-    this.#abortController = new AbortController()
-
-    try {
-      await get(this.urlValue, {
-        responseKind: 'turbo-stream',
-        headers: {
-          Accept: 'text/vnd.turbo-stream.html',
-          'X-Search-Request': 'resource-search-controller',
-        },
-        signal: this.#abortController.signal,
-      })
-    } catch {
-      // A failed or dropped reload leaves the list as it is.
-    }
-
-    // When the reload worked, this element was replaced and its replacement scheduled the next one.
+    // The replacement schedules its own reload, and this one is cleared when this element goes.
     if (this.element.isConnected) this.#schedule()
   }
 
@@ -56,16 +61,26 @@ export default class extends Controller {
     this.#timer = setTimeout(() => this.#refresh(), this.intervalValue)
   }
 
-  // The reload waits for the next turn while nobody would see it (the browser tab is in the background, or the
-  // list sits in an inactive tab of the page), and while replacing the list would throw away what the user is
-  // doing with it: rows are selected, a row menu is open, the keyboard is moving through the list, or the user
-  // is typing (a search, a filter, an action's fields).
+  #restoreScroll() {
+    const positions = scrollPositions.get(this.element.id) ?? []
+    scrollPositions.delete(this.element.id)
+
+    this.#scrollers.forEach((scroller, index) => {
+      if (positions[index] !== undefined) scroller.scrollLeft = positions[index]
+    })
+  }
+
+  get #scrollers() {
+    return [...this.element.querySelectorAll('.card__wrapper')]
+  }
+
+  // Nobody would see the reload, or it would throw away what the user is doing with the list: selected rows, an
+  // open menu, the keyboard moving through it. Text fields match :focus-visible however they were focused.
   get #shouldWait() {
     return document.hidden
       || this.element.getClientRects().length === 0
       || this.#hasSelectedRecords
-      || this.element.querySelector('dialog[open], :focus-visible') !== null
-      || document.activeElement?.matches(TYPING_SELECTOR) === true
+      || this.element.querySelector('dialog[open], :popover-open, :focus-visible') !== null
   }
 
   get #hasSelectedRecords() {

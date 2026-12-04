@@ -16,10 +16,11 @@ class Avo::ResourceListingComponent < Avo::BaseComponent
     Avo.view_type_manager.component_for(@resource.view_type)
   end
 
-  # A resource with `index_refresh_every` reloads this list on a timer. The URL is the request that rendered it
-  # (the page, the association panel's frame or the last search), so a reload keeps the search, filters, sorting
-  # and page the user is looking at.
+  # The URL is the request that drew this list (the page, a panel's frame, the last search), so a reload keeps what
+  # the user is looking at. Other view types keep state a reload would lose, like a map's zoom or a calendar's period.
   def refresh_data_attributes
+    return {} unless @resource.view_type.to_s.in?(%w[table grid])
+
     interval = @resource.index_refresh_interval(parent_record: @parent_record, parent_resource: @parent_resource)
     return {} if interval.nil?
 

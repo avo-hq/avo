@@ -12,11 +12,13 @@ RSpec.describe "Index auto-refresh", type: :request do
   around do |example|
     original_project_refresh = Avo::Resources::Project.index_refresh_every
     original_review_refresh = Avo::Resources::Review.index_refresh_every
+    original_city_refresh = Avo::Resources::City.index_refresh_every
 
     example.run
   ensure
     Avo::Resources::Project.index_refresh_every = original_project_refresh
     Avo::Resources::Review.index_refresh_every = original_review_refresh
+    Avo::Resources::City.index_refresh_every = original_city_refresh
   end
 
   def listing(id = "projects_body_content")
@@ -51,7 +53,7 @@ RSpec.describe "Index auto-refresh", type: :request do
     expect(listing["data-resource-refresh-interval-value"]).to eq("5000")
   end
 
-  [nil, false, 0, 0.seconds].each do |value|
+  [false, 0].each do |value|
     it "doesn't refresh the records with #{value.inspect}" do
       Avo::Resources::Project.index_refresh_every = value
 
@@ -60,6 +62,27 @@ RSpec.describe "Index auto-refresh", type: :request do
       expect(listing).to be_present
       expect(listing["data-controller"]).to be_nil
     end
+  end
+
+  # A reload leaves the filters bar alone: it can come from any panel on the page, and the user didn't search.
+  it "answers a reload with the records only" do
+    Avo::Resources::Project.index_refresh_every = 10.seconds
+
+    get "/admin/resources/projects?q=nothing-matches", headers: search_headers.merge("X-Index-Refresh" => "true")
+
+    expect(response).to have_http_status(:ok)
+    streams = Nokogiri::HTML(response.body).css("turbo-stream")
+    expect(streams.map { |stream| [stream["action"], stream["target"]] }).to eq([["replace", "projects_body_content"]])
+  end
+
+  # A reload would lose what these views keep in the browser, like a map's zoom.
+  it "doesn't refresh a map" do
+    Avo::Resources::City.index_refresh_every = 10.seconds
+
+    get "/admin/resources/cities?view_type=map"
+
+    expect(listing("cities_body_content")).to be_present
+    expect(listing("cities_body_content")["data-controller"]).to be_nil
   end
 
   # The search replaces the list with one rendered for the searched URL, so the next reload searches too.

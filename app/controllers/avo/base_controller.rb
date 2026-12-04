@@ -69,17 +69,22 @@ module Avo
               actions: @actions
             }
 
-            render turbo_stream: [
+            streams = [
               turbo_stream.replace(helpers.resource_body_content_id(@resource)) do
                 Avo::Current.view_context.render Avo::ResourceListingComponent.new(
                   **common_args,
                   turbo_frame: params[:turbo_frame],
                   index_params: @index_params
                 )
-              end,
-              # used to show/hide the filters button and bar
-              has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources")
+              end
             ]
+            # Shows or hides the filters button and bar. A timed reload can come from any panel on the page, so it
+            # leaves them as the page drew them.
+            unless request.headers["X-Index-Refresh"]
+              streams << (has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources"))
+            end
+
+            render turbo_stream: streams
           end
         end
       end
