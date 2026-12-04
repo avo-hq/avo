@@ -141,6 +141,7 @@ nl:
     hide_content: Inhoud verbergen
     home: Startpagina
     image_preview: Afbeeldingsvoorbeeld
+    item_cant_be_blank: "%{item} moet opgegeven zijn"
     key_value_field:
       add_row: Rij toevoegen
       delete_row: Rij verwijderen

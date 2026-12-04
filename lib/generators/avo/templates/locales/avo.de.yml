@@ -141,6 +141,7 @@ de:
     hide_content: Inhalt ausblenden
     home: Startseite
     image_preview: Bildvorschau
+    item_cant_be_blank: "%{item} muss ausgefüllt werden"
     key_value_field:
       add_row: Zeile hinzufügen
       delete_row: Zeile löschen

@@ -146,6 +146,7 @@ ro:
     hide_content: Ascunde conținutul
     home: Acasă
     image_preview: Previzualizare imagine
+    item_cant_be_blank: "%{item} nu poate fi gol"
     key_value_field:
       add_row: Adaugă rând
       delete_row: Șterge rând

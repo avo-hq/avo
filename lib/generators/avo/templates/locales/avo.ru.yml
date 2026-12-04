@@ -145,6 +145,7 @@ ru:
     hide_content: Скрыть содержимое
     home: Главная
     image_preview: Предпросмотр изображения
+    item_cant_be_blank: "%{item} не может быть пустым"
     key_value_field:
       add_row: Добавить строку
       delete_row: Удалить строку

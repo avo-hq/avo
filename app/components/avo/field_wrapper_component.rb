@@ -129,7 +129,27 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
 
     add_resizable_editor_attributes(attributes) if @view.form? && @field.resizable_editor?
 
+    attributes[:action_target] = "requiredField" if required_on_action_form?
+
     attributes
+  end
+
+  def required?
+    return @required if defined?(@required)
+
+    @required = on_edit? && @field.is_required?
+  end
+
+  # An action runs straight from its modal, with no record validations to stop it, so the form holds back the submit.
+  # Only an explicit `required` counts: an inferred one guards saving the record, which an action never does.
+  def required_on_action_form?
+    return false if @action.nil? || @field.required.nil?
+
+    required? && !@field.is_readonly? && !@field.is_disabled?
+  end
+
+  def blank_error_message
+    I18n.t("avo.item_cant_be_blank", item: label)
   end
 
   def stacked?

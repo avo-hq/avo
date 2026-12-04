@@ -145,6 +145,7 @@ pl:
     hide_content: Ukryj zawartość
     home: Strona główna
     image_preview: Podgląd obrazu
+    item_cant_be_blank: "%{item} nie może być puste"
     key_value_field:
       add_row: Dodaj wiersz
       delete_row: Usuń wiersz

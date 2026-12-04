@@ -143,6 +143,7 @@ nn:
     hide_content: Skjul innhald
     home: Heim
     image_preview: Førehandsvising av bilete
+    item_cant_be_blank: "%{item} kan ikkje vere tom"
     key_value_field:
       add_row: Legg til rad
       delete_row: Slett rad

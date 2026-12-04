@@ -143,6 +143,7 @@ pt:
     hide_content: Esconder conteúdo
     home: Início
     image_preview: Pré-visualização da imagem
+    item_cant_be_blank: "%{item} não pode estar em branco"
     key_value_field:
       add_row: Adicionar linha
       delete_row: Apagar linha
