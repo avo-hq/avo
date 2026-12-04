@@ -30,6 +30,11 @@ class Avo::ResourceListingComponent < Avo::BaseComponent
     }
   end
 
+  # `try` because plugin view types are not required to inherit from BaseViewTypeComponent.
+  def render_view_type?
+    @resources.present? || specific_view_component.try(:renders_without_records?)
+  end
+
   def paginator_component
     Avo::PaginatorComponent.new(
       pagy: @pagy,

@@ -132,6 +132,7 @@ fr:
         navigate: Naviguer
         press: Appuyez sur
         select: Sélectionner
+      press_enter_to_search: Appuyez sur Entrée pour rechercher
       results:
         count_of_total: "%{count} sur %{total}"
       search_results: Résultats de recherche
@@ -142,6 +143,7 @@ fr:
     hide_content: Cacher le contenu
     home: Accueil
     image_preview: Aperçu de l'image
+    item_cant_be_blank: "%{item} doit être rempli(e)"
     key_value_field:
       add_row: Ajouter une ligne
       delete_row: Supprimer une ligne

@@ -130,6 +130,7 @@ de:
         navigate: Navigieren
         press: Drücken Sie
         select: Auswählen
+      press_enter_to_search: Drücken Sie die Eingabetaste, um zu suchen
       results:
         count_of_total: "%{count} von %{total}"
       search_results: Suchergebnisse
@@ -140,6 +141,7 @@ de:
     hide_content: Inhalt ausblenden
     home: Startseite
     image_preview: Bildvorschau
+    item_cant_be_blank: "%{item} muss ausgefüllt werden"
     key_value_field:
       add_row: Zeile hinzufügen
       delete_row: Zeile löschen

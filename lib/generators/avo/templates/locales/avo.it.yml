@@ -130,6 +130,7 @@ it:
         navigate: Naviga
         press: Premi
         select: Seleziona
+      press_enter_to_search: Premi Invio per cercare
       results:
         count_of_total: "%{count} di %{total}"
       search_results: Risultati della ricerca
@@ -140,6 +141,7 @@ it:
     hide_content: Nascondi contenuto
     home: Home
     image_preview: Anteprima immagine
+    item_cant_be_blank: "%{item} non può essere lasciato in bianco"
     key_value_field:
       add_row: Aggiungi riga
       delete_row: Elimina riga

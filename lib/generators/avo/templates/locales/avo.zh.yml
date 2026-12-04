@@ -130,6 +130,7 @@ zh:
         navigate: 导航
         press: 按
         select: 选择
+      press_enter_to_search: 按 Enter 键搜索
       results:
         count_of_total: "%{count} / %{total}"
       search_results: 搜索结果
@@ -140,6 +141,7 @@ zh:
     hide_content: 隐藏内容
     home: 主页
     image_preview: 图片预览
+    item_cant_be_blank: "%{item}不能为空"
     key_value_field:
       add_row: 添加行
       delete_row: 删除行

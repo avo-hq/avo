@@ -132,6 +132,7 @@ ua:
         navigate: Навігація
         press: Press
         select: Вибрати
+      press_enter_to_search: Натисніть Enter для пошуку
       results:
         count_of_total: "%{count} of %{total}"
       search_results: Результати пошуку
@@ -142,6 +143,7 @@ ua:
     hide_content: Приховати вміст
     home: Головна
     image_preview: Попередній перегляд зображення
+    item_cant_be_blank: "%{item} не може бути порожнім"
     key_value_field:
       add_row: Додати рядок
       delete_row: Видалити рядок

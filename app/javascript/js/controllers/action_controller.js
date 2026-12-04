@@ -1,8 +1,11 @@
 import { Controller } from '@hotwired/stimulus'
 import { clearSelections } from '../index_state'
 
+// Trix, Tiptap and the tags field edit a contenteditable element.
+const INTERACTIVE_CONTROLS = 'input:not([type="hidden"]), select, textarea, [contenteditable]:not([contenteditable="false"])'
+
 export default class extends Controller {
-  static targets = ['resourceIds', 'form', 'selectedAll', 'indexQuery']
+  static targets = ['resourceIds', 'form', 'selectedAll', 'indexQuery', 'requiredField']
 
   static values = {
     confirmation: Boolean,
@@ -10,9 +13,6 @@ export default class extends Controller {
   }
 
   connect() {
-    // Once an action runs on the selection, coming back to the index shouldn't select those rows again.
-    this.formTarget.addEventListener('submit', () => clearSelections(this.resourceNameValue))
-
     if (this.resourceIdsTarget.value === '') {
       this.resourceIdsTarget.value = this.resourceIds
     }
@@ -30,6 +30,94 @@ export default class extends Controller {
     } else {
       this.formTarget.requestSubmit()
     }
+  }
+
+  submit(event) {
+    // Without the confirmation modal the user never sees the fields, so there's nothing for them to fill in.
+    if (this.confirmationValue && !this.validateRequiredFields()) {
+      event.preventDefault()
+
+      return
+    }
+
+    // Once an action runs on the selection, coming back to the index shouldn't select those rows again.
+    clearSelections(this.resourceNameValue)
+  }
+
+  validateRequiredFields() {
+    const emptyFields = this.requiredFieldTargets.filter((field) => this.requiredFieldApplies(field) && !this.requiredFieldFilled(field))
+
+    this.requiredFieldTargets.forEach((field) => this.toggleRequiredFieldError(field, emptyFields.includes(field)))
+
+    if (emptyFields.length === 0) {
+      return true
+    }
+
+    this.interactiveControls(emptyFields[0])[0]?.focus()
+
+    return false
+  }
+
+  clearFilledRequiredFields() {
+    this.requiredFieldTargets.forEach((field) => {
+      if (this.requiredFieldFilled(field)) {
+        this.toggleRequiredFieldError(field, false)
+      }
+    })
+  }
+
+  // A field the user can't see or change can't hold back the submit.
+  requiredFieldApplies(field) {
+    return field.getClientRects().length > 0 && this.submittedControls(field).length > 0
+  }
+
+  requiredFieldFilled(field) {
+    const controls = this.submittedControls(field)
+    // Rails pairs every checkbox with a hidden input that always sends a value, so only a checked choice counts.
+    const choices = controls.filter((control) => control.type === 'checkbox' || control.type === 'radio')
+
+    if (choices.length > 0) {
+      return choices.some((control) => control.checked)
+    }
+
+    // Rails keeps the last value of a repeated name, as when a search box shares its name with the id it picks.
+    const lastOfEachName = controls.filter((control, index) => control.name.endsWith('[]') || controls.findLastIndex((other) => other.name === control.name) === index)
+
+    return lastOfEachName.some((control) => {
+      if (control.tagName === 'SELECT') {
+        return [...control.selectedOptions].some((option) => option.value !== '')
+      }
+
+      return control.value.trim() !== ''
+    })
+  }
+
+  toggleRequiredFieldError(field, invalid) {
+    const error = field.querySelector('[data-action-target~="requiredFieldError"]')
+
+    if (error) {
+      error.hidden = !invalid
+    }
+
+    this.interactiveControls(field).forEach((control) => {
+      control.classList.toggle('input-field--error', invalid)
+
+      if (invalid) {
+        control.setAttribute('aria-invalid', 'true')
+      } else {
+        control.removeAttribute('aria-invalid')
+      }
+    })
+  }
+
+  // The inputs that become the action's params. Others inside a field, like Trix's link box, don't count.
+  submittedControls(field) {
+    return [...field.querySelectorAll('input[name^="fields["], select[name^="fields["], textarea[name^="fields["]')].filter((control) => !control.disabled)
+  }
+
+  // What the user sees and edits. A date field submits a hidden input and shows another one.
+  interactiveControls(field) {
+    return [...field.querySelectorAll(INTERACTIVE_CONTROLS)].filter((control) => !control.disabled && control.getClientRects().length > 0)
   }
 
   get resourceIds() {

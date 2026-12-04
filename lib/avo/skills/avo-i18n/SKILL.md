@@ -10,7 +10,7 @@ metadata:
 
 # Avo i18n (Localization)
 
-Avo rides on Rails' `I18n`, so localizing the admin is mostly YAML plus a handful of translation-key hooks. Avo ships **19 locale files** (`avo.en.yml` and 18 others) **bundled inside the gem** and auto-loads them into `I18n` — so `bin/rails avo:install` does **not** copy them into the app. Two moving parts do all the work: **translation keys** that map a resource/action/field to a spot in the YAML tree (`self.translation_key`, `translation_key:`), and **the active locale** that decides which language renders (`config.locale`, the locale selector, the `force_locale` param). Everything else — the label cascade, RTL, button labels — falls out of those two.
+Avo rides on Rails' `I18n`, so localizing the admin is mostly YAML plus a handful of translation-key hooks. Avo ships **19 locale files** (`avo.en.yml` and 18 others) **bundled inside the gem** and auto-loads them into `I18n` — so `bin/rails generate avo:install` does **not** copy them into the app. Two moving parts do all the work: **translation keys** that map a resource/action/field to a spot in the YAML tree (`self.translation_key`, `translation_key:`), and **the active locale** that decides which language renders (`config.locale`, the locale selector, the `force_locale` param). Everything else — the label cascade, RTL, button labels — falls out of those two.
 
 ## Docs
 
@@ -241,7 +241,7 @@ Avo.configure do |config|
 end
 ```
 
-Each user can pick their own language from the language picker in the top navbar, beside the appearance switcher. The choice lives in a per-browser cookie (`avo.locale`), so it never affects other users. `config.locale_selector` controls it: `true` (default) lists every `I18n.available_locales` entry Avo has translations for, `false` hides it, and an array (`[:en, :ro, :de]`) lists exactly those. It hides itself when fewer than two locales resolve. Precedence per request: `force_locale` > `set_locale` (deprecated) > the selector cookie > `config.locale`.
+Each user can pick their own language from the language picker in the top navbar, beside the appearance switcher. The choice lives in a per-browser cookie (`avo.locale`), so it never affects other users, and it is not saved on the user record: the same person on another browser or device starts from the default locale again. `config.locale_selector` controls it: `true` (default) lists every `I18n.available_locales` entry Avo has translations for, `false` hides it, and an array (`[:en, :ro, :de]`) lists exactly those. It hides itself when fewer than two locales resolve. Precedence per request: `force_locale` > `set_locale` (deprecated) > the selector cookie > `config.locale`.
 
 Two request params switch language on the fly. Both ignore a locale missing from `I18n.available_locales`, and the request falls through to the next source.
 
@@ -260,7 +260,7 @@ Avo's locale files, every add-on gem's, and the app's own deep-merge into **one 
 - **Strings that read like namespaces are the live hazard.** `avo.actions`, `avo.resources`, `avo.dashboards`, `avo.dashboard`, `avo.filters`, `avo.pages` and `avo.tools` are labels Avo renders, as are one-word keys like `avo.all`, `avo.copy`, `avo.confirm`, `avo.new`, `avo.edit`, `avo.delete`, `avo.reset`, `avo.run`, `avo.view`, `avo.save` and `avo.close`. Treat them as taken.
 - **Avo keeps eight namespaces of its own**: `avo.appearance`, `avo.checkbox_list`, `avo.global_search`, `avo.key_value_field`, `avo.media_library`, `avo.nested`, `avo.order` and `avo.search`. They nest a level or two deeper, and the rule holds at every level — override a string, never nest beneath one.
 - **Pluralization hashes are the exception.** A sibling beside `one:`/`other:` under `avo.file`, `avo.record`, `avo.number_of_items` or `avo.x_items_more` is safe — pluralization reads only the plural keys and ignores everything else. Nested ones exist too (`avo.checkbox_list.hidden_selections`); tell one apart by its **keys** (plural categories), not its depth. That is exactly why `avo.resource_translations.<r>` is legitimately both a plural leaf **and** a subtree root carrying `.fields`/`.tabs`/`.panels`/`.save`.
-- **Pagy's pagination strings are out of scope.** They live in `locales/pagy/` and load through Pagy's own loader, outside the `avo.*` tree — none of this applies to them.
+- **Pagy's pagination strings are out of scope.** They are Pagy's own: Pagy ships a dictionary per language and loads it through its own loader, outside the `avo.*` tree, and Avo ships none — none of this applies to them.
 - **Six derived roots are yours to fill.** `resource_translations`, `action_translations`, `field_translations` (core), `scope_translations` (`avo-scopes`), `card_translations` and `dashboard_translations` (`avo-dashboards`). Avo ships nothing under them.
 - **`avo.filter_translations` is not a root** — no code derives it. Filters have no derived translation root today; localize one by calling `I18n.t` from its `self.name` block with a key of your own choosing.
 

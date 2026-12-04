@@ -516,7 +516,7 @@ module Avo
       @locale || I18n.default_locale
     end
 
-    # The locales the profile-menu language picker offers, as strings.
+    # The locales the top-navbar language picker offers, as strings.
     #   true  -> the app's I18n.available_locales that Avo ships (or the app adds) an `avo` tree for, sorted by code
     #   false -> none
     #   array -> exactly those, in that order, minus any the app does not enable
@@ -606,8 +606,8 @@ module Avo
 
     def mount_avo_engines=(...)
       raise "'mount_avo_engines' option is now obsolete. \n" \
-        "Please refer to the upgrade guide for details on the new mounting point: \n" \
-        "https://docs.avohq.io/3.0/upgrade.html#Avo's%20mounting%20point%20update"
+        "Please refer to the routing docs for the new mounting point: \n" \
+        "https://docs.avohq.io/4.0/routing.html"
     end
 
     # Returns the Link items produced by evaluating the `header_menu` lambda.

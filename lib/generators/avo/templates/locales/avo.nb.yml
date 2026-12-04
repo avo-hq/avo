@@ -132,6 +132,7 @@ nb:
         navigate: Naviger
         press: Trykk
         select: Velg
+      press_enter_to_search: Trykk Enter for å søke
       results:
         count_of_total: "%{count} av %{total}"
       search_results: Søkeresultater
@@ -142,6 +143,7 @@ nb:
     hide_content: Skjul innhold
     home: Hjem
     image_preview: Forhåndsvisning av bilde
+    item_cant_be_blank: "%{item} kan ikke være tom"
     key_value_field:
       add_row: Legg til rad
       delete_row: Slett rad
