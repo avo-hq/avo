@@ -143,6 +143,7 @@ tr:
     hide_content: İçeriği gizle
     home: Anasayfa
     image_preview: Görsel önizleme
+    item_cant_be_blank: "%{item} boş bırakılamaz"
     key_value_field:
       add_row: Satır ekle
       delete_row: Satır sil

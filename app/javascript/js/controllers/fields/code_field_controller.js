@@ -49,7 +49,7 @@ export default class extends Controller {
       vm.cm = CodeMirror.fromTextArea(vm.elementTarget, options)
       vm.cm.on('change', (cm) => {
         vm.elementTarget.value = cm.getValue()
-        vm.elementTarget.dispatchEvent(new Event('input', { bubbles: true }))
+        vm.elementTarget.dispatchEvent(new Event('input'))
       })
     }, 1)
 

@@ -140,14 +140,16 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
     @required = on_edit? && @field.is_required?
   end
 
-  # An action runs straight from its modal, with no record validations to stop it, so the form itself holds back the
-  # submit until its required fields are filled.
+  # An action runs straight from its modal, with no record validations to stop it, so the form holds back the submit.
+  # Only an explicit `required` counts: an inferred one guards saving the record, which an action never does.
   def required_on_action_form?
-    @action.present? && required?
+    return false if @action.nil? || @field.required.nil?
+
+    required? && !@field.is_readonly? && !@field.is_disabled?
   end
 
   def blank_error_message
-    I18n.t("errors.format", attribute: label, message: I18n.t("errors.messages.blank"))
+    I18n.t("avo.item_cant_be_blank", item: label)
   end
 
   def stacked?

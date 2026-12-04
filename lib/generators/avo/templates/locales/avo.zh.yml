@@ -141,6 +141,7 @@ zh:
     hide_content: 隐藏内容
     home: 主页
     image_preview: 图片预览
+    item_cant_be_blank: "%{item}不能为空"
     key_value_field:
       add_row: 添加行
       delete_row: 删除行

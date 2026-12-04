@@ -373,6 +373,19 @@ RSpec.describe "Actions", type: :request do
     end
   end
 
+  # avo-hq/avo#2670
+  it "writes a required field's error in the app's locale" do
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_text, as: :text, required: true
+    end
+    allow(Avo.configuration).to receive(:default_locale).and_return(:ro)
+
+    get "/admin/resources/reviews/actions", params: {action_id: "Avo::Actions::Test::ShowView", resource_view: "index"}
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include "Probe text nu poate fi gol"
+  end
+
   # avo-hq/avo#3165
   describe "the parent of an association panel" do
     let(:action_id) { "Avo::Actions::Test::ShowParent" }

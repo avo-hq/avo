@@ -141,6 +141,7 @@ it:
     hide_content: Nascondi contenuto
     home: Home
     image_preview: Anteprima immagine
+    item_cant_be_blank: "%{item} non può essere lasciato in bianco"
     key_value_field:
       add_row: Aggiungi riga
       delete_row: Elimina riga

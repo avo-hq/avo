@@ -141,6 +141,7 @@ zh-TW:
     hide_content: 隱藏內容
     home: 首頁
     image_preview: 圖片預覽
+    item_cant_be_blank: "%{item}不能為空白"
     key_value_field:
       add_row: 新增列
       delete_row: 刪除列

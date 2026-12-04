@@ -872,6 +872,8 @@ RSpec.describe "Actions", type: :system do
         action.field :probe_code, as: :code, required: true
         action.field :probe_tiptap, as: :tiptap, required: true
         action.field :probe_trix, as: :trix, required: true
+        # Nobody can fill it in, so it must not hold back Run.
+        action.field :probe_locked, as: :code, required: true, readonly: true
       end
 
       visit "/admin/resources/reviews"
@@ -890,7 +892,8 @@ RSpec.describe "Actions", type: :system do
         current_scope.click
         type "x = 1"
       end
-      find("[data-field-id='probe_tiptap'] .ProseMirror").click.set("Tiptap")
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click
+      type "T"
       find("[data-field-id='probe_trix'] trix-editor").click
       type "T"
 
@@ -898,6 +901,20 @@ RSpec.describe "Actions", type: :system do
       run_action
 
       expect(page).to have_text "view=index resource.view=index probe_hidden="
+    end
+
+    it "doesn't require a field because the model validates the attribute it's named after" do
+      review = create :review
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :body, as: :text
+      end
+
+      visit "/admin/resources/reviews/#{review.to_param}"
+      open_panel_action(action_name: "Show view")
+      fill_in "fields_body", with: ""
+      run_action
+
+      expect(page).to have_text "view=show resource.view=show probe_hidden="
     end
 
     context "without the confirmation modal" do

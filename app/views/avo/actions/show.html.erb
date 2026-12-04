@@ -10,6 +10,7 @@
     data-resource-id="<%= params[:id] %>"
     class="hidden text-content"
   >
+    <%# Trix fills its input after the input event, and announces it with trix-change. %>
     <%= form_with scope: 'fields',
       url: @action.link_arguments(resource: @resource, resource_view: params[:resource_view], via_related_name: params[:via_related_name]).first,
       local: true,
@@ -17,9 +18,9 @@
         novalidate: true,
       },
       data: {
-        action_target: :form,
-        action: "submit->action#submit input->action#clearFilledRequiredFields change->action#clearFilledRequiredFields",
         **@action.class.form_data_attributes,
+        action_target: :form,
+        action: "submit->action#submit input->action#clearFilledRequiredFields change->action#clearFilledRequiredFields trix-change->action#clearFilledRequiredFields",
       } do |form|
     %>
     <%= render Avo::ModalComponent.new(width: @action.modal_width, close_modal_on_backdrop_click: @action.close_modal_on_backdrop_click, description: @action.get_description) do |c| %>

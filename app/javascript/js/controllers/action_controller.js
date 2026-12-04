@@ -53,8 +53,7 @@ export default class extends Controller {
       return true
     }
 
-    // A date field's first input is the hidden one it submits, which can't take the focus.
-    this.interactiveControls(emptyFields[0]).find((control) => control.getClientRects().length > 0)?.focus()
+    this.interactiveControls(emptyFields[0])[0]?.focus()
 
     return false
   }
@@ -69,12 +68,11 @@ export default class extends Controller {
 
   // A field the user can't see or change can't hold back the submit.
   requiredFieldApplies(field) {
-    return field.getClientRects().length > 0 && this.interactiveControls(field).length > 0
+    return field.getClientRects().length > 0 && this.submittedControls(field).length > 0
   }
 
-  // A field counts as filled when one of the inputs it submits has a value.
   requiredFieldFilled(field) {
-    const controls = [...field.querySelectorAll('input[name], select[name], textarea[name]')].filter((control) => !control.disabled)
+    const controls = this.submittedControls(field)
     // Rails pairs every checkbox with a hidden input that always sends a value, so only a checked choice counts.
     const choices = controls.filter((control) => control.type === 'checkbox' || control.type === 'radio')
 
@@ -82,7 +80,10 @@ export default class extends Controller {
       return choices.some((control) => control.checked)
     }
 
-    return controls.some((control) => {
+    // Rails keeps the last value of a repeated name, as when a search box shares its name with the id it picks.
+    const lastOfEachName = controls.filter((control, index) => control.name.endsWith('[]') || controls.findLastIndex((other) => other.name === control.name) === index)
+
+    return lastOfEachName.some((control) => {
       if (control.tagName === 'SELECT') {
         return [...control.selectedOptions].some((option) => option.value !== '')
       }
@@ -109,8 +110,14 @@ export default class extends Controller {
     })
   }
 
+  // The inputs that become the action's params. Others inside a field, like Trix's link box, don't count.
+  submittedControls(field) {
+    return [...field.querySelectorAll('input[name^="fields["], select[name^="fields["], textarea[name^="fields["]')].filter((control) => !control.disabled)
+  }
+
+  // What the user sees and edits. A date field submits a hidden input and shows another one.
   interactiveControls(field) {
-    return [...field.querySelectorAll(INTERACTIVE_CONTROLS)].filter((control) => !control.disabled)
+    return [...field.querySelectorAll(INTERACTIVE_CONTROLS)].filter((control) => !control.disabled && control.getClientRects().length > 0)
   }
 
   get resourceIds() {

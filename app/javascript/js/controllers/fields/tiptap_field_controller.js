@@ -50,6 +50,11 @@ export default class extends Controller {
       onUpdate: this.onUpdate,
       onSelectionUpdate: this.onSelectionUpdate,
     })
+
+    // A value saved as an empty paragraph reads as empty too, so clearing the editor again isn't an unsaved change.
+    if (this.editor.isEmpty) {
+      this.inputTarget.value = ''
+    }
   }
 
   initToolbar = () => {
@@ -71,7 +76,6 @@ export default class extends Controller {
   onUpdate = () => {
     // An editor cleared by the user still holds an empty paragraph, which would save as content.
     this.inputTarget.value = this.editor.isEmpty ? '' : this.editor.getHTML()
-    this.inputTarget.dispatchEvent(new Event('input', { bubbles: true }))
   }
 
   onSelectionUpdate = () => {
