@@ -241,9 +241,11 @@ Avo.configure do |config|
 end
 ```
 
+The locale has to be one the app enables. Nothing validates it: Avo hands it to `I18n.with_locale` on every request, so a locale outside `I18n.available_locales` raises `I18n::InvalidLocale` on every page of the admin. `config.locale = "en-US"` is the usual way in, since Avo ships `avo.en.yml` and no `avo.en-US.yml`. Add the locale to `config.i18n.available_locales` first, or pick one the app already has.
+
 Each user can pick their own language from the language picker in the top navbar, beside the appearance switcher. The choice lives in a per-browser cookie (`avo.locale`), so it never affects other users. `config.locale_selector` controls it: `true` (default) lists every `I18n.available_locales` entry Avo has translations for, `false` hides it, and an array (`[:en, :ro, :de]`) lists exactly those. It hides itself when fewer than two locales resolve. Precedence per request: `force_locale` > `set_locale` (deprecated) > the selector cookie > `config.locale`.
 
-Two request params switch language on the fly. Both ignore a locale missing from `I18n.available_locales`, and the request falls through to the next source.
+Two request params switch language on the fly. Both ignore a locale missing from `I18n.available_locales`, and the request falls through to the next source. `config.locale` gets no such check.
 
 - **`?set_locale=pt-BR`** — **deprecated**: it logs a warning and will be removed in a future version. It sets Avo's default locale process-wide **until the server restarts** (it mutates `Avo.configuration.locale`), for every user. Avo stores it only after the `authenticate_with` block lets the request through. Don't add it to an app; use the locale selector for a per-user language and `config.locale` for the app-wide one.
 - **`?force_locale=pt-BR`** — sets the locale for that request only, but Avo **keeps the param in every link** while you navigate. Remove it to return to the configured locale. Good for previewing a translation without changing config.
@@ -308,7 +310,7 @@ Advanced Search is the exception that needs no locale file: everything it render
 | `avo.scope_translations.<s>` | YAML | Scope `name`/`description`. Root derived by `avo-scopes`. |
 | `avo.card_translations.<c>` | YAML | Card `label`/`description`/`discreet_description`. Root derived by `avo-dashboards`. |
 | `avo.dashboard_translations.<d>` | YAML | Dashboard `name`/`description`. Root derived by `avo-dashboards`. |
-| `config.locale` | Initializer | Avo's interface language for Avo requests only. Default `nil` → app default. |
+| `config.locale` | Initializer | Avo's interface language for Avo requests only. Default `nil` → app default. Must be in `I18n.available_locales` or every Avo request raises. |
 | `config.locale_selector` | Initializer | Per-user language picker in the top navbar. `true` (default), `false`, or an array of locales. |
 | `config.model_attribute_translations` | Initializer | Whether field labels fall back to the model's attribute translations. `true` (default) or `false`. |
 | `?set_locale=` param | URL | Deprecated. Switches Avo's default locale process-wide until restart; use the locale selector or `config.locale`. |
