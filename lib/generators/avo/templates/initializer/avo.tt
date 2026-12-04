@@ -102,7 +102,7 @@ Avo.configure do |config|
 
   ## == Search ==
   # config.search_results_count = 8
-  # Read only by the global search add-on (avo-advanced_search).
+  # Only the global search add-on (avo-advanced_search) reads this.
   # config.global_search = {
   #   enabled: true,
   #   navigation_section: true,
