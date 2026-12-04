@@ -833,7 +833,7 @@ RSpec.describe "Actions", type: :system do
       create :review
       allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
         action.field :probe_text, as: :text, required: true
-        action.field :probe_choice, as: :select, options: {"First" => "first", "Second" => "second"}, include_blank: true, required: true
+        action.field :probe_choice, as: :select, options: {"First" => "first", "Second" => "second"}, include_blank: true, required: -> { view.new? }
         action.field :probe_agree, as: :boolean, required: true
         action.field :probe_optional, as: :text
       end

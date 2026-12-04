@@ -18,6 +18,7 @@
       },
       data: {
         action_target: :form,
+        action: "submit->action#submit input->action#clearFilledRequiredFields change->action#clearFilledRequiredFields",
         **@action.class.form_data_attributes,
       } do |form|
     %>

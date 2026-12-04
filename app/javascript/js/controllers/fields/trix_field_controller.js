@@ -83,12 +83,19 @@ export default class extends Controller {
     this.element.removeEventListener('trix-file-accept', this.#trixFileAccept.bind(this))
     this.element.removeEventListener('trix-attachment-add', this.#trixAttachmentAdd.bind(this))
     this.element.removeEventListener('trix-initialize', this.#trixInitialize.bind(this))
+    this.element.removeEventListener('trix-change', this.#trixChange)
   }
 
   #attachTrixListeners() {
     this.element.addEventListener('trix-file-accept', this.#trixFileAccept.bind(this))
     this.element.addEventListener('trix-attachment-add', this.#trixAttachmentAdd.bind(this))
     this.element.addEventListener('trix-initialize', this.#trixInitialize.bind(this))
+    this.element.addEventListener('trix-change', this.#trixChange)
+  }
+
+  // Trix fills its input after the native input event, so form listeners would read the old value without this one.
+  #trixChange = (event) => {
+    event.target.inputElement.dispatchEvent(new Event('input', { bubbles: true }))
   }
 
   #trixInitialize(event) {

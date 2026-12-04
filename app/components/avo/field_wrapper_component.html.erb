@@ -13,7 +13,7 @@
     <% else %>
       <%= @field.name %>
     <% end %>
-    <% if on_edit? && @field.is_required? %> <span class="text-danger-content ms-1">*</span> <% end %>
+    <% if required? %> <span class="text-danger-content ms-1">*</span> <% end %>
     <% if label_tooltip.present? %>
       <%= helpers.svg "tabler/outline/info-circle", class: "label-tooltip__icon" %>
     <% end %>

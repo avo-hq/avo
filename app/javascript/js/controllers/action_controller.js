@@ -1,8 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 import { clearSelections } from '../index_state'
-import { toggleHidden } from '../helpers/toggle_hidden'
 
-// What a user types into or picks from. Trix, Tiptap and the tags field edit a contenteditable element.
+// Trix, Tiptap and the tags field edit a contenteditable element.
 const INTERACTIVE_CONTROLS = 'input:not([type="hidden"]), select, textarea, [contenteditable]:not([contenteditable="false"])'
 
 export default class extends Controller {
@@ -14,13 +13,6 @@ export default class extends Controller {
   }
 
   connect() {
-    this.formTarget.addEventListener('submit', this.submit)
-    // A required field drops its error as soon as the user fills it in.
-    this.formTarget.addEventListener('input', this.clearFilledRequiredFields)
-    this.formTarget.addEventListener('change', this.clearFilledRequiredFields)
-    // Trix fills its input without firing an input event.
-    this.formTarget.addEventListener('trix-change', this.clearFilledRequiredFields)
-
     if (this.resourceIdsTarget.value === '') {
       this.resourceIdsTarget.value = this.resourceIds
     }
@@ -40,14 +32,7 @@ export default class extends Controller {
     }
   }
 
-  disconnect() {
-    this.formTarget.removeEventListener('submit', this.submit)
-    this.formTarget.removeEventListener('input', this.clearFilledRequiredFields)
-    this.formTarget.removeEventListener('change', this.clearFilledRequiredFields)
-    this.formTarget.removeEventListener('trix-change', this.clearFilledRequiredFields)
-  }
-
-  submit = (event) => {
+  submit(event) {
     // Without the confirmation modal the user never sees the fields, so there's nothing for them to fill in.
     if (this.confirmationValue && !this.validateRequiredFields()) {
       event.preventDefault()
@@ -59,8 +44,6 @@ export default class extends Controller {
     clearSelections(this.resourceNameValue)
   }
 
-  // Marks every required field the user left empty and focuses the first one.
-  // Returns true when there's nothing left to fill in.
   validateRequiredFields() {
     const emptyFields = this.requiredFieldTargets.filter((field) => this.requiredFieldApplies(field) && !this.requiredFieldFilled(field))
 
@@ -76,7 +59,7 @@ export default class extends Controller {
     return false
   }
 
-  clearFilledRequiredFields = () => {
+  clearFilledRequiredFields() {
     this.requiredFieldTargets.forEach((field) => {
       if (this.requiredFieldFilled(field)) {
         this.toggleRequiredFieldError(field, false)
@@ -92,22 +75,14 @@ export default class extends Controller {
   // A field counts as filled when one of the inputs it submits has a value.
   requiredFieldFilled(field) {
     const controls = [...field.querySelectorAll('input[name], select[name], textarea[name]')].filter((control) => !control.disabled)
-    // Rails pairs every checkbox with a hidden input of the same name that always sends a value.
-    const checkboxNames = controls.filter((control) => control.type === 'checkbox').map((control) => control.name)
+    // Rails pairs every checkbox with a hidden input that always sends a value, so only a checked choice counts.
+    const choices = controls.filter((control) => control.type === 'checkbox' || control.type === 'radio')
+
+    if (choices.length > 0) {
+      return choices.some((control) => control.checked)
+    }
 
     return controls.some((control) => {
-      if (control.type === 'checkbox' || control.type === 'radio') {
-        return control.checked
-      }
-
-      if (control.type === 'hidden' && checkboxNames.includes(control.name)) {
-        return false
-      }
-
-      if (control.type === 'file') {
-        return control.files.length > 0
-      }
-
       if (control.tagName === 'SELECT') {
         return [...control.selectedOptions].some((option) => option.value !== '')
       }
@@ -119,9 +94,8 @@ export default class extends Controller {
   toggleRequiredFieldError(field, invalid) {
     const error = field.querySelector('[data-action-target~="requiredFieldError"]')
 
-    // The error shows exactly when the field is invalid.
-    if (error && error.hidden === invalid) {
-      toggleHidden(error)
+    if (error) {
+      error.hidden = !invalid
     }
 
     this.interactiveControls(field).forEach((control) => {
