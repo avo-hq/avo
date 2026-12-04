@@ -18,6 +18,8 @@ export default class extends Controller {
     // A required field drops its error as soon as the user fills it in.
     this.formTarget.addEventListener('input', this.clearFilledRequiredFields)
     this.formTarget.addEventListener('change', this.clearFilledRequiredFields)
+    // Trix fills its input without firing an input event.
+    this.formTarget.addEventListener('trix-change', this.clearFilledRequiredFields)
 
     if (this.resourceIdsTarget.value === '') {
       this.resourceIdsTarget.value = this.resourceIds
@@ -42,6 +44,7 @@ export default class extends Controller {
     this.formTarget.removeEventListener('submit', this.submit)
     this.formTarget.removeEventListener('input', this.clearFilledRequiredFields)
     this.formTarget.removeEventListener('change', this.clearFilledRequiredFields)
+    this.formTarget.removeEventListener('trix-change', this.clearFilledRequiredFields)
   }
 
   submit = (event) => {
@@ -67,7 +70,8 @@ export default class extends Controller {
       return true
     }
 
-    this.interactiveControls(emptyFields[0])[0]?.focus()
+    // A date field's first input is the hidden one it submits, which can't take the focus.
+    this.interactiveControls(emptyFields[0]).find((control) => control.getClientRects().length > 0)?.focus()
 
     return false
   }

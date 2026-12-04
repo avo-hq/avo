@@ -48,8 +48,8 @@ export default class extends Controller {
     setTimeout(() => {
       vm.cm = CodeMirror.fromTextArea(vm.elementTarget, options)
       vm.cm.on('change', (cm) => {
-        vm.elementTarget.innerText = cm.getValue()
-        vm.elementTarget.dispatchEvent(new Event('input'))
+        vm.elementTarget.value = cm.getValue()
+        vm.elementTarget.dispatchEvent(new Event('input', { bubbles: true }))
       })
     }, 1)
 

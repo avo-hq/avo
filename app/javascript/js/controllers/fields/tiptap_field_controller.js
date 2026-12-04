@@ -69,7 +69,9 @@ export default class extends Controller {
   }
 
   onUpdate = () => {
-    this.inputTarget.value = this.editor.getHTML()
+    // An editor cleared by the user still holds an empty paragraph, which would save as content.
+    this.inputTarget.value = this.editor.isEmpty ? '' : this.editor.getHTML()
+    this.inputTarget.dispatchEvent(new Event('input', { bubbles: true }))
   }
 
   onSelectionUpdate = () => {

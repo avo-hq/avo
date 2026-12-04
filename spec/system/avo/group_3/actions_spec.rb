@@ -867,6 +867,39 @@ RSpec.describe "Actions", type: :system do
       expect(page).to have_text "view=index resource.view=index probe_hidden="
     end
 
+    it "reads the code and rich text editors as the user types" do
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_code, as: :code, required: true
+        action.field :probe_tiptap, as: :tiptap, required: true
+        action.field :probe_trix, as: :trix, required: true
+      end
+
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+
+      # Typed in and cleared again, the editor is still empty.
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click
+      type "x", :backspace
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+
+      expect(page).to have_text "Probe code can't be blank"
+      expect(page).to have_text "Probe tiptap can't be blank"
+      expect(page).to have_text "Probe trix can't be blank"
+
+      within("[data-field-id='probe_code'] .CodeMirror") do
+        current_scope.click
+        type "x = 1"
+      end
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click.set("Tiptap")
+      find("[data-field-id='probe_trix'] trix-editor").click
+      type "T"
+
+      expect(page).not_to have_text "can't be blank"
+      run_action
+
+      expect(page).to have_text "view=index resource.view=index probe_hidden="
+    end
+
     context "without the confirmation modal" do
       around do |example|
         original = Avo::Actions::Test::ShowView.confirmation
