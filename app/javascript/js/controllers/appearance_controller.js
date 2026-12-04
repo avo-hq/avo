@@ -25,15 +25,6 @@ export default class extends Controller {
     this.updateThemeLabel()
     this.updateActiveThemeOption()
     this.updateActiveAccentOption()
-
-    // Watch for live changes when the user has "auto" as the default setting
-    this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    this.mediaQueryListener = () => {
-      if (this.currentSchemeValue === 'auto') {
-        this.applyScheme()
-      }
-    }
-    this.mediaQuery.addEventListener('change', this.mediaQueryListener)
   }
 
   readCurrentScheme() {
@@ -51,12 +42,6 @@ export default class extends Controller {
   readCurrentAccent() {
     const match = Array.from(document.documentElement.classList).find((cls) => cls.startsWith('accent-theme-'))
     return match ? match.replace('accent-theme-', '') : 'brand'
-  }
-
-  disconnect() {
-    if (this.mediaQuery && this.mediaQueryListener) {
-      this.mediaQuery.removeEventListener('change', this.mediaQueryListener)
-    }
   }
 
   setScheme(event) {
@@ -265,6 +250,8 @@ export default class extends Controller {
 
   applyScheme() {
     const scheme = this.currentSchemeValue || 'auto'
+    const meta = document.querySelector('meta[name="color-scheme"]')
+    if (meta) meta.content = scheme === 'auto' ? 'light dark' : scheme
 
     // Remove all scheme selection classes
     document.documentElement.classList.remove('scheme-light', 'scheme-dark', 'scheme-auto')

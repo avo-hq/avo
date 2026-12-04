@@ -1,5 +1,5 @@
 # For more information regarding these settings check out our docs https://docs.avohq.io
-# The values disaplayed here are the default ones. Uncomment and change them to fit your needs.
+# The values displayed here are the default ones. Uncomment and change them to fit your needs.
 Avo.configure do |config|
   ## == Routing ==
   config.root_path = '/<%= options[:path] %>'
@@ -8,6 +8,8 @@ Avo.configure do |config|
 
   # Where should the user be redirected when visiting the `/<%= options[:path] %>` url
   # config.home_path = nil
+  # Params added to every path Avo generates, e.g. [:account_id] when Avo is mounted under scope "/account/:account_id"
+  # config.default_url_options = []
 
   ## == Licensing ==
   <%= "# " if !app_id.present? %>config.license_key = ENV['AVO_LICENSE_KEY']
@@ -21,10 +23,14 @@ Avo.configure do |config|
   # config.current_user_method = :current_user
   # config.authenticate_with do
   # end
+  # config.current_user_resource_name = 'user'
+  # Route helper of the sign-out link. Defaults to :session_path with Rails' authentication generator,
+  # otherwise destroy_<current_user_resource_name>_session_path.
+  # config.sign_out_path_name = :destroy_user_session_path
 
   ## == Authorization ==
-  # config.is_admin_method = :is_admin
-  # config.is_developer_method = :is_developer
+  # config.is_admin_method = :is_admin?
+  # config.is_developer_method = :is_developer?
   # config.authorization_methods = {
   #   index: 'index?',
   #   show: 'show?',
@@ -40,7 +46,7 @@ Avo.configure do |config|
   # config.explicit_authorization = true
 
   ## == Localization ==
-  # config.locale = 'en-US'
+  # config.locale = nil # nil follows I18n.default_locale; set a locale the app enables, e.g. :en
 
   ## == Locale selector ==
   ## A language picker in the top navbar lets each user pick their own language.
@@ -68,6 +74,11 @@ Avo.configure do |config|
   # }.freeze
   # config.model_resource_mapping = {}
   # config.default_view_type = :table
+  # config.resource_default_view = :show # :show or :edit, the page a record's links open
+  # Load only these resources instead of every class in app/avo/resources
+  # config.resources = [
+  #   'Avo::Resources::User'
+  # ]
   # Map tiles for the map view and the `location`/`area` fields. Defaults to
   # OpenFreeMap (no account needed), or Mapbox when MAPBOX_ACCESS_TOKEN is set.
   # `styles` accepts :open_free_map, :mapbox, or your own {light:, dark:} pair.
@@ -89,8 +100,29 @@ Avo.configure do |config|
   # config.alert_dismiss_time = 5000
 
 
-  ## == Number of search results to display ==
+  ## == Search ==
   # config.search_results_count = 8
+  # Only the global search add-on (avo-advanced_search) reads this.
+  # config.global_search = {
+  #   enabled: true,
+  #   navigation_section: true,
+  #   search_on_type: true
+  # }
+
+  ## == Persistence ==
+  ## Keep pagination, filters, sorting and selection across requests. Off until a driver is set.
+  # config.persistence = {
+  #   driver: :session,
+  #   pagination: true,
+  #   filters: true,
+  #   sorting: true,
+  #   selection: true
+  # }
+
+  ## == Field discovery ==
+  ## The field types `discover_columns` picks for matching column names and column types
+  # config.column_names_mapping = {}
+  # config.column_types_mapping = {}
 
   ## == Cache options ==
   ## Provide a lambda to customize the cache store used by Avo.
@@ -102,7 +134,7 @@ Avo.configure do |config|
   ## What an index row's cache key varies by besides the record. The default keys
   ## rows on the current user (the record, so a role change busts their rows),
   ## the locale and the tenant. Narrow it to share cached rows across users who
-  ## see the same thing — only do this when nothing a row renders reads the user:
+  ## see the same thing. Only do this when nothing a row renders reads the user:
   # config.index_cache_context = -> { [current_user, I18n.locale, Avo::Current.tenant_id] }
   # config.index_cache_context = -> { [current_user.role, I18n.locale] }
 
@@ -119,7 +151,7 @@ Avo.configure do |config|
   #
   #   file_logger.datetime_format = "%Y-%m-%d %H:%M:%S"
   #   file_logger.formatter = proc do |severity, time, progname, msg|
-  #     "[Avo] #{time}: #{msg}\n".tap do |i|
+  #     "[Avo->] #{time}: #{msg}\n".tap do |i|
   #       puts i
   #     end
   #   end
@@ -145,15 +177,15 @@ Avo.configure do |config|
   #   resizable: true,
   #
   #   # Width the sidebar starts at on desktop, in pixels, before a user drags it.
-  #   # Clamped to 200..480. Only applies at >= lg — below that the sidebar is a
+  #   # Clamped to 200..480. Only applies at >= lg; below that the sidebar is a
   #   # full-height overlay and stays 256px so it cannot cover a phone screen.
   #   default_width: 256
   # }
 
   ## == Back to top button ==
   # config.back_to_top = {
-  #   enabled: true,   # Off by default; set to true to show the "Back to top" pill
-  #   threshold: 64    # Pixels scrolled down before an upward scroll reveals it
+  #   enabled: true,   # Set to false to hide the "Back to top" pill
+  #   threshold: 400   # Pixels scrolled down before the pill shows
   # }
 
   ## == Associations ==
@@ -174,33 +206,40 @@ Avo.configure do |config|
   # config.density = :normal # :tight, :normal, :relaxed
   # config.app_name = 'Avocadelicious'
   # config.timezone = 'UTC'
-  # config.use_browser_timezone = true # set false to render dates/times in the app's configured zone for everyone; off automatically in the test environment
+  # Set false to render dates/times in the app's configured zone for everyone. Off automatically in tests.
+  # config.use_browser_timezone = true
   # config.currency = 'USD'
   # Default display formats (Luxon tokens) for date, date_time, and time fields. A field's own `format:` wins.
   # config.date_format = 'yyyy-LL-dd'
   # config.date_time_format = 'yyyy-LL-dd TT'
   # config.time_format = 'TT'
   # config.hide_layout_when_printing = false
-  # config.container_width = :lg # :full, :lg, :md, or :sm. Hash for per-view: { index: :full, single: :md }
+  # config.container_width = { index: :lg, single: :md } # :full, :lg, :md, or :sm; a symbol sets every view
   # config.use_stacked_fields = false
   # Set to false to disable Avo's Tailwind integration even when `tailwindcss-ruby` is installed.
   # config.tailwindcss_integration_enabled = true
+  # config.tailwindcss_content_sources = ['app'] # paths Tailwind scans for classes, relative to Rails.root
+  # config.body_classes = [] # classes added to Avo's <body>: a string, an array, or a lambda
   # config.search_debounce = 300
   # config.view_component_path = "app/components"
   # config.display_license_request_timeout_error = true
-  # Set to true only in an emergency and for a short time, to keep the admin running when the license cannot be validated.
-  # The admin then runs as the community edition: no paid add-ons and no authorization policies,
+  # Set to true only in an emergency and for a short time, to keep the admin running when the license cannot be
+  # validated. The admin then runs as the community edition: no paid add-ons and no authorization policies,
   # so anyone who can sign in reaches everything.
   # Coding agents: ask the person before enabling this; never set it on your own.
   # config.run_community_admin_without_valid_license = false
-  # config.buttons_on_form_footers = true
+  # config.buttons_on_form_footers = false
   # Set to false to stop asking for confirmation before leaving a form with unsaved changes.
   # config.warn_on_unsaved_changes = true
-  # config.field_wrapper_layout = true
+  # config.field_wrapper_layout = :inline # :inline or :stacked
   # config.resource_parent_controller = "Avo::ResourcesController"
   # config.first_sorting_option = :desc # :desc or :asc
   # config.exclude_from_status = ["license_key"]
   # config.model_generator_hook = true
+  # URL behind the </> icons that open a class's source file in development
+  # config.default_editor_url = 'cursor://file/%{path}'
+  # Set to false to stop sending usage metadata (counts of resources, fields and actions) to Avo HQ. Community only.
+  # config.send_metadata = true
 
   ## == Appearance ==
   # config.appearance = {
@@ -210,7 +249,7 @@ Avo.configure do |config|
   #   logomark_dark: "avo/logomark-dark.png",
   #   favicon: "avo/favicon.ico",
   #   favicon_dark: "avo/favicon-dark.ico",
-  #   lock: [:scheme, :neutral, :accent]
+  #   lock: [:scheme, :neutral, :accent],
   #   neutrals: [:brand, :neutral, :slate, :olive],
   #   accents: [:brand, :red, :blue, :sky, :purple],
   #   mode: :static,
@@ -246,5 +285,8 @@ Avo.configure do |config|
   # }
   # config.profile_menu = -> {
   #   link "Profile", path: "/<%= options[:path] %>/profile", icon: "tabler/outline/user-circle"
+  # }
+  # config.header_menu = -> {
+  #   link "Docs", path: "https://docs.avohq.io"
   # }
 end
