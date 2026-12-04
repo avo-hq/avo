@@ -81,7 +81,7 @@ grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 | Authorization suddenly denies everything (after upgrade) | `explicit_authorization` default flipped `false → true` in v4 | [↓](#authorization-suddenly-denies-everything) |
 | 500 on save / create / update / destroy | A **model** validation or exception surfaced by Avo — usually not an Avo bug | [↓](#500-on-save--create--update--destroy) |
 | 404 in the admin | `ActiveRecord::RecordNotFound`; Avo defers to Rails' 404 unless you rescue it | [↓](#404-in-the-admin) |
-| `No valid predicate for combinator` when filtering | `config.ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
+| `No valid predicate for combinator` when filtering | Ransack's `ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
 | `undefined method 'xxx_path'` inside an Avo block | Avo is a Rails engine — needs `main_app.` prefix | [↓](#url-helpers-blow-up-inside-avo-blocks) |
 | Index search box does nothing — the unfiltered rows stay | `self.search[:query]` returns an Array; the index needs a relation | [↓](#the-index-search-box-silently-does-nothing) |
 | License won't validate / status page errors | Key not set on the server; check the status page | [↓](#license-wont-validate) |
@@ -164,11 +164,13 @@ end
 
 ### `No valid predicate for combinator` when filtering
 
-The app has `config.ignore_unknown_conditions = false`. Set it to `true`:
+Ransack raises this when its `ignore_unknown_conditions` option is `false`. It is a Ransack setting, not an Avo one. Set it back to `true` (Ransack's default):
 
 ```ruby
-# config/initializers/avo.rb
-config.ignore_unknown_conditions = true
+# config/initializers/ransack.rb
+Ransack.configure do |config|
+  config.ignore_unknown_conditions = true
+end
 ```
 
 → `faq.html`
@@ -212,10 +214,10 @@ self.search = {
 2. **Check the status page.** Every Avo app exposes `https://yourapp.com/<mount>/status` — e.g. `/admin/status` if you mounted Avo at `admin`. It shows whether the license authenticated and the raw response from the check server. The viewing user must be an Avo admin.
 3. **Key hidden on the status page.** The key is redacted by default; set `exclude_from_status = []` in the initializer if you need to see it while debugging.
 4. **The key was rotated.** A license key replaced from https://avohq.io/licenses stops working at once; apps keep running on their last check for a while, then report the license invalid until the new `config.license_key` is deployed to every environment.
-5. **Every admin page says "Temporarily unavailable"** (with "Access has been paused. The team that maintains this app can restore it for you."). Avo could not validate the license for longer than the grace period, or never could: first boot with the server unreachable, a deploy that lost the cached answer, or an invalid key. Non-HTML requests get a 503. Admins and developers see a link to the status page, which says why and that the app retries every minute. In development and test the page prints the reason and four hints. Fix it in this order:
+5. **Every admin page says "Temporarily unavailable"** (with "Access has been paused. The team that maintains this app can restore it for you."). Avo could not validate the license for longer than the grace period, or never could: first boot with the server unreachable, a deploy that lost the cached answer, or an invalid key. Non-HTML requests get a 503. Admins and developers see a link to the status page, and when neither license server answered, a line saying Avo could not reach it (`avo-licensing` 4.4.3+), so a network problem does not read as a bad key. The status page says why and that the app retries every minute. In development and test the page prints the reason and four hints. Fix it in this order:
    - Open the status page and read the reason.
    - Check `config.license_key` and that the key is set in this environment.
-   - Check the server can reach `clerk-1.avohq.io` and `clerk-2.avohq.io`.
+   - Check the server can reach `clerk-1.avohq.io` and `clerk-2.avohq.io`. From `avo-licensing` 4.4.3 an unreachable server is logged on every admin request (`log/avo.log` unless `config.logger` points elsewhere) as "Avo could not reach the license server ... The license key was not rejected", and the status page names the network error (`Connection error.` = DNS, `Request timeout.` = egress dropped, `OpenSSL error.` = TLS interception or no CA bundle, connection refused/reset = a proxy or firewall) instead of an `ERR-` code. Open outbound HTTPS to **both** hosts (the second is tried only after the first fails), check DNS from inside the app's container, and set proxy variables for the Rails process itself (the check uses `Net::HTTP` with the environment's proxy). No restart or new key is needed.
    - Press **Refresh license**, or **Clear cached response** and then refresh.
 
    The first successful check restores the app at once. Everyone else on the page sees only that access has been paused; an admin or developer also sees a reference code. A code (from `ERR-LIC-LOCK`, `ERR-TRIAL-ENDED`, `ERR-SUBSCRIPTION-LAPSED` or `ERR-URL-BLOCKED`) means access is paused because the license has ended, lapsed, needs attention from the Avo team, or does not cover this URL yet, and it pauses at once with no grace period. Resolve it on https://avohq.io/licenses or reach out to the Avo team. When you tell the person, say access is paused and what resumes it. Never say they are blocked, locked out or that their license is locked. A valid license that lacks an add-on does not pause the app. That add-on is simply not included, and adding it to the subscription on https://avohq.io/licenses turns it on.
@@ -240,15 +242,15 @@ WebMock::NetConnectNotAllowedError:
   POST https://clerk-1.avohq.io/api/v4/licenses/check with body '...'
 ```
 
-**Cause:** Avo 4 verifies the license via an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment, including `test`. Avo 3 didn't make this request, so a suite that passed on v3 can start failing the moment you upgrade. WebMock/VCR `disable_net_connect!` blocks it. From `avo-licensing` 4.4.0 a failed check renders the "Temporarily unavailable" page on every Avo page, so request and system specs fail on that page instead of running on a silently invalid license.
+**Cause:** Avo 4 verifies the license via an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment, including `test`. Avo 3 didn't make this request, so a suite that passed on v3 can start failing the moment you upgrade. When both clerk hosts fail, Avo sends a report (license key redacted) to `reports.avohq.io`. WebMock/VCR `disable_net_connect!` blocks these requests. From `avo-licensing` 4.4.0 a failed check renders the "Temporarily unavailable" page on every Avo page, so request and system specs fail on that page instead of running on a silently invalid license.
 
-**Fix:** add the two hosts to your **existing** allow list — don't replace the call and lose your other options:
+**Fix:** add the clerk hosts and `reports.avohq.io` to your **existing** allow list — don't replace the call and lose your other options:
 
 ```ruby
 # spec/rails_helper.rb, spec/spec_helper.rb, or test/test_helper.rb
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # add to whatever is already here
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # add to whatever is already here
 )
 ```
 
@@ -256,7 +258,7 @@ VCR equivalent:
 
 ```ruby
 VCR.configure do |config|
-  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io"
+  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"
 end
 ```
 

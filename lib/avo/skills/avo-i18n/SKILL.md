@@ -241,7 +241,7 @@ Avo.configure do |config|
 end
 ```
 
-Each user can pick their own language from the language picker in the top navbar, beside the appearance switcher. The choice lives in a per-browser cookie (`avo.locale`), so it never affects other users. `config.locale_selector` controls it: `true` (default) lists every `I18n.available_locales` entry Avo has translations for, `false` hides it, and an array (`[:en, :ro, :de]`) lists exactly those. It hides itself when fewer than two locales resolve. Precedence per request: `force_locale` > `set_locale` (deprecated) > the selector cookie > `config.locale`.
+Each user can pick their own language from the language picker in the top navbar, beside the appearance switcher. The choice lives in a per-browser cookie (`avo.locale`), so it never affects other users, and it is not saved on the user record: the same person on another browser or device starts from the default locale again. `config.locale_selector` controls it: `true` (default) lists every `I18n.available_locales` entry Avo has translations for, `false` hides it, and an array (`[:en, :ro, :de]`) lists exactly those. It hides itself when fewer than two locales resolve. Precedence per request: `force_locale` > `set_locale` (deprecated) > the selector cookie > `config.locale`.
 
 Two request params switch language on the fly. Both ignore a locale missing from `I18n.available_locales`, and the request falls through to the next source.
 
