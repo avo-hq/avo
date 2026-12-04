@@ -2,15 +2,8 @@ require "rails_helper"
 
 # avo-hq/avo#3232
 RSpec.describe "Index auto-refresh", type: :system do
-  around do |example|
-    original_project_refresh = Avo::Resources::Project.index_refresh_every
-    original_review_refresh = Avo::Resources::Review.index_refresh_every
-    Avo::Resources::Project.index_refresh_every = 1.second
-
-    example.run
-  ensure
-    Avo::Resources::Project.index_refresh_every = original_project_refresh
-    Avo::Resources::Review.index_refresh_every = original_review_refresh
+  before do
+    allow(Avo::Resources::Project).to receive(:index_refresh_every).and_return(1.second)
   end
 
   let(:search_input) { find('[data-resource-search-target="input"]') }
@@ -70,10 +63,11 @@ RSpec.describe "Index auto-refresh", type: :system do
 
   it "keeps a row selected while a reload is on its way" do
     reload_sent = Queue.new
+    release_reload = Queue.new
     allow_any_instance_of(Avo::ResourcesController).to receive(:index).and_wrap_original do |original, *args|
       if original.receiver.request.headers["X-Index-Refresh"]
         reload_sent << true
-        sleep 1.5
+        release_reload.pop(timeout: 5)
       end
 
       original.call(*args)
@@ -81,12 +75,14 @@ RSpec.describe "Index auto-refresh", type: :system do
     create :project, name: "First project"
 
     visit "/admin/resources/projects"
-    Timeout.timeout(5) { reload_sent.pop }
+    reload_sent.pop(timeout: 5)
     create :project, name: "Waiting project"
     row_checkbox(0).click
+    release_reload << true
+    page.driver.browser.network.wait_idle
 
-    # Long enough for the held reload to answer.
-    sleep 2
+    # Turbo renders a stream on the next frame.
+    sleep 0.3
     expect(row_checkbox(0)).to be_checked
     expect(page).not_to have_text("Waiting project")
   end
@@ -131,7 +127,7 @@ RSpec.describe "Index auto-refresh", type: :system do
   end
 
   it "refreshes the records of an association panel" do
-    Avo::Resources::Review.index_refresh_every = 1.second
+    allow(Avo::Resources::Review).to receive(:index_refresh_every).and_return(1.second)
     team = create :team
     create :review, reviewable: team, body: "First review"
 

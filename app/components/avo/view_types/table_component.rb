@@ -5,6 +5,8 @@ class Avo::ViewTypes::TableComponent < Avo::ViewTypes::BaseViewTypeComponent
 
   attr_reader :pagy, :query
 
+  def self.refreshable? = true
+
   # A replacement may never call its default, so its rows wait for the template. Host subclasses
   # with their own template read the ivars directly, so without a replacement they are set up front.
   def before_render

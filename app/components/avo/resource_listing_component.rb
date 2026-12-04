@@ -17,11 +17,11 @@ class Avo::ResourceListingComponent < Avo::BaseComponent
   end
 
   # The URL is the request that drew this list (the page, a panel's frame, the last search), so a reload keeps what
-  # the user is looking at. Other view types keep state a reload would lose, like a map's zoom or a calendar's period.
+  # the user is looking at. `try` because plugin view types are not required to inherit from BaseViewTypeComponent.
   def refresh_data_attributes
-    return {} unless @resource.view_type.to_s.in?(%w[table grid])
+    return {} unless specific_view_component.try(:refreshable?)
 
-    interval = @resource.index_refresh_interval(parent_record: @parent_record, parent_resource: @parent_resource)
+    interval = @resource.index_refresh_milliseconds(parent_record: @parent_record, parent_resource: @parent_resource)
     return {} if interval.nil?
 
     {

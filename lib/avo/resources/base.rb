@@ -385,9 +385,7 @@ module Avo
         "#{model_key}_index"
       end
 
-      # How often, in milliseconds, the Index view and the association panels listing this resource
-      # reload their records. nil when they don't.
-      def index_refresh_interval(parent_record: nil, parent_resource: nil)
+      def index_refresh_milliseconds(parent_record: nil, parent_resource: nil)
         every = Avo::ExecutionContext.new(target: index_refresh_every, resource: self, parent_record:, parent_resource:).handle
         return if every.blank?
 

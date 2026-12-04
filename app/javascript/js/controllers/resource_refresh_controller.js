@@ -1,11 +1,19 @@
 import { Controller } from '@hotwired/stimulus'
 import { Turbo } from '@hotwired/turbo-rails'
+import { hideAll } from 'tippy.js'
+
+const TURBO_STREAM = 'text/vnd.turbo-stream.html'
+
+// A selected row, an open menu, or the keyboard moving through the list.
+const BUSY_SELECTOR = [
+  '[data-item-select-all-target="itemCheckbox"]:checked', 'dialog[open]', ':popover-open', ':focus-visible',
+].join(', ')
 
 // How far a wide table was scrolled sideways, handed from a list to the one its reload puts in its place.
 const scrollPositions = new Map()
 
-// Reloads an index's records for resources that set `index_refresh_every`. The server answers the way it answers
-// a search, by replacing this element, and a reload still on its way when the element goes is dropped.
+// The server answers a reload the way it answers a search, by replacing this element. A reload still on its way
+// when the element goes is dropped, or it would put back an older list.
 export default class extends Controller {
   static values = { url: String, interval: Number }
 
@@ -22,7 +30,7 @@ export default class extends Controller {
     clearTimeout(this.#timer)
     this.#abortController?.abort()
     // A tooltip whose trigger goes while it's hovered never gets its mouseleave, so it would stay on screen.
-    this.element.querySelectorAll('[has-data-tippy]').forEach((element) => element._tippy?.hide())
+    hideAll({ duration: 0 })
   }
 
   // Private
@@ -34,16 +42,17 @@ export default class extends Controller {
       try {
         const response = await fetch(this.urlValue, {
           headers: {
-            Accept: 'text/vnd.turbo-stream.html',
+            Accept: TURBO_STREAM,
             'X-Search-Request': 'resource-search-controller',
             'X-Index-Refresh': 'true',
           },
           signal: this.#abortController.signal,
         })
         const stream = await response.text()
+        const isStream = response.headers.get('Content-Type')?.startsWith(TURBO_STREAM)
 
         // Asked again, because the user may have started something while the reload was on its way.
-        if (response.ok && response.headers.get('Content-Type')?.startsWith('text/vnd.turbo-stream.html') && !this.#shouldWait) {
+        if (response.ok && isStream && !this.#shouldWait) {
           scrollPositions.set(this.element.id, this.#scrollers.map((scroller) => scroller.scrollLeft))
           Turbo.renderStreamMessage(stream)
         }
@@ -74,22 +83,11 @@ export default class extends Controller {
     return [...this.element.querySelectorAll('.card__wrapper')]
   }
 
-  // Nobody would see the reload, or it would throw away what the user is doing with the list: selected rows, an
-  // open menu, the keyboard moving through it. Text fields match :focus-visible however they were focused.
+  // Nobody would see the reload, or it would throw away what the user is doing with the list. Text fields match
+  // :focus-visible however they were focused.
   get #shouldWait() {
     return document.hidden
       || this.element.getClientRects().length === 0
-      || this.#hasSelectedRecords
-      || this.element.querySelector('dialog[open], :popover-open, :focus-visible') !== null
-  }
-
-  get #hasSelectedRecords() {
-    return [...this.element.querySelectorAll('[data-selected-resources]')].some((element) => {
-      try {
-        return JSON.parse(element.dataset.selectedResources).length > 0
-      } catch {
-        return false
-      }
-    })
+      || this.element.querySelector(BUSY_SELECTOR) !== null
   }
 }
