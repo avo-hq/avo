@@ -41,6 +41,12 @@ RSpec.feature "ArrayResource", type: :feature do
 
       expect(page).to have_text "The Shawshank Redemption"
     end
+
+    it "lists its own records when the via_* params name a parent without an array field for it" do
+      visit avo.resources_movies_path(via_resource_class: "Avo::Resources::Course", via_record_id: create(:course).to_param)
+
+      expect(page).to have_text "The Shawshank Redemption"
+    end
   end
 
   describe "paginated at the source" do

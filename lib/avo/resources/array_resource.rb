@@ -110,9 +110,12 @@ module Avo
           via_resource = via_resource.new record: via_record, view: :show
           via_resource.detect_fields
 
+          # Back links copy the referrer's query, so via_* can name a resource without an array field for this one
           association_field = find_association_field(resource: via_resource, association: route_key)
 
-          array_of_records = records_from_field(association_field, via_record) || array_of_records
+          if association_field
+            array_of_records = records_from_field(association_field, via_record) || array_of_records
+          end
         end
 
         # A paginated source returns its page with the total, as `{records:, count:}`
