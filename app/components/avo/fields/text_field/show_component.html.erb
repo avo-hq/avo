@@ -1,6 +1,6 @@
 <%= field_wrapper(**field_wrapper_args) do %>
   <% if @field.as_html %>
-    <%== @field.value %>
+    <%= @field.value.html_safe? ? @field.value : sanitize(@field.value.to_s) %>
   <% elsif @field.protocol.present? %>
     <%= link_to @field.value, "#{@field.protocol}:#{@field.value}" %>
   <% else %>
