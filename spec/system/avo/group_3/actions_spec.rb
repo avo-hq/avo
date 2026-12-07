@@ -913,6 +913,35 @@ RSpec.describe "Actions", type: :system do
       expect(page).to have_text "view=index resource.view=index probe_hidden="
     end
 
+    it "frames the empty editors with the error style the inputs get" do
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_text, as: :text, required: true
+        action.field :probe_trix, as: :trix, required: true
+        action.field :probe_tiptap, as: :tiptap, required: true
+        action.field :probe_code, as: :code, required: true
+        action.field :probe_easy_mde, as: :easy_mde, required: true
+      end
+
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+      expect(page).to have_text "Probe easy mde can't be blank"
+
+      frames = {
+        input: "input[name='fields[probe_text]']",
+        trix: "[data-field-id='probe_trix'] .card",
+        tiptap: "[data-field-id='probe_tiptap'] .tiptap__field",
+        code: "[data-field-id='probe_code'] .CodeMirror",
+        easy_mde: "[data-field-id='probe_easy_mde'] .EasyMDEContainer"
+      }
+      shadows = frames.transform_values do |selector|
+        page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).boxShadow")
+      end
+
+      expect(shadows[:input]).not_to eq "none"
+      expect(shadows).to eq frames.keys.index_with(shadows[:input])
+    end
+
     it "reads the code and rich text editors as the user types" do
       allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
         action.field :probe_code, as: :code, required: true
