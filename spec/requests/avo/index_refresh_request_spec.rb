@@ -41,8 +41,16 @@ RSpec.describe "Index auto-refresh", type: :request do
 
     get "/admin/resources/projects"
 
-    expect(listing).to be_present
     expect(listing["data-controller"]).to be_nil
+  end
+
+  # A browser fires a longer timer at once, so the list would reload in a loop.
+  it "caps the interval at the longest timer a browser holds" do
+    refresh_projects_every 30.days
+
+    get "/admin/resources/projects"
+
+    expect(listing["data-resource-refresh-interval-value"]).to eq((2**31 - 1).to_s)
   end
 
   describe "the filters bar" do
@@ -64,9 +72,12 @@ RSpec.describe "Index auto-refresh", type: :request do
     it "stays as the page drew it when a panel's reload empties the panel" do
       allow(Avo::Resources::Review).to receive(:index_refresh_every).and_return(10.seconds)
       team = create :team
+      course = create :course
 
       get "/admin/resources/teams/#{team.to_param}/reviews?turbo_frame=has_many_field_show_reviews", headers: reload_headers
+      expect(stream_actions).to eq(["replace"])
 
+      get "/admin/resources/courses/#{course.to_param}/attendees?turbo_frame=has_many_field_show_attendees&view=show", headers: reload_headers
       expect(stream_actions).to eq(["replace"])
     end
   end
@@ -76,7 +87,6 @@ RSpec.describe "Index auto-refresh", type: :request do
 
     get "/admin/resources/cities?view_type=map"
 
-    expect(listing("cities_body_content")).to be_present
     expect(listing("cities_body_content")["data-controller"]).to be_nil
   end
 
@@ -90,7 +100,6 @@ RSpec.describe "Index auto-refresh", type: :request do
     expect(listing("reviews_body_content")["data-resource-refresh-interval-value"]).to eq("20000")
 
     get "/admin/resources/reviews"
-    expect(listing("reviews_body_content")).to be_present
     expect(listing("reviews_body_content")["data-controller"]).to be_nil
   end
 end

@@ -17,7 +17,7 @@ class Avo::ResourceListingComponent < Avo::BaseComponent
   end
 
   # The URL is the request that drew this list (the page, a panel's frame, the last search), so a reload keeps what
-  # the user is looking at. `try` because plugin view types are not required to inherit from BaseViewTypeComponent.
+  # the user is looking at.
   def refresh_data_attributes
     return {} unless specific_view_component.try(:refreshable?)
 

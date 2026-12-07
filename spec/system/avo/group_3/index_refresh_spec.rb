@@ -87,6 +87,47 @@ RSpec.describe "Index auto-refresh", type: :system do
     expect(page).not_to have_text("Waiting project")
   end
 
+  # avo-dynamic_filters applies a filter with a morph, which keeps the list's element and changes its URL.
+  it "drops a reload that was on its way when a morph moved the list to another search" do
+    reload_sent = Queue.new
+    release_reload = Queue.new
+    held = false
+    allow_any_instance_of(Avo::ResourcesController).to receive(:index).and_wrap_original do |original, *args|
+      if original.receiver.request.headers["X-Index-Refresh"] && !held
+        held = true
+        reload_sent << true
+        release_reload.pop(timeout: 5)
+      end
+
+      original.call(*args)
+    end
+    create :project, name: "Alpha release"
+    create :project, name: "Unrelated project"
+
+    visit "/admin/resources/projects"
+    expect(reload_sent.pop(timeout: 5)).to be(true)
+    page.execute_script(<<~JS)
+      Turbo.visit("/admin/resources/projects?q=release", {action: "replace", refresh: {method: "morph", scroll: "preserve"}})
+    JS
+    expect(page).not_to have_text("Unrelated project")
+    release_reload << true
+    page.driver.browser.network.wait_idle
+
+    # Turbo renders a stream on the next frame.
+    sleep 0.3
+    expect(page).not_to have_text("Unrelated project")
+  end
+
+  it "keeps a control in the list focused for a keyboard user" do
+    create :project, name: "First project"
+
+    visit "/admin/resources/projects"
+    row_checkbox(0).send_keys(:tab, [:shift, :tab])
+    wait_for_a_reload
+
+    expect(page.evaluate_script("document.activeElement === document.querySelectorAll('#projects_body_content [data-item-select-all-target=itemCheckbox]')[0]")).to be(true)
+  end
+
   it "waits while a menu in the list is open, and refreshes once it's closed with Escape" do
     create :project, name: "First project"
 

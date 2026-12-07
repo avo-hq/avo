@@ -9,26 +9,25 @@ const BUSY_SELECTOR = [
   '.sortable-chosen',
 ].join(', ')
 
-// How far a wide table was scrolled sideways, handed from a list to the one its reload puts in its place.
-const scrollPositions = new Map()
+const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
 
-// The server answers a reload the way it answers a search, by replacing this element. A reload still on its way
-// when the element goes is dropped, or it would put back an older list.
+// What a list hands to the one its reload puts in its place: a wide table's sideways scroll, and which control had
+// focus, so a keyboard user isn't sent back to the top of the page.
+const handoffs = new Map()
+
+// The server answers a reload the way it answers a search, by replacing this element.
 export default class extends Controller {
   static values = { url: String, interval: Number }
 
   #timer = null
 
-  #abortController = null
-
   connect() {
-    this.#restoreScroll()
+    this.#takeHandoff()
     this.#schedule()
   }
 
   disconnect() {
     clearTimeout(this.#timer)
-    this.#abortController?.abort()
     // A tooltip whose trigger goes while it's hovered never gets its mouseleave, so it would stay on screen.
     this.element.querySelectorAll('[has-data-tippy]').forEach((reference) => {
       // eslint-disable-next-line no-underscore-dangle
@@ -39,11 +38,11 @@ export default class extends Controller {
   // Private
 
   async #refresh() {
-    if (!this.#shouldWait) {
-      this.#abortController = new AbortController()
+    const url = this.urlValue
 
+    if (!this.#shouldWait) {
       try {
-        const response = await fetch(this.urlValue, {
+        const response = await fetch(url, {
           headers: {
             Accept: TURBO_STREAM,
             // Signed out, the app answers 401 instead of redirecting and remembering this URL for after sign-in.
@@ -51,22 +50,22 @@ export default class extends Controller {
             'X-Search-Request': 'resource-search-controller',
             'X-Index-Refresh': 'true',
           },
-          signal: this.#abortController.signal,
         })
         const stream = await response.text()
         const isStream = response.headers.get('Content-Type')?.startsWith(TURBO_STREAM)
+        // Asked again, because a search or a morph may have changed the list, or the user started something with it.
+        const isCurrent = this.element.isConnected && this.urlValue === url && !this.#shouldWait
 
-        // Asked again, because the user may have started something while the reload was on its way.
-        if (response.ok && isStream && !this.#shouldWait) {
-          scrollPositions.set(this.element.id, this.#scrollers.map((scroller) => scroller.scrollLeft))
+        if (response.ok && isStream && isCurrent) {
+          this.#leaveHandoff()
           Turbo.renderStreamMessage(stream)
         }
       } catch {
-        // A failed or dropped reload leaves the list as it is.
+        // A failed reload leaves the list as it is.
       }
     }
 
-    // The replacement schedules its own reload, and this one is cleared when this element goes.
+    // The replacement schedules its own reload.
     if (this.element.isConnected) this.#schedule()
   }
 
@@ -75,17 +74,24 @@ export default class extends Controller {
     this.#timer = setTimeout(() => this.#refresh(), this.intervalValue)
   }
 
-  #restoreScroll() {
-    const positions = scrollPositions.get(this.element.id) ?? []
-    scrollPositions.delete(this.element.id)
-
-    this.#scrollers.forEach((scroller, index) => {
-      if (positions[index] !== undefined) scroller.scrollLeft = positions[index]
+  #leaveHandoff() {
+    handoffs.set(this.element.id, {
+      scrollLeft: this.#scroller?.scrollLeft,
+      focusIndex: [...this.element.querySelectorAll(FOCUSABLE_SELECTOR)].indexOf(document.activeElement),
     })
   }
 
-  get #scrollers() {
-    return [...this.element.querySelectorAll('.card__wrapper')]
+  #takeHandoff() {
+    const handoff = handoffs.get(this.element.id)
+    if (!handoff) return
+
+    handoffs.delete(this.element.id)
+    if (this.#scroller && handoff.scrollLeft !== undefined) this.#scroller.scrollLeft = handoff.scrollLeft
+    this.element.querySelectorAll(FOCUSABLE_SELECTOR)[handoff.focusIndex]?.focus({ preventScroll: true })
+  }
+
+  get #scroller() {
+    return this.element.querySelector('.card__wrapper')
   }
 
   // Nobody would see the reload, or it would throw away what the user is doing with the list.
