@@ -71,9 +71,10 @@ function initTippy() {
 
 window.initTippy = initTippy
 
-// A hovered tooltip whose trigger a stream takes out never gets its mouseleave, so it would stay on screen.
+// A hovered tooltip whose trigger a stream takes out never gets its mouseleave, so it would stay on screen. A morph
+// keeps the elements it matches, and their tooltips with them.
 function destroyTooltipsRemovedBy(stream) {
-  if (!['replace', 'update', 'remove'].includes(stream.action)) return
+  if (!['replace', 'update', 'remove'].includes(stream.action) || stream.getAttribute('method') === 'morph') return
 
   stream.targetElements.forEach((target) => {
     const triggers = [...target.querySelectorAll('[has-data-tippy]')]
