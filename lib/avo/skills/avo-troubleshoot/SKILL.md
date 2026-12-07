@@ -121,6 +121,7 @@ Work through these in order — the first two are by far the most common.
    - Show → `show?`, Edit → `edit?`, Delete → `destroy?`, Index → `index?`
    - Upload/Download/Delete attachment → `upload_{FIELD}?` / `download_{FIELD}?` / `delete_{FIELD}?`
    - Attach/Detach → `attach_{association}?` / `detach_{association}?` (e.g. `attach_posts?`)
+   - A file missing from the Media Library → the record it's attached to is outside the user's policy scope, or refuses `show?` or `download_{FIELD}?`
 
    → `authorization.html`, `faq.html`
 

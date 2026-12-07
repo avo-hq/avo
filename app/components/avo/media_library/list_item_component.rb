@@ -10,6 +10,9 @@ module Avo
       prop :attaching, default: false
       prop :multiple, default: false
 
+      # The policy scope narrows the list in SQL. show? and the download rule are policy methods, asked per file.
+      def render? = Avo::MediaLibrary::Access.show?(blob)
+
       def data
         {
           component: component_name,
