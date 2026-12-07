@@ -240,7 +240,8 @@ RSpec.describe "Actions", type: :system do
 
       click_on "Actions"
       click_on "Export CSV"
-      find('[data-modal-target="modal"]').trigger("click")
+      expect(page).to have_css(".modal:popover-open")
+      page.driver.browser.mouse.click(x: 5, y: 5)
 
       expect(page).not_to have_selector '[data-controller="modal"]'
     end
@@ -252,7 +253,8 @@ RSpec.describe "Actions", type: :system do
 
       click_on "Actions"
       click_on "Export CSV"
-      find('[data-modal-target="modal"]').trigger("click")
+      expect(page).to have_css(".modal:popover-open")
+      page.driver.browser.mouse.click(x: 5, y: 5)
 
       expect(page).to have_selector '[data-controller~="modal"]'
 
@@ -827,7 +829,7 @@ RSpec.describe "Actions", type: :system do
     expect(page).to have_css("input[name='fields[probe_focus]']:focus")
   end
 
-  it "closes an open date picker on Escape before the modal" do
+  it "opens a date picker with a click and closes it on Escape before the modal" do
     create :review
     allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
       action.field :probe_date, as: :date
@@ -835,9 +837,7 @@ RSpec.describe "Actions", type: :system do
 
     visit "/admin/resources/reviews"
     open_panel_action(action_name: "Show view")
-    # Focus opens the picker as a click does. A click releases on the calendar sliding in over the input, so the
-    # browser sends it to the modal itself, which reads it as a backdrop click.
-    find("[data-field-id='probe_date'] input[type='text']").execute_script("this.focus()")
+    find("[data-field-id='probe_date'] input[type='text']").click
     expect(page).to have_css(".flatpickr-calendar.open")
 
     type :escape

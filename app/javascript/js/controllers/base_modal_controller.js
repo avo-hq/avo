@@ -88,8 +88,16 @@ export default class extends Controller {
    * the modal). Clicks bubbling up from buttons/card content are ignored here so
    * they don't double-fire alongside their own #close action.
    */
+  // A press on the card released over the backdrop (a drag, or a date picker opening under the cursor) still sends
+  // its click to the modal element, so only a press that started on the backdrop counts, as in the image lightbox.
+  trackPointerDown(event) {
+    this.pointerDownOnBackdrop = event.target === this.modalTarget
+  }
+
   closeOnBackdrop(event) {
-    if (event.target !== this.modalTarget) return
+    const pressedOnBackdrop = this.pointerDownOnBackdrop
+    this.pointerDownOnBackdrop = false
+    if (event.target !== this.modalTarget || !pressedOnBackdrop) return
 
     // When dismissal is disabled, shake the card to signal "no" instead of closing.
     if (!this.closeModalOnBackdropClickValue) {
