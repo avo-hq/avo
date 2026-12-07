@@ -1,7 +1,7 @@
 module Avo
   module Resources
     class ResourceManager
-      attr_accessor :resources
+      attr_reader :resources
 
       alias_method :all, :resources
 
@@ -66,6 +66,11 @@ module Avo
         @resources = self.class.fetch_resources
       end
 
+      def resources=(resources)
+        @resources = resources
+        @valid_resources = nil
+      end
+
       def check_bad_resources
         resources.each do |resource|
           next if resource.is_abstract?
@@ -86,8 +91,10 @@ module Avo
       end
 
       # Filters out the resources that are missing the model_class
+      # Kept per locale, because the names it sorts by are translated. A page reads it once per association it renders.
       def valid_resources
-        resources.select { |resource| resource.model_class.present? }.sort_by(&:name)
+        (@valid_resources ||= {})[I18n.locale] ||=
+          resources.select { |resource| resource.model_class.present? }.sort_by(&:name)
       end
 
       # Returns the Avo resource by camelized name
