@@ -71,9 +71,24 @@ function initTippy() {
 
 window.initTippy = initTippy
 
+// A hovered tooltip whose trigger a stream takes out never gets its mouseleave, so it would stay on screen.
+function destroyTooltipsRemovedBy(stream) {
+  if (!['replace', 'update', 'remove'].includes(stream.action)) return
+
+  stream.targetElements.forEach((target) => {
+    const triggers = [...target.querySelectorAll('[has-data-tippy]')]
+    // `update` swaps the target's children and keeps the target.
+    if (stream.action !== 'update') triggers.push(target)
+    // eslint-disable-next-line no-underscore-dangle
+    triggers.forEach((trigger) => trigger._tippy?.destroy())
+  })
+}
+
 ActiveStorage.start()
 
-document.addEventListener('turbo:before-stream-render', () => {
+document.addEventListener('turbo:before-stream-render', (event) => {
+  destroyTooltipsRemovedBy(event.target)
+
   // We're using the timeout feature so we can fake the `turbo:after-stream-render` event
   setTimeout(() => {
     initTippy()

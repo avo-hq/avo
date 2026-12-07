@@ -28,11 +28,6 @@ export default class extends Controller {
 
   disconnect() {
     clearTimeout(this.#timer)
-    // A tooltip whose trigger goes while it's hovered never gets its mouseleave, so it would stay on screen.
-    this.element.querySelectorAll('[has-data-tippy]').forEach((reference) => {
-      // eslint-disable-next-line no-underscore-dangle
-      reference._tippy?.destroy()
-    })
   }
 
   // Private
