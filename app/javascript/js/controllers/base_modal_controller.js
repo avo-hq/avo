@@ -81,6 +81,12 @@ export default class extends Controller {
     this.closeModal()
   }
 
+  // A press on the card released over the backdrop (a drag, or a date picker opening under the cursor) still sends
+  // its click to the modal element, so only a press that started on the backdrop counts, as in the image lightbox.
+  trackPointerDown(event) {
+    this.pointerDownOnBackdrop = event.target === this.modalTarget
+  }
+
   /**
    * Backdrop click — wired via data-action="click->…#closeOnBackdrop" on the
    * modal element. The native `::backdrop` sits behind the modal, so a click on
@@ -89,7 +95,7 @@ export default class extends Controller {
    * they don't double-fire alongside their own #close action.
    */
   closeOnBackdrop(event) {
-    if (event.target !== this.modalTarget) return
+    if (event.target !== this.modalTarget || !this.pointerDownOnBackdrop) return
 
     // When dismissal is disabled, shake the card to signal "no" instead of closing.
     if (!this.closeModalOnBackdropClickValue) {

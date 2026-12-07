@@ -53,14 +53,19 @@ export default class extends Controller {
       return true
     }
 
-    this.interactiveControls(emptyFields[0])[0]?.focus()
+    // A key_value field without rows has no input yet, so its add-row button takes the focus.
+    const firstEmptyControl = this.interactiveControls(emptyFields[0])[0] ?? emptyFields[0].querySelector('.field-wrapper__input :is(a[href], button)')
+    firstEmptyControl?.focus()
 
     return false
   }
 
+  // Runs on every keystroke, so it only checks the fields showing an error: rich text is parsed to be checked.
   clearFilledRequiredFields() {
     this.requiredFieldTargets.forEach((field) => {
-      if (this.requiredFieldFilled(field)) {
+      const error = field.querySelector('[data-action-target~="requiredFieldError"]')
+
+      if (error && !error.hidden && this.requiredFieldFilled(field)) {
         this.toggleRequiredFieldError(field, false)
       }
     })
@@ -88,8 +93,23 @@ export default class extends Controller {
         return [...control.selectedOptions].some((option) => option.value !== '')
       }
 
-      return control.value.trim() !== ''
+      return this.valueFilled(control.value, field.dataset.fieldType)
     })
+  }
+
+  // Rich text sends markup even when it shows only whitespace, and key_value sends its rows as a JSON object.
+  valueFilled(value, fieldType) {
+    if (['trix', 'tiptap', 'rhino'].includes(fieldType)) {
+      const { body } = new DOMParser().parseFromString(value, 'text/html')
+
+      return body.textContent.trim() !== '' || body.querySelector('img, figure') !== null
+    }
+
+    if (fieldType === 'key_value') {
+      return Object.keys(JSON.parse(value) ?? {}).some((key) => key.trim() !== '')
+    }
+
+    return value.trim() !== ''
   }
 
   toggleRequiredFieldError(field, invalid) {
