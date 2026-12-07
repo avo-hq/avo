@@ -127,6 +127,41 @@ RSpec.describe "Actions", type: :request do
     end
   end
 
+  # avo-hq/avo#5098
+  describe "when the app defines its own turbo_stream.redirect_to" do
+    around do |example|
+      Turbo::Streams::TagBuilder.class_eval do
+        def redirect_to(url, **)
+          turbo_stream_action_tag(:redirect_to, target: url)
+        end
+      end
+
+      example.run
+    ensure
+      Turbo::Streams::TagBuilder.remove_method(:redirect_to)
+    end
+
+    def redirect_url
+      Nokogiri::HTML(response.body).at_css("turbo-stream[action='redirect_to']")["url"]
+    end
+
+    it "reloads the page the action was run from" do
+      post "/admin/resources/users/actions",
+        params: {action_id: "Avo::Actions::ShowRequestPath", fields: {avo_resource_ids: ""}},
+        headers: {"Accept" => "text/vnd.turbo-stream.html", "Referer" => "http://www.example.com/admin/resources/users"}
+
+      expect(redirect_url).to eq "http://www.example.com/admin/resources/users"
+    end
+
+    it "redirects to the path the action asks for" do
+      post "/admin/resources/users/actions",
+        params: {action_id: "Avo::Actions::Test::NoConfirmationPostsRedirect", fields: {avo_resource_ids: ""}},
+        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+
+      expect(redirect_url).to eq "/admin/resources/posts"
+    end
+  end
+
   # The resource must be one whose `find_record` actually raises on a missing
   # id. `Avo::Resources::User` uses FriendlyId, whose array branch is
   # `where(slug: ids)` and quietly returns fewer rows, so it can never

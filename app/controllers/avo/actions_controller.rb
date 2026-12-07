@@ -215,10 +215,9 @@ module Avo
           when :redirect
             [
               turbo_stream.avo_close_modal,
-              turbo_stream.redirect_to(
+              turbo_stream.avo_redirect_to(
                 Avo::ExecutionContext.new(target: @response[:path]).handle,
-                turbo_frame: @response[:redirect_args][:turbo_frame],
-                **@response[:redirect_args].except(:turbo_frame)
+                **@response[:redirect_args]
               )
             ]
           when :close_modal
@@ -233,7 +232,7 @@ module Avo
 
             [
               turbo_stream.avo_close_modal,
-              turbo_stream.redirect_to(back_path)
+              turbo_stream.avo_redirect_to(back_path)
             ]
           end
 
