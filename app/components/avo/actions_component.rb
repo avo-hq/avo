@@ -78,7 +78,7 @@ class Avo::ActionsComponent < Avo::BaseComponent
       link_to action.args[:path],
         class: action.args.delete(:class) || "flex items-center px-4 py-3 w-full text-black font-semibold text-sm hover:bg-primary-100",
         **action.args.except(:path, :label, :icon) do
-          raw("#{icon(action.args[:icon])} #{action.args[:label]}")
+          safe_join([icon(action.args[:icon]), action.args[:label]], " ")
         end
     end
   end
@@ -90,7 +90,7 @@ class Avo::ActionsComponent < Avo::BaseComponent
       data: action_data_attributes(action),
       title: action.action_name,
       class: action_css_class(action) do
-        raw("#{icon(icon || action.icon)} #{action.action_name}")
+        safe_join([icon(icon || action.icon), action.action_name], " ")
       end
   end
 
