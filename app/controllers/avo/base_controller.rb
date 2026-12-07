@@ -77,9 +77,12 @@ module Avo
                   index_params: @index_params
                 )
               end,
-              # used to show/hide the filters button and bar
-              has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources")
-            ]
+              # used to show/hide the filters button and bar. The class is the whole page's, so a panel's timed reload
+              # leaves it as the page drew it.
+              unless index_refresh_request? && params[:related_name].present?
+                has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources")
+              end
+            ].compact
           end
         end
       end
@@ -383,6 +386,11 @@ module Avo
 
     def resource_search_request?
       request.headers["X-Search-Request"] == "resource-search-controller"
+    end
+
+    # Sent by `index_refresh_every`'s timed reloads, and read by avo-audit_logging so they aren't logged as visits.
+    def index_refresh_request?
+      request.headers["X-Index-Refresh"].present?
     end
 
     def set_sorting_params
