@@ -140,4 +140,33 @@ RSpec.describe Avo::FieldWrapperComponent, type: :component do
       expect(page.find(".label-tooltip")[:title]).to eq "projects table"
     end
   end
+
+  describe "help text" do
+    let(:record) { Project.new(name: %(<img src="x" onerror="alert(1)">)) }
+    let(:resource) { Avo::Resources::Project.new(record:, view: :edit) }
+    let(:edit_view) { Avo::ViewInquirer.new(:edit) }
+
+    it "shows a plain string as text, so markup stored in a record stays inert" do
+      field = Avo::Fields::TextField.new(:name,
+        help: -> { "Last edited by #{record.name}" },
+        label_help: -> { "Owner: #{record.name}" })
+        .hydrate(record:, resource:, view: :edit)
+
+      render_inline(described_class.new(field:, resource:, view: edit_view)) { "Input" }
+
+      expect(page).to have_css(".field-wrapper__help", text: %(Last edited by <img src="x" onerror="alert(1)">))
+      expect(page).to have_css(".field-wrapper__label-help", text: %(Owner: <img src="x" onerror="alert(1)">))
+      expect(page).not_to have_css(".field-wrapper__help img, .field-wrapper__label-help img")
+    end
+
+    it "renders a safe string as HTML" do
+      field = Avo::Fields::TextField.new(:name,
+        help: %(Read <a href="https://example.com" target="_blank">the guide</a>.).html_safe)
+        .hydrate(record:, resource:, view: :edit)
+
+      render_inline(described_class.new(field:, resource:, view: edit_view)) { "Input" }
+
+      expect(page).to have_css(".field-wrapper__help a[target='_blank']", text: "the guide")
+    end
+  end
 end
