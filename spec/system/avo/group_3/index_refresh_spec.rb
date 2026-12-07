@@ -75,7 +75,7 @@ RSpec.describe "Index auto-refresh", type: :system do
     create :project, name: "First project"
 
     visit "/admin/resources/projects"
-    reload_sent.pop(timeout: 5)
+    expect(reload_sent.pop(timeout: 5)).to be(true)
     create :project, name: "Waiting project"
     row_checkbox(0).click
     release_reload << true
@@ -87,7 +87,7 @@ RSpec.describe "Index auto-refresh", type: :system do
     expect(page).not_to have_text("Waiting project")
   end
 
-  it "waits while a menu in the list is open" do
+  it "waits while a menu in the list is open, and refreshes once it's closed with Escape" do
     create :project, name: "First project"
 
     visit "/admin/resources/projects"
@@ -98,6 +98,45 @@ RSpec.describe "Index auto-refresh", type: :system do
     sleep 2.5
     expect(page).to have_css("#projects_body_content :popover-open")
     expect(page).not_to have_text("Waiting project")
+
+    find(".pagination__per-page-input").send_keys(:escape)
+
+    expect(page).to have_text("Waiting project")
+  end
+
+  it "waits while the user moves through the rows with the arrow keys" do
+    create :project, name: "First project"
+
+    visit "/admin/resources/projects"
+    table = find('[data-index-row-navigator-target="table"]')
+    table.send_keys(:down)
+    expect(page).to have_css("tr.is-keyboard-focused")
+    create :project, name: "Waiting project"
+
+    sleep 2.5
+    expect(page).not_to have_text("Waiting project")
+
+    table.send_keys(:escape)
+
+    expect(page).to have_text("Waiting project")
+  end
+
+  it "waits while the user has text in the list selected" do
+    create :project, name: "First project"
+
+    visit "/admin/resources/projects"
+    page.execute_script(<<~JS)
+      const cell = [...document.querySelectorAll("#projects_body_content td")].find((td) => td.textContent.includes("First project"))
+      getSelection().selectAllChildren(cell)
+    JS
+    create :project, name: "Waiting project"
+
+    sleep 2.5
+    expect(page).not_to have_text("Waiting project")
+
+    page.execute_script("getSelection().removeAllRanges()")
+
+    expect(page).to have_text("Waiting project")
   end
 
   it "doesn't leave a hovered tooltip on screen" do
@@ -113,6 +152,18 @@ RSpec.describe "Index auto-refresh", type: :system do
     expect(page).not_to have_css(".tippy-box")
   end
 
+  it "keeps a hovered tooltip outside the list open" do
+    create :project, name: "First project"
+
+    visit "/admin/resources/projects"
+    find("[data-button='resource-filters']").hover
+    expect(page).to have_css(".tippy-box", text: "Click to reveal filters")
+
+    wait_for_a_reload
+
+    expect(page).to have_css(".tippy-box", text: "Click to reveal filters")
+  end
+
   it "keeps a wide table scrolled sideways" do
     Capybara.current_session.current_window.resize_to(700, 900)
     create :project, name: "First project"
@@ -124,6 +175,29 @@ RSpec.describe "Index auto-refresh", type: :system do
     expect(page.evaluate_script("document.querySelector('#projects_body_content .card__wrapper').scrollLeft")).to eq(300)
   ensure
     Capybara.current_session.current_window.resize_to(1400, 1024)
+  end
+
+  it "doesn't send the user to a panel's reload when they sign in again" do
+    allow(Avo::Resources::Review).to receive(:index_refresh_every).and_return(1.second)
+    team = create :team
+
+    visit "/admin/resources/teams/#{team.to_param}"
+    scroll_to has_many_field_wrapper(id: :reviews)
+    expect(page).to have_css("#reviews_body_content[data-controller='resource-refresh']")
+
+    # Signs the user out of every session without leaving the page. Clearing the cookies races the reloads in flight.
+    admin.update!(password: "a-new-password-123")
+    page.driver.browser.network.clear_traffic
+    Timeout.timeout(5) do
+      sleep 0.1 until page.driver.browser.network.traffic.any? { |exchange| exchange.url&.include?("/reviews?") && exchange.finished? }
+    end
+
+    visit "/users/sign_in"
+    fill_in "user_email", with: admin.email
+    fill_in "user_password", with: "a-new-password-123"
+    click_on "Log in"
+
+    expect(page).to have_current_path("/admin/resources/projects")
   end
 
   it "refreshes the records of an association panel" do

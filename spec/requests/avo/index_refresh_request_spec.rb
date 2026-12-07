@@ -45,15 +45,30 @@ RSpec.describe "Index auto-refresh", type: :request do
     expect(listing["data-controller"]).to be_nil
   end
 
-  it "leaves the filters bar alone when a reload empties the list" do
-    refresh_projects_every 10.seconds
-    headers = {"Accept" => "text/vnd.turbo-stream.html", "X-Search-Request" => "resource-search-controller", "X-Index-Refresh" => "true"}
+  describe "the filters bar" do
+    let(:reload_headers) { {"Accept" => "text/vnd.turbo-stream.html", "X-Search-Request" => "resource-search-controller", "X-Index-Refresh" => "true"} }
 
-    get "/admin/resources/projects?q=nothing-matches", headers: headers
+    def stream_actions
+      Nokogiri::HTML(response.body).css("turbo-stream").map { |stream| stream["action"] }
+    end
 
-    expect(response).to have_http_status(:ok)
-    streams = Nokogiri::HTML(response.body).css("turbo-stream")
-    expect(streams.map { |stream| [stream["action"], stream["target"]] }).to eq([["replace", "projects_body_content"]])
+    it "shows once a reload brings the Index its first records" do
+      refresh_projects_every 10.seconds
+      create :project
+
+      get "/admin/resources/projects", headers: reload_headers
+
+      expect(stream_actions).to eq(["replace", "remove_css_class"])
+    end
+
+    it "stays as the page drew it when a panel's reload empties the panel" do
+      allow(Avo::Resources::Review).to receive(:index_refresh_every).and_return(10.seconds)
+      team = create :team
+
+      get "/admin/resources/teams/#{team.to_param}/reviews?turbo_frame=has_many_field_show_reviews", headers: reload_headers
+
+      expect(stream_actions).to eq(["replace"])
+    end
   end
 
   it "doesn't refresh a map" do

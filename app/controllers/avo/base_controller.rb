@@ -78,9 +78,9 @@ module Avo
                 )
               end
             ]
-            # Shows or hides the filters button and bar. A timed reload can come from any panel on the page, so it
-            # leaves them as the page drew them.
-            unless request.headers["X-Index-Refresh"]
+            # Shows or hides the filters button and bar of the whole page, so a panel's timed reload leaves them as
+            # the page drew them.
+            unless request.headers["X-Index-Refresh"] && @reflection.present?
               streams << (has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources"))
             end
 

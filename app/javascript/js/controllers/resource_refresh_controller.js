@@ -1,12 +1,12 @@
 import { Controller } from '@hotwired/stimulus'
 import { Turbo } from '@hotwired/turbo-rails'
-import { hideAll } from 'tippy.js'
 
 const TURBO_STREAM = 'text/vnd.turbo-stream.html'
 
-// A selected row, an open menu, or the keyboard moving through the list.
+// A selected row, an open menu, a row picked with the arrow keys, or a row being dragged (avo-record_reordering).
 const BUSY_SELECTOR = [
-  '[data-item-select-all-target="itemCheckbox"]:checked', 'dialog[open]', ':popover-open', ':focus-visible',
+  '[data-item-select-all-target="itemCheckbox"]:checked', 'dialog[open]', ':popover-open', '.is-keyboard-focused',
+  '.sortable-chosen',
 ].join(', ')
 
 // How far a wide table was scrolled sideways, handed from a list to the one its reload puts in its place.
@@ -30,7 +30,10 @@ export default class extends Controller {
     clearTimeout(this.#timer)
     this.#abortController?.abort()
     // A tooltip whose trigger goes while it's hovered never gets its mouseleave, so it would stay on screen.
-    hideAll({ duration: 0 })
+    this.element.querySelectorAll('[has-data-tippy]').forEach((reference) => {
+      // eslint-disable-next-line no-underscore-dangle
+      reference._tippy?.destroy()
+    })
   }
 
   // Private
@@ -43,6 +46,8 @@ export default class extends Controller {
         const response = await fetch(this.urlValue, {
           headers: {
             Accept: TURBO_STREAM,
+            // Signed out, the app answers 401 instead of redirecting and remembering this URL for after sign-in.
+            'X-Requested-With': 'XMLHttpRequest',
             'X-Search-Request': 'resource-search-controller',
             'X-Index-Refresh': 'true',
           },
@@ -83,11 +88,13 @@ export default class extends Controller {
     return [...this.element.querySelectorAll('.card__wrapper')]
   }
 
-  // Nobody would see the reload, or it would throw away what the user is doing with the list. Text fields match
-  // :focus-visible however they were focused.
+  // Nobody would see the reload, or it would throw away what the user is doing with the list.
   get #shouldWait() {
+    const selection = document.getSelection()
+
     return document.hidden
       || this.element.getClientRects().length === 0
       || this.element.querySelector(BUSY_SELECTOR) !== null
+      || (!selection.isCollapsed && this.element.contains(selection.anchorNode))
   }
 }
