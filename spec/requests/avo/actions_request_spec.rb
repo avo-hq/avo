@@ -129,16 +129,10 @@ RSpec.describe "Actions", type: :request do
 
   # avo-hq/avo#5098
   describe "when the app defines its own turbo_stream.redirect_to" do
-    around do |example|
-      Turbo::Streams::TagBuilder.class_eval do
-        def redirect_to(url, **)
-          turbo_stream_action_tag(:redirect_to, target: url)
-        end
+    before do
+      allow_any_instance_of(Turbo::Streams::TagBuilder).to receive(:redirect_to) do |builder, url, **|
+        builder.turbo_stream_action_tag(:redirect_to, target: url)
       end
-
-      example.run
-    ensure
-      Turbo::Streams::TagBuilder.remove_method(:redirect_to)
     end
 
     def redirect_url
