@@ -133,22 +133,24 @@ module Avo
       # This means that the record has been created through another parent record and we need to attach it somehow.
       if params[:via_record_id].present? && params[:via_belongs_to_resource_class].nil?
         @reflection = @record.class.reflect_on_association(params[:via_relation])
+      end
+
+      if @reflection.present? && via_panel_allows_create?
         # Figure out what kind of association does the record have with the parent record
 
         # Fills in the required info for belongs_to and has_many
         # Get the foreign key and set it to the id we received in the params
         if @reflection.is_a?(ActiveRecord::Reflection::BelongsToReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasManyReflection)
-          related_resource = Avo.resource_manager.get_resource_by_model_class params[:via_relation_class]
-          @related_record = related_resource.find_record params[:via_record_id], params: params
+          @related_record = via_record
 
           @record.send(:"#{@reflection.foreign_key}=", @related_record.id)
+          # The form sends a polymorphic type of its own, which would pair the parent's id with another model
+          @record.send(:"#{@reflection.foreign_type}=", @related_record.class.polymorphic_name) if @reflection.polymorphic?
         end
 
         # For when working with has_one, has_one_through, has_many_through, has_and_belongs_to_many, polymorphic
         if @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection)
-          # find the record
-          via_resource = Avo.resource_manager.get_resource_by_model_class(params[:via_relation_class])
-          @related_record = via_resource.find_record params[:via_record_id], params: params
+          @related_record = via_record
           association_name = BaseResource.valid_association_name(@record, params[:via_relation])
 
           if params[:via_association_type] == "has_one"
@@ -158,6 +160,9 @@ module Avo
             @record.send(association_name) << @related_record
           end
         end
+
+        # `create?` was asked before the record had this parent, so a policy that reads it is asked again
+        authorize_base_action
       end
 
       # record gets instantiated and filled in the fill_record method
@@ -644,6 +649,81 @@ module Avo
       cookies[:per_page] = params[:per_page] if params[:per_page].present?
 
       @index_params[:per_page] = cookies[:per_page] || Avo.configuration.per_page
+    end
+
+    # The parent a record is created through. `via_resource_class` names its resource exactly, while
+    # `via_relation_class` only names its model, which several resources can share. So the model is the fallback.
+    def via_resource_class
+      if params[:via_resource_class].present?
+        Avo.resource_manager.get_resource(params[:via_resource_class])
+      elsif params[:via_relation_class].present?
+        Avo.resource_manager.get_resource_by_model_class(params[:via_relation_class])
+      end
+    end
+
+    def via_record
+      @via_record ||= via_resource_class&.find_record(params[:via_record_id], params: params)
+    end
+
+    # The `via_*` params are the client's, so they attach the record only when the parent's resource has a panel
+    # that lists this resource over the same association and the user may create from it. Else the form decides.
+    def via_panel_allows_create?
+      return false if via_record.nil?
+
+      # A resource can declare a panel for one view only, and the panel sits on the parent's show or edit page
+      %w[show edit].any? do |view|
+        parent_resource = via_resource_class.new(record: via_record, view:, user: _current_user).detect_fields
+
+        panel_fields(parent_resource.items).any? do |field|
+          # Raw items know neither the parent nor the user that the policy and `visible:` are asked about
+          field.hydrate(resource: parent_resource, user: _current_user, view:, record: via_record)
+
+          parent_reflection = via_record.class.reflect_on_association(field.association_name)
+          next false unless parent_reflection.present? && same_association?(parent_reflection)
+
+          # A has_one panel's link goes to the model's own resource, the others to the resource the panel lists
+          listed_resource = (field.use_resource unless field.is_a?(Avo::Fields::HasOneField)) ||
+            Avo.resource_manager.get_resource_by_model_class(parent_reflection.klass)
+
+          listed_resource == @resource.class && field.authorized? && create_through_authorized?(parent_resource, field)
+        end
+      end
+    end
+
+    # `only_fields` stops at tabs declared inside a panel or a card, where a has_one panel still shows its button
+    def panel_fields(items)
+      items.flat_map { |item| item.is_a?(Avo::Fields::FrameBaseField) ? item : panel_fields(Array(item.try(:items))) }
+    end
+
+    # A panel and the request name one association when both ends share its foreign key and type column. Over a
+    # join table the request decides which rows are written, so there it has to be the panel's own link.
+    def same_association?(parent_reflection)
+      joined = ->(side) { side.through_reflection? || side.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection) }
+
+      if joined.call(parent_reflection)
+        params[:via_relation].to_s == (parent_reflection.inverse_of&.name || via_resource_class.route_key).to_s &&
+          parent_reflection.has_one? == (params[:via_association_type] == "has_one")
+      else
+        !joined.call(@reflection) && [parent_reflection.foreign_key, parent_reflection.type].map(&:to_s) ==
+          [@reflection.foreign_key, (@reflection.foreign_type if @reflection.polymorphic?)].map(&:to_s)
+      end
+    end
+
+    # Mirrors the "Create new" button. A has_one panel shows it only while visible and empty, asks the policy by
+    # the field's id, and shows it when the policy has no such method.
+    def create_through_authorized?(parent_resource, field)
+      has_one = field.is_a?(Avo::Fields::HasOneField)
+      return false if has_one && (!field.visible? || via_record.public_send(field.association_name).present?)
+      return true unless Avo.configuration.authorization_enabled?
+
+      service = parent_resource.authorization(user: _current_user)
+      method_name = :"create_#{has_one ? field.id : field.association_name}?"
+
+      if service.has_method?(method_name, raise_exception: false)
+        service.authorize_action(method_name, record: via_record, raise_exception: false)
+      else
+        has_one || !Avo.configuration.explicit_authorization
+      end
     end
 
     # If we don't get a query object predefined from a child controller like associations, just spin one up
