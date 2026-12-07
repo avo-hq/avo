@@ -40,7 +40,13 @@ function repositionInTopLayer(selectedDates, dateStr, instance) {
   })
 }
 
+// Flatpickr cancels the Escape that closes its calendar, but the modal's own Escape listener closes on any Escape.
+function keepEscapeInPicker(selectedDates, dateStr, instance, event) {
+  if (event.key === 'Escape' && event.defaultPrevented) event.stopPropagation()
+}
+
 flatpickr.setDefaults({
   onReady: [moveCalendarIntoTopLayer],
   onOpen: [repositionInTopLayer],
+  onKeyDown: [keepEscapeInPicker],
 })
