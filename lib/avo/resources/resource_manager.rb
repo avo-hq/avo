@@ -94,7 +94,7 @@ module Avo
       # Kept per locale, because the names it sorts by are translated. A page reads it once per association it renders.
       def valid_resources
         (@valid_resources ||= {})[I18n.locale] ||=
-          resources.select { |resource| resource.model_class.present? }.sort_by(&:name)
+          resources.select { |resource| resource.model_class.present? }.sort_by(&:name).freeze
       end
 
       # Returns the Avo resource by camelized name
