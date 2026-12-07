@@ -57,11 +57,10 @@ module Avo
       def read_actions(attachment) = embed?(attachment) ? [:show] : [:show, "download_#{attachment.name}?"]
 
       # A file on an inherited model names the base class, so the resources of its subclasses speak for it too.
+      # `try`, because the name of a removed model can now be a module, which has no descendants.
       def resources_for(model)
-        manager = Avo.resource_manager
-        subclasses = manager.valid_resources.map(&:model_class).select { |klass| klass < model }
-
-        [model, *subclasses].uniq.filter_map { |klass| manager.get_resource_by_model_class(klass) }.uniq
+        [model, *model.try(:descendants)]
+          .filter_map { |klass| Avo.resource_manager.get_resource_by_model_class(klass) }.uniq
       end
 
       # Takes the rows of a polymorphic table: attachments, or the rich texts that embeds are attached to.

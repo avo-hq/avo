@@ -383,8 +383,7 @@ RSpec.describe "Media library edit", type: :request do
         case query.klass.name
         # Ordered and distinct, as a scope that joins often is.
         when "Post" then query.where(user_id: service.user.id).order(:created_at).distinct
-        when "Event" then query.where.not(name: "Private")
-        when "Sibling" then query.where.not(name: "Private")
+        when "Event", "Sibling" then query.where.not(name: "Private")
         else query
         end
       end
@@ -412,8 +411,9 @@ RSpec.describe "Media library edit", type: :request do
       # A page of newer files the user can't see, which must not push the others off the first page.
       their_post.attachments.attach(Array.new(24) { create_blob(filename: "theirs.txt") })
       embedded_in("Private", "private-embed.txt")
-      # No policy speaks for a file whose record is gone.
+      # No policy speaks for a file whose record is gone, or whose model's name is now a module.
       attached_to(create(:post, user: admin_user), "gone.txt").attachments.sole.record.delete
+      attached_to(own_post, "module.txt").attachments.sole.update_columns(record_type: "Kernel")
 
       get "/admin/media-library"
 
@@ -445,7 +445,6 @@ RSpec.describe "Media library edit", type: :request do
       end
     end
 
-    # A file on an inherited model names the base class, which an app may have no resource for.
     it "follows the subclass's resource for a file of an inherited model with no resource for its base class" do
       allow_any_instance_of(Avo::Resources::ResourceManager).to receive(:valid_resources)
         .and_wrap_original { |original| original.call.without(Avo::Resources::Person) }
