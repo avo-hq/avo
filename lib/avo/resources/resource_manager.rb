@@ -177,7 +177,6 @@ module Avo
               resource_class: resource.to_s
             )
           end
-          .sort_by { |r| r.name }
       end
 
       def resources_for_navigation(user = nil)
