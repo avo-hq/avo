@@ -69,11 +69,14 @@ module Avo
       nil
     end
 
+    # Rails raises for a row whose class the app has removed, where a deleted record is only nil.
+    def media_library_record(attachment) = (attachment.record if attachment.record_type.safe_constantize)
+
     # `Post "Hello world"`, or `Post #12` like the Attached to list when the record is gone or has no resource.
     def media_library_record_label(attachment)
       return "a record you can't open" unless Avo::MediaLibrary::Access.allows?(attachment, :show)
 
-      record = attachment.record
+      record = media_library_record(attachment)
       resource_class = record && Avo.resource_manager.get_resource_by_model_class(record.class)
       return "#{attachment.record_type} ##{attachment.record_id}" if resource_class.nil?
 

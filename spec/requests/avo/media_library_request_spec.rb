@@ -308,6 +308,22 @@ RSpec.describe "Media library edit", type: :request do
       expect(response.body).to include("ActionText::RichText ##{event.body.id}")
     end
 
+    it "renders and deletes a file whose record's class the app has removed" do
+      post = create :post
+      post.cover.attach(create_blob(filename: "legacy.txt"))
+      blob = post.cover.blob
+      post.cover_attachment.update_columns(record_type: "RemovedModel")
+
+      get "/admin/media-library/#{blob.id}/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("RemovedModel ##{post.id}")
+
+      delete "/admin/media-library/#{blob.id}"
+
+      expect(ActiveStorage::Blob.exists?(blob.id)).to be false
+    end
+
     it "warns before deleting that the file goes from the records it is attached to" do
       post = create :post
       post.cover.attach(create_blob(filename: "cover.txt"))
@@ -368,6 +384,7 @@ RSpec.describe "Media library edit", type: :request do
         # Ordered and distinct, as a scope that joins often is.
         when "Post" then query.where(user_id: service.user.id).order(:created_at).distinct
         when "Event" then query.where.not(name: "Private")
+        when "Sibling" then query.where.not(name: "Private")
         else query
         end
       end
@@ -426,6 +443,26 @@ RSpec.describe "Media library edit", type: :request do
 
         expect(listed_ids).to match_array(dom_ids(listed))
       end
+    end
+
+    # A file on an inherited model names the base class, which an app may have no resource for.
+    it "follows the subclass's resource for a file of an inherited model with no resource for its base class" do
+      allow_any_instance_of(Avo::Resources::ResourceManager).to receive(:valid_resources)
+        .and_wrap_original { |original| original.call.without(Avo::Resources::Person) }
+      shown, hidden = %w[Public Private].map do |name|
+        create_blob(filename: "#{name}.txt").tap do |blob|
+          ActiveStorage::Attachment.create!(name: "photo", record: Sibling.create!(name: name), blob: blob)
+        end
+      end
+
+      get "/admin/media-library"
+
+      expect(listed_ids).to eq(dom_ids([shown]))
+
+      get "/admin/media-library/#{shown.id}/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect_refused { get "/admin/media-library/#{hidden.id}/edit" }
     end
 
     it "refuses to open a file when no record it is attached to lets the user see it" do

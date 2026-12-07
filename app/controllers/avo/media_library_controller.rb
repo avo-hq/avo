@@ -96,7 +96,7 @@ module Avo
     # Removes the file from one record, under the same policy method and validations as the trash icon on that
     # record's file field. Returns why it can't, or nil.
     def detach(attachment)
-      record = attachment.record
+      record = helpers.media_library_record(attachment)
       resource_class = record && Avo.resource_manager.get_resource_by_model_class(record.class)
 
       label = helpers.media_library_record_label(attachment)
