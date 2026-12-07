@@ -20,6 +20,34 @@ module Avo
       turbo_stream_action_tag :turbo_reload
     end
 
+    # An app can redefine turbo_power's helpers on this shared builder, which sent every action to "/" in #5098.
+    # These write turbo_power's tags themselves, so its JS stream actions, which Avo bundles, still handle them.
+    def avo_redirect_to(url, **attributes)
+      attributes = {url: url, turbo_action: "advance", **attributes}.transform_keys { |key| key.to_s.underscore.dasherize }
+
+      turbo_stream_action_tag :redirect_to, **attributes
+    end
+
+    def avo_turbo_frame_set_src(id, src)
+      turbo_stream_action_tag :turbo_frame_set_src, target: id, src: src
+    end
+
+    def avo_turbo_frame_reload(id)
+      turbo_stream_action_tag :turbo_frame_reload, target: id
+    end
+
+    def avo_add_css_class(targets, classes)
+      turbo_stream_action_tag :add_css_class, targets: targets, classes: classes
+    end
+
+    def avo_remove_css_class(targets, classes)
+      turbo_stream_action_tag :remove_css_class, targets: targets, classes: classes
+    end
+
+    def avo_set_value(targets, value)
+      turbo_stream_action_tag :set_value, targets: targets, value: value
+    end
+
     # `target_name` and `frame_id` narrow the update to the field that opened the dialog: the input's name,
     # and the frame the dialog was opened in. Without them every field for `relation_name` is updated.
     def avo_update_belongs_to(relation_name:, target_record_id:, target_resource_label:, target_resource_class:, target_name: nil, frame_id: nil)

@@ -81,7 +81,7 @@ Search is configured **once per resource** via `self.search`, and that one `quer
 # app/avo/resources/user.rb
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false) }
+    query: -> { query.ransack(first_name_i_cont: q, last_name_i_cont: q, m: "or").result(distinct: false) }
   }
 end
 ```
@@ -89,12 +89,13 @@ end
 - `q` — the stripped search string. (`params[:q]` for the raw value.)
 - `query` — the base scope **with authorization scopes already applied**; always search off it.
 - Avo recommends [ransack](https://github.com/activerecord-hackery/ransack) but it isn't mandatory — the proc can run any query. If using ransack, add `gem "ransack"`.
+- The examples match text with `_i_cont`, for PostgreSQL. Since ransack 6.0, `_cont` there is a case-sensitive `LIKE`, so "open" does not find "OpenAI". On SQLite, write `_cont` instead: its `LIKE` already ignores ASCII case, and `_i_cont` wraps the column in `LOWER()`, which leaves accented capitals alone, so values holding one stop matching. MySQL ignores case with either under its default collations.
 
 ### Search by email / across fields, and through associations
 
 ```ruby
 # Widen the fields searched:
-query.ransack(first_name_cont: q, last_name_cont: q, email_cont: q, m: "or").result(distinct: false)
+query.ransack(first_name_i_cont: q, last_name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false)
 ```
 
 To match on an associated model's columns, join it and prefix the ransack keys with the association name (assuming `Application belongs_to :client`):
@@ -105,9 +106,9 @@ class Avo::Resources::Application < Avo::BaseResource
     query: -> {
       query.joins(:client).ransack(
         id_eq: q,
-        name_cont: q,
-        client_email_cont: q,
-        client_phone_number_cont: q,
+        name_i_cont: q,
+        client_email_i_cont: q,
+        client_phone_number_i_cont: q,
         m: "or"
       ).result(distinct: false)
     }
@@ -124,11 +125,11 @@ self.search = {
   query: -> {
     case (search_type if defined?(search_type))
     when :global       # navbar Cmd+K — widest, includes email
-      query.ransack(first_name_cont: q, last_name_cont: q, email_cont: q, m: "or").result(distinct: false)
+      query.ransack(first_name_i_cont: q, last_name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false)
     when :association  # picker — tightest
-      query.ransack(first_name_cont: q).result(distinct: false)
+      query.ransack(first_name_i_cont: q).result(distinct: false)
     else               # :resource, :kanban, or no search_type
-      query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false)
+      query.ransack(first_name_i_cont: q, last_name_i_cont: q, m: "or").result(distinct: false)
     end
   }
 }
@@ -156,7 +157,7 @@ Avo caps each resource's results at `config.search_results_count` (default `8`) 
 
 ```ruby
 config.search_results_count = 16   # global, in the initializer
-# or per resource: query.ransack(name_cont: q).result(distinct: false).limit(current_user.admin? ? 30 : 10)
+# or per resource: query.ransack(name_i_cont: q).result(distinct: false).limit(current_user.admin? ? 30 : 10)
 ```
 
 ### Global search (Cmd+K palette)
@@ -177,7 +178,7 @@ query: -> {
       { _id: 1, _label: "Record One", _url: "https://example.com/1", _description: "…", _avatar: "https://…", _avatar_type: :rounded }
     ].first(20)   # array results are NOT auto-capped — cap yourself
   else # the resource index and the kanban card picker — these require a relation
-    query.ransack(name_cont: params[:q], m: "or").result(distinct: false)
+    query.ransack(name_i_cont: params[:q], m: "or").result(distinct: false)
   end
 }
 ```
