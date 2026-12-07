@@ -20,8 +20,8 @@ module Avo
       turbo_stream_action_tag :turbo_reload
     end
 
-    # An app can redefine turbo_power's helpers on this shared builder, as #5098's sent every action to "/". These write
-    # turbo_power's tags themselves, so its JS stream actions, which Avo bundles, still handle them.
+    # An app can redefine turbo_power's helpers on this shared builder, which sent every action to "/" in #5098.
+    # These write turbo_power's tags themselves, so its JS stream actions, which Avo bundles, still handle them.
     def avo_redirect_to(url, **attributes)
       attributes = {url: url, turbo_action: "advance", **attributes}.transform_keys { |key| key.to_s.dasherize }
 
