@@ -89,7 +89,7 @@ end
 - `q` — the stripped search string. (`params[:q]` for the raw value.)
 - `query` — the base scope **with authorization scopes already applied**; always search off it.
 - Avo recommends [ransack](https://github.com/activerecord-hackery/ransack) but it isn't mandatory — the proc can run any query. If using ransack, add `gem "ransack"`.
-- Search text with `_i_cont`, never `_cont`. Since ransack 6.0, `_cont` is a case-sensitive `LIKE` on PostgreSQL, so "open" does not find "OpenAI". Switch any `_cont` you find in an app's search query.
+- The examples match text with `_i_cont`, for PostgreSQL. Since ransack 6.0, `_cont` there is a case-sensitive `LIKE`, so "open" does not find "OpenAI". On SQLite, write `_cont` instead: its `LIKE` already ignores ASCII case, and `_i_cont` wraps the column in `LOWER()`, which leaves accented capitals alone, so values holding one stop matching. MySQL ignores case with either under its default collations.
 
 ### Search by email / across fields, and through associations
 
