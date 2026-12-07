@@ -53,7 +53,7 @@ class Avo::PaginatorComponent < Avo::BaseComponent
 
   def per_page_option_label(option)
     num = helpers.content_tag(:span, option, class: "pagination__per-page-option-num")
-    "#{num} #{t("avo.per_page").downcase}".html_safe
+    helpers.safe_join([num, " ", t("avo.per_page").downcase])
   end
 
   def formatted_count

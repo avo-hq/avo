@@ -51,7 +51,7 @@ class Avo::Resources::Review < Avo::BaseResource
         end
       end,
       polymorphic_help: "Select the polymorphic type",
-      help: "For the review with the ID of 1 the scope is modified. Please check the code under <code>review_resource.rb</code>"
+      help: "For the review with the ID of 1 the scope is modified. Please check the code under <code>review_resource.rb</code>".html_safe
   end
 
   def actions

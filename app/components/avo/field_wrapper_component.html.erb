@@ -18,7 +18,7 @@
       <%= helpers.svg "tabler/outline/info-circle", class: "label-tooltip__icon" %>
     <% end %>
     <% if label_help.present? %>
-      <div class="field-wrapper__label-help"><%== label_help %></div>
+      <div class="field-wrapper__label-help"><%= label_help %></div>
     <% end %>
     <% end %>
   <% end %>
@@ -55,7 +55,7 @@
           <div class="field-wrapper__error" data-action-target="requiredFieldError" hidden><%= blank_error_message %></div>
         <% end %>
         <% if help.present? %>
-          <div class="field-wrapper__help"><%== help %></div>
+          <div class="field-wrapper__help"><%= help %></div>
         <% end %>
       <% end %>
     <% end %>

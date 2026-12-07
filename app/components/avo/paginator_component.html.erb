@@ -9,7 +9,7 @@
           popovertarget="<%= component.popover_id %>"
           aria-haspopup="listbox"
         >
-          <span class="pagination__per-page-value"><%== current_per_page_label %></span>
+          <span class="pagination__per-page-value"><%= current_per_page_label %></span>
           <span class="pagination__per-page-icon" aria-hidden="true">
             <%= helpers.svg "tabler/outline/chevron-down" %>
           </span>
@@ -20,7 +20,7 @@
           <%= link_to change_items_per_page_url(option),
             class: "dropdown-menu__item",
             data: { turbo_frame: @turbo_frame } do %>
-            <%== per_page_option_label(option) %>
+            <%= per_page_option_label(option) %>
           <% end %>
         <% end %>
       <% end %>

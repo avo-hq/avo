@@ -14,6 +14,19 @@ RSpec.describe "HasManyPerPage", type: :feature do
       expect(page).to have_css ".dropdown-menu__item .pagination__per-page-option-num", exact_text: "3"
     end
 
+    it "shows the per page translation as text" do
+      original = I18n.t("avo.per_page")
+      I18n.backend.store_translations(:en, avo: {per_page: %(<img src="x" onerror="alert(1)"> Per Page)})
+
+      visit "/admin/resources/fish/#{fish.id}/reviews?turbo_frame=has_many_field_show_reviews"
+      wait_for_loaded
+
+      expect(page).to have_css ".pagination__per-page-value", text: %(3 <img src="x" onerror="alert(1)"> per page)
+      expect(page).not_to have_css ".pagination img"
+    ensure
+      I18n.backend.store_translations(:en, avo: {per_page: original})
+    end
+
     it "lets the per_page param override it" do
       visit "/admin/resources/fish/#{fish.id}/reviews?turbo_frame=has_many_field_show_reviews&per_page=4"
       wait_for_loaded

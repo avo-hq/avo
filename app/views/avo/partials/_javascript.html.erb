@@ -45,7 +45,7 @@
     neutralLocked: <%= appearance.neutral_locked? %>,
     accentLocked: <%= appearance.accent_locked? %>,
     sound: <%= appearance.sound? %>,
-    neutrals: <%== appearance.neutrals.as_json %>,
-    accents: <%== appearance.accents.as_json %>
+    neutrals: <%== json_escape(appearance.neutrals.to_json) %>,
+    accents: <%== json_escape(appearance.accents.to_json) %>
   }
 <% end %>
