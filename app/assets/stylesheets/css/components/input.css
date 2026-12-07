@@ -125,16 +125,13 @@
   textarea.input-field--error,
   .textarea-field.input-field--error,
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]).input-field--error,
-  .input-field.input-field--error
-  {
-    box-shadow: var(--box-shadow-error);
-  }
-
+  .input-field.input-field--error,
   /* An editor hides the control that carries the error, or edits outside one, so the frame around it shows it. */
-  [data-field-type="trix"] .card:has(.input-field--error),
+  [data-field-type="trix"]:has(.input-field--error) .card,
   .tiptap__field:has(.input-field--error),
   [data-controller="code-field"]:has(.input-field--error) .CodeMirror,
-  [data-controller="easy-mde"]:has(.input-field--error) .EasyMDEContainer {
+  [data-controller="easy-mde"]:has(.input-field--error) .EasyMDEContainer
+  {
     box-shadow: var(--box-shadow-error);
   }
 
