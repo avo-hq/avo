@@ -19,9 +19,11 @@ module Avo
 
       def query
         # ignore blobs who are just a variant to avoid "n+1" blob creation
-        ActiveStorage::Blob.includes(:attachments)
+        blobs = ActiveStorage::Blob.includes(:attachments)
           .where.not(id: ActiveStorage::Attachment.where(record_type: "ActiveStorage::VariantRecord").select(:blob_id))
           .order(created_at: :desc)
+
+        Avo::MediaLibrary::Access.scope(blobs)
       end
 
       def limit = @attaching ? 12 : 24

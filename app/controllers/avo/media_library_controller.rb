@@ -3,6 +3,7 @@ module Avo
     include Pagy::Method
 
     before_action :authorize_access!
+    before_action :set_blob, only: [:edit, :rows, :update, :destroy]
     before_action -> { @container_size = "lg" }, only: [:edit]
 
     def index
@@ -15,15 +16,12 @@ module Avo
     end
 
     def edit
-      @blob = ActiveStorage::Blob.find(params[:id])
-
       add_breadcrumb title: "Media Library", path: avo.media_library_index_path, initials: "ML"
       add_breadcrumb title: @blob.filename.to_s, path: nil, initials: extract_initials(@blob.filename.to_s)
     end
 
     # The next page of a csv preview table, appended by the "load more" button.
     def rows
-      @blob = ActiveStorage::Blob.find(params[:id])
     end
 
     def extract_initials(filename)
@@ -38,7 +36,6 @@ module Avo
     end
 
     def destroy
-      @blob = ActiveStorage::Blob.find(params[:id])
       refusal = nil
 
       # One refusal keeps the file on every record, so a delete never half-happens.
@@ -64,7 +61,10 @@ module Avo
     end
 
     def update
-      @blob = ActiveStorage::Blob.find(params[:id])
+      unless Avo::MediaLibrary::Access.rename?(@blob)
+        flash[:error] = "You aren't allowed to change a file attached to a record you can't edit."
+        return redirect_to avo.edit_media_library_path(@blob)
+      end
 
       # A blank filename makes the blob unroutable (Active Storage URLs need a
       # :filename segment) — refuse it rather than mangling the blob. Omitted
@@ -99,22 +99,29 @@ module Avo
       record = attachment.record
       resource_class = record && Avo.resource_manager.get_resource_by_model_class(record.class)
 
-      # No resource means no policy or form to apply: the record is gone, or Avo doesn't manage it (a rich text
-      # body, which would re-attach its embeds on save). A gone record's row skips the callbacks that read it.
+      label = helpers.media_library_record_label(attachment)
+      unless Avo::MediaLibrary::Access.remove?(attachment)
+        return "You aren't allowed to remove this file from #{label}."
+      end
+
+      # No resource means no form to apply: the record is gone, or Avo doesn't manage it (a rich text body, which
+      # would re-attach its embeds on save). A gone record's row skips the callbacks that read it.
       if resource_class.nil?
         record.nil? ? attachment.delete : attachment.destroy!
         return
       end
 
-      label = helpers.media_library_record_label(attachment)
-      authorized = resource_class.new(record: record).authorization
-        .authorize_action("delete_#{attachment.name}?", record: record, raise_exception: false)
-      return "You aren't allowed to remove this file from #{label}." unless authorized
-
       attachment.destroy!
       return if record.reload.save
 
       "This file can't be removed from #{label}: #{record.errors.full_messages.to_sentence}"
+    end
+
+    # A file the user may not see answers like one that does not exist.
+    def set_blob
+      @blob = ActiveStorage::Blob.find(params[:id])
+
+      raise_404 unless Avo::MediaLibrary::Access.show?(@blob)
     end
 
     def blob_params
