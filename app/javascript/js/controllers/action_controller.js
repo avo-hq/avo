@@ -54,15 +54,18 @@ export default class extends Controller {
     }
 
     // A key_value field without rows has no input yet, so its add-row button takes the focus.
-    const firstEmptyControl = this.interactiveControls(emptyFields[0])[0] ?? emptyFields[0].querySelector('a[href], button')
+    const firstEmptyControl = this.interactiveControls(emptyFields[0])[0] ?? emptyFields[0].querySelector('.field-wrapper__input :is(a[href], button)')
     firstEmptyControl?.focus()
 
     return false
   }
 
+  // Runs on every keystroke, so it only checks the fields showing an error: rich text is parsed to be checked.
   clearFilledRequiredFields() {
     this.requiredFieldTargets.forEach((field) => {
-      if (this.requiredFieldFilled(field)) {
+      const error = field.querySelector('[data-action-target~="requiredFieldError"]')
+
+      if (error && !error.hidden && this.requiredFieldFilled(field)) {
         this.toggleRequiredFieldError(field, false)
       }
     })
