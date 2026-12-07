@@ -89,7 +89,7 @@ class Avo::ActionsComponent < Avo::BaseComponent
         title: action.title,
         target: action.target,
         data: action.data do
-          raw("#{icon(action.icon)} #{action.label}")
+          safe_join([icon(action.icon), action.label], " ")
         end
     end
   end
@@ -104,7 +104,7 @@ class Avo::ActionsComponent < Avo::BaseComponent
       # Keep disabled actions out of the tab order and announce their state.
       tabindex: (-1 if action.disabled?),
       aria: {disabled: action.disabled?} do
-        raw("#{icon(icon || action.icon)} #{action.action_name}")
+        safe_join([icon(icon || action.icon), action.action_name], " ")
       end
   end
 
