@@ -850,6 +850,29 @@ RSpec.describe "Actions", type: :system do
     expect(page).to have_no_css(".modal:popover-open")
   end
 
+  it "closes an allow-input picker's calendar on Escape before the modal, and lets an inline picker's Escape close it" do
+    create :review
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_typed_date, as: :date, picker_options: {allowInput: true}
+      action.field :probe_inline_date, as: :date, picker_options: {inline: true}
+    end
+
+    visit "/admin/resources/reviews"
+    open_panel_action(action_name: "Show view")
+    find("[data-field-id='probe_typed_date'] input[type='text']").click
+    expect(page).to have_css(".flatpickr-calendar.open:not(.inline)")
+
+    type :escape
+
+    expect(page).to have_no_css(".flatpickr-calendar.open:not(.inline)")
+    expect(page).to have_css(".modal:popover-open")
+
+    find("[data-field-id='probe_inline_date'] input[type='text']").click
+    type :escape
+
+    expect(page).to have_no_css(".modal:popover-open")
+  end
+
   # avo-hq/avo#2670
   describe "required fields" do
     before do
@@ -928,9 +951,9 @@ RSpec.describe "Actions", type: :system do
 
     it "counts rich text holding only whitespace, and key_value rows without a key, as empty" do
       allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_key_value, as: :key_value, required: true
         action.field :probe_tiptap, as: :tiptap, required: true
         action.field :probe_trix, as: :trix, required: true
-        action.field :probe_key_value, as: :key_value, required: true
       end
 
       visit "/admin/resources/reviews"
@@ -945,6 +968,7 @@ RSpec.describe "Actions", type: :system do
       expect(page).to have_text "Probe tiptap can't be blank"
       expect(page).to have_text "Probe trix can't be blank"
       expect(page).to have_text "Probe key value can't be blank"
+      expect(page).to have_css("[data-field-id='probe_key_value'] [data-button='add-row']:focus")
 
       find("[data-field-id='probe_key_value'] [data-button='add-row']").click
       find("[data-field-id='probe_key_value'] .key-value-input-value").fill_in with: "a value"

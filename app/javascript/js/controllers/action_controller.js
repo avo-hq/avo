@@ -53,7 +53,9 @@ export default class extends Controller {
       return true
     }
 
-    this.interactiveControls(emptyFields[0])[0]?.focus()
+    // A key_value field without rows has no input yet, so its add-row button takes the focus.
+    const firstEmptyControl = this.interactiveControls(emptyFields[0])[0] ?? emptyFields[0].querySelector('a[href], button')
+    firstEmptyControl?.focus()
 
     return false
   }
@@ -94,7 +96,7 @@ export default class extends Controller {
 
   // Rich text sends markup even when it shows only whitespace, and key_value sends its rows as a JSON object.
   valueFilled(value, fieldType) {
-    if (fieldType === 'trix' || fieldType === 'tiptap') {
+    if (['trix', 'tiptap', 'rhino'].includes(fieldType)) {
       const { body } = new DOMParser().parseFromString(value, 'text/html')
 
       return body.textContent.trim() !== '' || body.querySelector('img, figure') !== null
