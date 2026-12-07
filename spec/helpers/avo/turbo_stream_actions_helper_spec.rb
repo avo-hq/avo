@@ -86,4 +86,37 @@ RSpec.describe Avo::TurboStreamActionsHelper, type: :helper do
       it { is_expected.not_to have_css("turbo-stream[data-frame-id]") }
     end
   end
+
+  # avo-hq/avo#5098
+  describe "the turbo_power stream actions" do
+    # Each turbo_power helper that Avo or a feature gem calls, with the arguments it passes.
+    let(:calls) do
+      {
+        redirect_to: [["/admin/resources/posts"], {turbo_frame: "frame", status: 303}],
+        turbo_frame_set_src: [["frame", "/admin/resources/posts"], {}],
+        turbo_frame_reload: [["frame"], {}],
+        add_css_class: [["body", "index-missing-resources"], {}],
+        remove_css_class: [["body", "index-missing-resources"], {}],
+        set_value: [["#entry_body", ""], {}]
+      }
+    end
+    let(:builder) { Turbo::Streams::TagBuilder.new(helper) }
+
+    def stream_attributes(html)
+      Nokogiri::HTML.fragment(html).at_css("turbo-stream").to_h
+    end
+
+    it "writes turbo_power's tags even when the app redefines turbo_power's helpers" do
+      expected = calls.to_h { |name, (args, kwargs)| [name, stream_attributes(builder.public_send(name, *args, **kwargs))] }
+      calls.each_key do |name|
+        Turbo::Streams::TagBuilder.define_method(name) { |*, **| %(<turbo-stream action="#{name}"></turbo-stream>) }
+      end
+
+      calls.each do |name, (args, kwargs)|
+        expect(stream_attributes(builder.public_send(:"avo_#{name}", *args, **kwargs))).to eq(expected[name]), name.to_s
+      end
+    ensure
+      calls.each_key { |name| Turbo::Streams::TagBuilder.remove_method(name) if Turbo::Streams::TagBuilder.method_defined?(name, false) }
+    end
+  end
 end

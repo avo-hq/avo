@@ -211,7 +211,7 @@ module Avo
               **@response[:navigate_to_action_args]
             )
 
-            turbo_stream.turbo_frame_set_src(Avo::MODAL_FRAME_ID, src)
+            turbo_stream.avo_turbo_frame_set_src(Avo::MODAL_FRAME_ID, src)
           when :redirect
             [
               turbo_stream.avo_close_modal,

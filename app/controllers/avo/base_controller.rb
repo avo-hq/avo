@@ -80,7 +80,7 @@ module Avo
               # used to show/hide the filters button and bar. The class is the whole page's, so a panel's timed reload
               # leaves it as the page drew it.
               unless index_refresh_request? && params[:related_name].present?
-                has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources")
+                has_resources ? turbo_stream.avo_remove_css_class("body", "index-missing-resources") : turbo_stream.avo_add_css_class("body", "index-missing-resources")
               end
             ].compact
           end
@@ -723,7 +723,7 @@ module Avo
 
     def reload_frame_turbo_streams
       [
-        turbo_stream.turbo_frame_reload(params[:turbo_frame]),
+        turbo_stream.avo_turbo_frame_reload(params[:turbo_frame]),
         turbo_stream.avo_flash_alerts
       ]
     end
