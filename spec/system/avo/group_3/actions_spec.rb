@@ -926,6 +926,34 @@ RSpec.describe "Actions", type: :system do
       expect(page).to have_text "view=index resource.view=index probe_hidden="
     end
 
+    it "counts rich text holding only whitespace, and key_value rows without a key, as empty" do
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_tiptap, as: :tiptap, required: true
+        action.field :probe_trix, as: :trix, required: true
+        action.field :probe_key_value, as: :key_value, required: true
+      end
+
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click
+      type "   "
+      find("[data-field-id='probe_trix'] trix-editor").click
+      type "   "
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+
+      expect(page).to have_text "Probe tiptap can't be blank"
+      expect(page).to have_text "Probe trix can't be blank"
+      expect(page).to have_text "Probe key value can't be blank"
+
+      find("[data-field-id='probe_key_value'] [data-button='add-row']").click
+      find("[data-field-id='probe_key_value'] .key-value-input-value").fill_in with: "a value"
+      expect(page).to have_text "Probe key value can't be blank"
+
+      find("[data-field-id='probe_key_value'] .key-value-input-key").fill_in with: "a key"
+      expect(page).not_to have_text "Probe key value can't be blank"
+    end
+
     it "doesn't require a field because the model validates the attribute it's named after" do
       review = create :review
       allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|

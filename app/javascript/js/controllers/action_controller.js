@@ -88,8 +88,23 @@ export default class extends Controller {
         return [...control.selectedOptions].some((option) => option.value !== '')
       }
 
-      return control.value.trim() !== ''
+      return this.valueFilled(control.value, field.dataset.fieldType)
     })
+  }
+
+  // Rich text sends markup even when it shows only whitespace, and key_value sends its rows as a JSON object.
+  valueFilled(value, fieldType) {
+    if (fieldType === 'trix' || fieldType === 'tiptap') {
+      const { body } = new DOMParser().parseFromString(value, 'text/html')
+
+      return body.textContent.trim() !== '' || body.querySelector('img, figure') !== null
+    }
+
+    if (fieldType === 'key_value') {
+      return Object.keys(JSON.parse(value) ?? {}).some((key) => key.trim() !== '')
+    }
+
+    return value.trim() !== ''
   }
 
   toggleRequiredFieldError(field, invalid) {
