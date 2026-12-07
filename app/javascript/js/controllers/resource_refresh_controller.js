@@ -3,10 +3,11 @@ import { Turbo } from '@hotwired/turbo-rails'
 
 const TURBO_STREAM = 'text/vnd.turbo-stream.html'
 
-// A selected row, an open menu, a row picked with the arrow keys, or a row being dragged (avo-record_reordering).
+// A selected row, an open menu, a row picked with the arrow keys, or anything marked busy, like a list whose rows
+// avo-record_reordering is moving.
 const BUSY_SELECTOR = [
   '[data-item-select-all-target="itemCheckbox"]:checked', 'dialog[open]', ':popover-open', '.is-keyboard-focused',
-  '.sortable-chosen',
+  '[aria-busy="true"]',
 ].join(', ')
 
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
@@ -28,11 +29,6 @@ export default class extends Controller {
 
   disconnect() {
     clearTimeout(this.#timer)
-    // A tooltip whose trigger goes while it's hovered never gets its mouseleave, so it would stay on screen.
-    this.element.querySelectorAll('[has-data-tippy]').forEach((reference) => {
-      // eslint-disable-next-line no-underscore-dangle
-      reference._tippy?.destroy()
-    })
   }
 
   // Private

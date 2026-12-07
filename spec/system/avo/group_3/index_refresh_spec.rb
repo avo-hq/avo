@@ -180,6 +180,22 @@ RSpec.describe "Index auto-refresh", type: :system do
     expect(page).to have_text("Waiting project")
   end
 
+  # avo-record_reordering marks the list busy while a row is dragged and its new position saved.
+  it "waits while something in the list is marked busy" do
+    create :project, name: "First project"
+
+    visit "/admin/resources/projects"
+    page.execute_script("document.querySelector('#projects_body_content tbody').setAttribute('aria-busy', 'true')")
+    create :project, name: "Waiting project"
+
+    sleep 2.5
+    expect(page).not_to have_text("Waiting project")
+
+    page.execute_script("document.querySelector('#projects_body_content tbody').removeAttribute('aria-busy')")
+
+    expect(page).to have_text("Waiting project")
+  end
+
   it "doesn't leave a hovered tooltip on screen" do
     create :project, name: "First project"
 
