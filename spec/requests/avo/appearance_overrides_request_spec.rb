@@ -39,6 +39,25 @@ RSpec.describe "Appearance overrides", type: :request do
     end
   end
 
+  context "when a configured value holds markup" do
+    let(:markup) { "</style></script><script>alert(1)</script>" }
+
+    it "keeps a color inside the style element and a theme name inside the script" do
+      allow(Avo.configuration).to receive(:appearance).and_return(
+        Avo::Configuration::Appearance.new(
+          neutral_colors: Avo::Configuration::Appearance::NEUTRAL_SHADES.index_with { markup },
+          neutrals: [markup],
+          accents: [markup]
+        )
+      )
+
+      get "/admin/failed_to_load"
+
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).css("script").map(&:text)).not_to include("alert(1)")
+    end
+  end
+
   context "when neither neutral_colors nor accent_colors is configured" do
     before do
       allow(Avo.configuration.appearance).to receive(:brand_css_overrides).and_return(nil)

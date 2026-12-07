@@ -11,7 +11,7 @@ class Avo::ItemGrapher
     result = ""
     result << "──" * item[:level]
     result << "→"
-    result << item[:id]
+    result << ERB::Util.html_escape(item[:id])
     if item[:items].present?
       item[:items].each do |itm|
         result << "<br />"
