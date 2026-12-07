@@ -36,13 +36,20 @@ module Avo
         return false if model.nil?
 
         # Found through the policy scope, like on the record's own page. No resource or no record is a no.
-        resources_for(model).any? do |resource_class|
+        Avo.resource_manager.get_resources_by_polymorphic_class(model).any? do |resource_class|
           record = resource_class.find_scope.find_by(model.primary_key => row.record_id)
           next false if record.nil?
 
           authorization = resource_class.new(record: record).authorization
           actions.all? { |action| authorization.authorize_action(action, record: record, raise_exception: false) }
         end
+      end
+
+      # A subquery can't compare a string record_id with a numeric key, so an app that mixes key types gets values.
+      def comparable(ids, rows)
+        key = ids.klass.primary_key
+
+        (rows.type_for_attribute(:record_id).type == ids.klass.type_for_attribute(key).type) ? ids : ids.pluck(key)
       end
 
       private
@@ -55,13 +62,6 @@ module Avo
 
       # The library hands out the file itself, so a file field's download rule applies. An embed has no such rule.
       def read_actions(attachment) = embed?(attachment) ? [:show] : [:show, "download_#{attachment.name}?"]
-
-      # A file on an inherited model names the base class, so the resources of its subclasses speak for it too.
-      # `try`, because the name of a removed model can now be a module, which has no descendants.
-      def resources_for(model)
-        [model, *model.try(:descendants)]
-          .filter_map { |klass| Avo.resource_manager.get_resource_by_model_class(klass) }.uniq
-      end
 
       # Takes the rows of a polymorphic table: attachments, or the rich texts that embeds are attached to.
       def with_record_in_policy_scope(rows)
@@ -76,14 +76,8 @@ module Avo
         return [with_record_in_policy_scope(model).select(:id)] if rich_text?(type)
 
         # A policy scope can be ordered and distinct, which Postgres refuses once only the key is selected.
-        resources_for(model).map { |resource| resource.find_scope.reselect(model.primary_key).unscope(:order) }
-      end
-
-      # A subquery can't compare a string record_id with a numeric key, so an app that mixes key types gets values.
-      def comparable(ids, rows)
-        key = ids.klass.primary_key
-
-        (rows.type_for_attribute(:record_id).type == ids.klass.type_for_attribute(key).type) ? ids : ids.pluck(key)
+        Avo.resource_manager.get_resources_by_polymorphic_class(model)
+          .map { |resource| resource.find_scope.reselect(model.primary_key).unscope(:order) }
       end
     end
   end
