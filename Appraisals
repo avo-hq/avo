@@ -10,13 +10,10 @@
       if rails_version == "8.0" && ruby_version == "3.3.0"
         gem "view_component", "4.0.0"
       else
-        gem "view_component", "3.23.2"
+        gem "view_component", "3.27.0"
       end
 
       if rails_version == "6.1"
-        # Fix `<module:LoggerThreadSafeLevel>': uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger (NameError)
-        # https://stackoverflow.com/questions/79360526/uninitialized-constant-activesupportloggerthreadsafelevellogger-nameerror
-        gem "concurrent-ruby", "1.3.4"
         # Ruby 3.4: mutex_m is no longer a default gem, but Rails 6.1/ActiveSupport requires it.
         gem "mutex_m"
       end
@@ -31,6 +28,6 @@ appraise "rails-8.0-ruby-3.4-pagy-43" do
   gem "activestorage", "~> 8.0"
   gem "activestorage"
   gem "acts-as-taggable-on"
-  gem "view_component", "3.23.2"
+  gem "view_component", "3.27.0"
   gem "pagy", "~> 43.5", ">= 43.5.6"
 end
