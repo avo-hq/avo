@@ -16,10 +16,14 @@
       <dt>Attached to:</dt>
       <dd>
         <% @blob.attachments.each do |attachment| %>
-          <% if Avo::MediaLibrary::Access.allows?(attachment, :show) %>
-            <%= link_to record_title(attachment.record), record_path(attachment.record) %>
-          <% else %>
+          <%# The row can outlive its record or its class, and a rich text embed's record has no resource to link to. %>
+          <% record = attachment.record if attachment.record_type.safe_constantize %>
+          <% if !Avo::MediaLibrary::Access.allows?(attachment, :show) %>
             <span>A record you can't open</span>
+          <% elsif record && Avo.resource_manager.get_resource_by_model_class(record.class) %>
+            <%= link_to record_title(record), record_path(record) %>
+          <% else %>
+            <span><%= attachment.record_type %> #<%= attachment.record_id %></span>
           <% end %>
         <% end %>
       </dd>
