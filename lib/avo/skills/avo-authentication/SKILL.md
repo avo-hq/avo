@@ -94,11 +94,12 @@ end
 
 ### 3. Rails 8 authentication scaffold — it counts as "custom auth"
 
-The Rails 8 `bin/rails generate authentication` scaffold is **not** plug-and-play; Avo treats it as custom auth and it needs three explicit steps (full walkthrough in the scaffold guide above):
+The Rails 8 `bin/rails generate authentication` scaffold is **not** plug-and-play; Avo treats it as custom auth and it needs four explicit steps (full walkthrough in the scaffold guide above):
 
 1. `config.current_user_method { Current.user }` — the scaffold stores the user on `Current.user`.
 2. `config.sign_out_path_name = :session_path` — the scaffold signs out via `SessionsController`.
 3. Eject Avo's `ApplicationController` and include the scaffold's `Authentication` concern there, then `prepend_before_action :require_authentication` (and `delegate :new_session_path, to: :main_app`). This is the door-gating step — steps 1–2 alone identify the user but don't lock anyone out.
+4. In the scaffold's `app/controllers/concerns/authentication.rb`, make `request_authentication` store `return_to_after_authenticating` only `unless request.xhr?`. Avo's live search and `index_refresh_every` reloads send `X-Requested-With: XMLHttpRequest` and fetch a bare list, so a signed-out one would otherwise become the page the user lands on after signing in.
 
 If the user mentions the Rails 8 scaffold (or you see `Current.user` + an `Authentication` concern instead of Devise), point them at the scaffold guide and don't try to shortcut step 3.
 
