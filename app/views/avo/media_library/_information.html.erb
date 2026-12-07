@@ -16,7 +16,11 @@
       <dt>Attached to:</dt>
       <dd>
         <% @blob.attachments.each do |attachment| %>
-          <%= link_to record_title(attachment.record), record_path(attachment.record) %>
+          <% if Avo::MediaLibrary::Access.allows?(attachment, :show) %>
+            <%= link_to record_title(attachment.record), record_path(attachment.record) %>
+          <% else %>
+            <span>A record you can't open</span>
+          <% end %>
         <% end %>
       </dd>
     <% end %>

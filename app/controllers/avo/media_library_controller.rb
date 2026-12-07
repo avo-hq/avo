@@ -3,24 +3,32 @@ module Avo
     include Avo::PagyCompat.backend
 
     before_action :authorize_access!
+    before_action :set_blob, only: [:show, :update, :destroy]
 
     def index
       @attaching = false
     end
 
     def show
-      @blob = ActiveStorage::Blob.find(params[:id])
     end
 
     def destroy
-      @blob = ActiveStorage::Blob.find(params[:id])
+      unless @blob.attachments.all? { |attachment| Avo::MediaLibrary::Access.remove?(attachment) }
+        flash[:error] = "You aren't allowed to delete a file attached to a record that keeps it."
+        return redirect_to avo.media_library_path(@blob), status: :see_other
+      end
+
       @blob.destroy!
 
       redirect_to avo.media_library_index_path
     end
 
     def update
-      @blob = ActiveStorage::Blob.find(params[:id])
+      unless Avo::MediaLibrary::Access.rename?(@blob)
+        flash[:error] = "You aren't allowed to change a file attached to a record you can't edit."
+        return redirect_to avo.media_library_path(@blob), status: :see_other
+      end
+
       @blob.update!(blob_params)
     end
 
@@ -31,6 +39,13 @@ module Avo
     end
 
     private
+
+    # A file the user may not see answers like one that does not exist.
+    def set_blob
+      @blob = ActiveStorage::Blob.find(params[:id])
+
+      raise_404 unless Avo::MediaLibrary::Access.show?(@blob)
+    end
 
     def blob_params
       params.require(:blob).permit(:filename, metadata: [:title, :alt, :description])
