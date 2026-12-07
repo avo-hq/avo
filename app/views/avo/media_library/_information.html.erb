@@ -32,7 +32,7 @@
           <% blob.attachments.each do |attachment| %>
             <%# The record can be gone while the attachment row stays (deleted with `delete`/`delete_all`, which skip Active Storage's purge callbacks),
                 or it can be a model with no Avo resource (a rich text embed points at ActionText::RichText). Link only when there's a resource to link to. %>
-            <% record = attachment.record %>
+            <% record = media_library_record(attachment) %>
             <% if record.present? && Avo.resource_manager.get_resource_by_model_class(record.class).present? && Avo::MediaLibrary::Access.allows?(attachment, :show) %>
               <%= link_to record_title(record), record_path(record), class: "media-library-details__detail-link" %>
             <% else %>
