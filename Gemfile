@@ -69,7 +69,10 @@ gem "acts_as_list"
 gem "acts-as-taggable-on", ">= 12.0"
 gem "bundler-integrity", "~> 1.0"
 gem "countries"
-gem "image_processing", "~> 1.12"
+gem "image_processing", "~> 2.0"
+# image_processing 2 no longer depends on these; it loads the one `variant_processor` names when a variant is made.
+gem "mini_magick", require: false
+gem "ruby-vips", require: false
 gem "prefixed_ids"
 gem "hashid-rails", "~> 1.4", ">= 1.4.1"
 gem "money-rails", "~> 1.12"
