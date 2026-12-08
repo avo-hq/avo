@@ -873,6 +873,27 @@ RSpec.describe "Actions", type: :system do
     expect(page).to have_no_css(".modal:popover-open")
   end
 
+  # An action's form has no record, so the editor has to take the field's value instead of reading it off one (AVO-2035).
+  it "shows a markdown field's default and sends what was typed to the action" do
+    create :review
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_markdown, as: :markdown, default: "Default notes"
+    end
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:handle) do |action, fields:, **|
+      action.succeed "probe_markdown=#{fields[:probe_markdown]}"
+    end
+
+    visit "/admin/resources/reviews"
+    open_panel_action(action_name: "Show view")
+
+    expect(page).to have_field("fields[probe_markdown]", with: "Default notes")
+
+    fill_in "fields[probe_markdown]", with: "Typed notes"
+    run_action
+
+    expect(page).to have_text "probe_markdown=Typed notes"
+  end
+
   # avo-hq/avo#2670
   describe "required fields" do
     before do
