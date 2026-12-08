@@ -144,23 +144,25 @@ Defaults that carry Turbo behavior:
 
 ### Persistence — how the record is saved or destroyed
 
-Avo saves with `@record.save!` and removes with `@record.destroy!`. Override `save_record_action` / `destroy_record_action` for soft deletes, archiving, a service object, or extra bookkeeping:
+Avo saves with `@record.save!` and removes with `@record.destroy!`, through the resource's `save_record(record)` and `destroy_record(record)`. For a soft delete, an archive, a service object or extra bookkeeping, define those **on the resource**:
 
 ```ruby
-class Avo::CoursesController < Avo::ResourcesController
-  def destroy_record_action
-    @record.archive!          # soft-delete instead of destroying
+class Avo::Resources::Course < Avo::BaseResource
+  def destroy_record(record)
+    record.archive!                # soft-delete instead of destroying
   end
 
-  def save_record_action
-    CourseSaver.new(@record).call   # service object instead of save!
+  def save_record(record)
+    CourseSaver.new(record).call   # service object instead of save!
   end
 end
 ```
 
-**Errors raised inside these methods are caught, logged, and added to the record's errors** (`errors.add(:base, ...)`) — which automatically triggers the matching `*_fail_action` and `*_fail_message`. So you don't rescue in here yourself; raising *is* how you signal failure, and the record's validation errors surface in the fail flash.
+Every surface that writes the record calls them: the panel, the REST API (`avo-api`), the MCP tools (`avo-mcp_server`), the AI assistant's writes and undos (`avo-ai`), a card moved on a Kanban board (`avo-kanban`) and the audit log's Undo (`avo-audit_logging`), from `avo-mcp_server` 4.5.4, `avo-ai` 4.5.4, `avo-kanban` 4.5.1 and `avo-audit_logging` 4.5.2. Return something truthy on success; a falsy return fails like a raise.
 
-By default both hooks call the resource: `@resource.save_record(@record)` and `@resource.destroy_record(@record)`, which run `save!` and `destroy!`. When the change belongs to the resource under every controller (a record that is not an Active Record model, like an array resource's), define `save_record(record)` / `destroy_record(record)` on the resource instead.
+`save_record_action` / `destroy_record_action` on the controller run for **that controller only**. A soft delete put there still hard-deletes when an AI client or the assistant deletes the record, so override them only for something that belongs to the one controller.
+
+**Errors raised inside these methods are caught, logged, and added to the record's errors** (`errors.add(:base, ...)`) — which automatically triggers the matching `*_fail_action` and `*_fail_message`. So you don't rescue in here yourself; raising *is* how you signal failure, and the record's validation errors surface in the fail flash.
 
 ### Parent record — the record this one is reached through
 
