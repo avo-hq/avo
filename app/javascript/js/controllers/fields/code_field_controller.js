@@ -45,7 +45,7 @@ export default class extends Controller {
 
     const vm = this
 
-    setTimeout(() => {
+    this.startTimeout = setTimeout(() => {
       vm.cm = CodeMirror.fromTextArea(vm.elementTarget, options)
       vm.cm.on('change', (cm) => {
         vm.elementTarget.value = cm.getValue()
@@ -60,7 +60,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.startTimeout)
     if (this.observer) this.observer.disconnect()
-    this.element.querySelector('.CodeMirror').CodeMirror.toTextArea()
+    this.element.querySelector('.CodeMirror')?.CodeMirror.toTextArea()
   }
 }

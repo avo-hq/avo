@@ -121,6 +121,34 @@ RSpec.describe "CodeField", type: :system do
     end
   end
 
+  describe "moved before its editor starts" do
+    let!(:user) { create :user }
+
+    # avo-hq/avo#5125: the editor starts on a timeout, so a field that leaves the page first has no editor to tear down.
+    it "ends with one editor and raises no error" do
+      visit "/admin/resources/users/#{user.id}/edit"
+      wait_for_loaded
+
+      result = page.evaluate_async_script(<<~JS)
+        const done = arguments[0]
+        const errors = []
+        window.Stimulus.handleError = (error) => errors.push(error.message)
+
+        const field = document.createElement("div")
+        field.dataset.controller = "code-field"
+        field.innerHTML = '<textarea data-code-field-target="element"></textarea>'
+        document.body.append(field)
+
+        Promise.resolve().then(() => {
+          document.body.prepend(field)
+          setTimeout(() => done({ errors, editors: field.querySelectorAll(".CodeMirror").length }), 200)
+        })
+      JS
+
+      expect(result).to eq("errors" => [], "editors" => 1)
+    end
+  end
+
   def fill_in_editor_field(text)
     within ".CodeMirror" do
       current_scope.click
