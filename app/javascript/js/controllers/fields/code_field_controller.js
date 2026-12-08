@@ -34,7 +34,7 @@ export default class extends Controller {
 
     const vm = this
 
-    setTimeout(() => {
+    this.startTimeout = setTimeout(() => {
       CodeMirror.fromTextArea(this.elementTarget, options).on('change', (cm) => {
         // Add this innerText change and dispatch an event to allow stimulus to pick up the input event.
         vm.elementTarget.innerText = cm.getValue()
@@ -44,6 +44,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    this.element.querySelector('.CodeMirror').CodeMirror.toTextArea()
+    clearTimeout(this.startTimeout)
+    this.element.querySelector('.CodeMirror')?.CodeMirror.toTextArea()
   }
 }
