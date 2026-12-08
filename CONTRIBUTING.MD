@@ -34,7 +34,7 @@ Thank you for considering to contribute to Avo. These are our recommendations to
 
 - the title should have the type (`feature`, `chore`, `fix`, `refactor`, `enhancement`) followed by the sentence case of what it does (ex: `feature: scoped search for has many associations` or `fix: broken sidebar on desktop`).
 - the PR should be marked by the appropriate tag (`feature`, `chore`, `fix`, `refactor`, `enhancement`)
-- if there's an issue open that could be fixed by this PR you can mark it by writing `Fixes ISSUE_URL` in the description so GitHub automates some actions (ex: `Fixes https://github.com/avo-hq/avo/issues/1008`). If there are more issues that could be fixed, add more lines.
+- if there's an issue open that could be fixed by this PR, write `Fixes #ISSUE_NUMBER` on its own line in the description (ex: `Fixes #1008`). Our release tooling reads the number, not a link or a URL, and that is how the person who reported the issue hears which release fixed it. If there are more issues that could be fixed, add more lines.
 - please follow the steps on the `Checklist` and mark them as done with an `x` inside the brackets `[x]`
 - if there's something that we can test, please send us the instructions to do that in that PR description.
 - ask for help navigating the codebase. We love it when you do!
