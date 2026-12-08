@@ -615,6 +615,12 @@ module Avo
         true
       end
 
+      # Asked before a proc or symbol title is read off the record. Core always answers true; a plugin that
+      # answers false gets the record's `to_param` instead.
+      def title_code_runnable?
+        true
+      end
+
       def fetch_record_title
         return name if @record.nil?
 
@@ -624,10 +630,13 @@ module Avo
         # If the title is a symbol, get the value from the record else execute the block/string
         case title
         when Symbol
-          title_attribute_reachable?(title) ? @record.send(title) : @record.to_param
+          return @record.to_param unless title_attribute_reachable?(title)
+          return @record.to_param unless title_code_runnable?
+
+          @record.send(title)
         when Proc
-          # App-authored code. The app's own code is outside this boundary, so the
-          # reachability question is not asked of it.
+          return @record.to_param unless title_code_runnable?
+
           Avo::ExecutionContext.new(target: title, resource: self, record: @record).handle
         end
       end

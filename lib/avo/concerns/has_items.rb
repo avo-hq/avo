@@ -219,9 +219,10 @@ module Avo
       # `detect_fields` is a `before_action` and assigns a brand-new `Items::Holder`, so
       # the memo is already cold at the top of every request and none of those can change
       # within the lifetime of one entry.
+      # The interface is the exception: one resource instance can be read under more than one of them.
       def visible_items
         hydration_resource = is_a?(Avo::Resources::Base) ? self : try(:resource)
-        context = [@items_holder, items.size, view.to_s.to_sym, hydration_resource.try(:record)]
+        context = [@items_holder, items.size, view.to_s.to_sym, hydration_resource.try(:record), Avo::Current.interface]
 
         unless @visible_items_context&.zip(context)&.all? { |was, now| was.equal?(now) }
           @visible_items_context = context
