@@ -142,6 +142,12 @@ module Avo
           end
       end
 
+      # The resources that speak for a row whose polymorphic type names this class: its own and its subclasses',
+      # because Rails stores an inherited record under its base class. `try`, as a removed model's name can be a module.
+      def get_resources_by_polymorphic_class(klass)
+        [klass, *klass.try(:descendants)].filter_map { |model| get_resource_by_model_class(model) }.uniq
+      end
+
       # Returns the Avo resource by singular snake_cased name
       #
       # get_resource_by_controller_name('delayed_backend_active_record_jobs') => instance of Avo::Resources::DelayedJob
