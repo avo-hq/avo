@@ -245,7 +245,7 @@ Use Avo's own ViewComponents instead of hand-rolled `<div>`s — they keep custo
 
 - **`ui.description_list`** → wrap a **list of fields** so they render full-width with dividers, exactly like Avo's own field lists.
 
-**Prefer built-in options over utility classes.** `padded: true` gives the card body Avo's exact standard padding — reach for it instead of adding your own `px-*`/`py-*`. `title:` / `description:` build the header for you. Inside a `ui.panel`, use its `with_card` slot rather than nesting a `ui.card` yourself. The card body ships **unpadded** by default (so tables/scrollers sit flush) — opt into `padded: true` for free-form content like forms and prose.
+**Prefer built-in options over utility classes.** `padded: true` gives the card body Avo's exact standard padding — reach for it instead of adding your own `px-*`/`py-*`. `title:` / `description:` build the header for you. Inside a `ui.panel`, use its `with_card` slot rather than nesting a `ui.card` yourself. The card body ships **unpadded** by default (so tables/scrollers sit flush) — opt into `padded: true` for free-form content like forms and long text.
 
 ## View slots
 
