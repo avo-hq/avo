@@ -85,16 +85,6 @@ module Avo
         send(:"show_on_#{view}=", false)
       end
 
-      def only_on_view(view)
-        hide_on_all
-        show_on_view view
-      end
-
-      def except_on_view(view)
-        show_on_all
-        hide_on_view view
-      end
-
       def show_on_all
         @show_on_index = true
         @show_on_show = true
