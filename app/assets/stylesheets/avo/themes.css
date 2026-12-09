@@ -35,6 +35,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@500..700&family=Karla:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@500..700&family=Mona+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500..600&family=Golos+Text:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500..600&family=Rubik:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -819,7 +820,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Catppuccin Latte. Light, with a crust-colored navbar, as upstream does it. */
+  /* Catppuccin Latte. Light, with a crust-colored navbar, as upstream does it. Fredoka's soft rounded
+     headings carry the pastel mood; Rubik keeps body text and table figures plain and legible. */
   .avo-theme-catppuccin_latte {
     --color-avo-neutral-25: #F7F8FB;
     --color-avo-neutral-50: #EFF1F5;
@@ -839,29 +841,34 @@
     --color-secondary: #DCE0E8;
     --color-tertiary: #CCD0DA;
     --color-content: #4C4F69;
-    --color-content-secondary: #6C6F85;
+    /* Subtext0 (#6C6F85) reads 4.06:1 on the mantle page; Subtext1 is the palette's next step up and passes. */
+    --color-content-secondary: #5C5F77;
     --color-accent: #8839EF;
     --color-accent-content: #7226D9;
     --color-accent-foreground: var(--color-white);
     --color-brand-accent: #8839EF;
     --color-navbar-background: var(--color-avo-neutral-200);
-    --color-navbar-content: var(--color-avo-neutral-700);
-    --color-navbar-content-hover: var(--color-avo-neutral-950);
-    --color-navbar-control-background: var(--color-avo-neutral-50);
-    --color-navbar-control-background-hover: var(--color-avo-neutral-100);
-    --color-navbar-control-border: var(--color-avo-neutral-300);
-    --color-navbar-control-content: var(--color-avo-neutral-950);
-    --color-navbar-control-muted: var(--color-avo-neutral-500);
-    --color-navbar-active-background: var(--color-avo-neutral-300);
-    --color-navbar-active-content: var(--color-avo-neutral-950);
+    --color-navbar-content: #5C5F77;
+    --color-navbar-content-hover: #4C4F69;
+    --color-navbar-control-background: #EFF1F5;
+    --color-navbar-control-background-hover: var(--color-avo-neutral-25);
+    --color-navbar-control-border: #BCC0CC;
+    --color-navbar-control-content: #4C4F69;
+    --color-navbar-control-muted: #5C5F77;
+    --color-navbar-active-background: #CCD0DA;
+    --color-navbar-active-content: #4C4F69;
     --color-success: #40A02B;
-    --color-success-content: #358523;
+    /* Latte's green, yellow and blue are fills; as text they need deepening (blue toward Text, for calmer links). */
+    --color-success-content: #2D701E;
     --color-info: #1E66F5;
-    --color-info-content: #1854CF;
+    --color-info-content: #2C5FCB;
     --color-warning: #DF8E1D;
-    --color-warning-content: #BE7717;
+    --color-warning-content: #8A5812;
     --color-danger: #D20F39;
     --color-danger-content: #B00C30;
+    --font-heading: Fredoka, Rubik, ui-sans-serif, sans-serif;
+    --font-sans: Rubik, ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Catppuccin Mocha. Dark. */
