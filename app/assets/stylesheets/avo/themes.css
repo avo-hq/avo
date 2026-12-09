@@ -70,15 +70,16 @@
     --color-brand-accent: var(--color-accent);
   }
 
-  /* Coastal. Light, with a sand navbar: content and controls take the theme's own ink. */
+  /* Coastal. Light, with a sand navbar: content and controls take the theme's own ink.
+     The lightest steps carry less chroma than the rest, so the sidebar reads as sand rather than peach. */
   .avo-theme-coastal {
-    --color-avo-neutral-25: oklch(99.7% 0.018 80);
-    --color-avo-neutral-50: oklch(98.5% 0.018 80);
-    --color-avo-neutral-100: oklch(97.3% 0.018 80);
-    --color-avo-neutral-200: oklch(92.8% 0.018 80);
+    --color-avo-neutral-25: oklch(99.7% 0.008 82);
+    --color-avo-neutral-50: oklch(98.5% 0.012 82);
+    --color-avo-neutral-100: oklch(97.3% 0.014 82);
+    --color-avo-neutral-200: oklch(92.8% 0.016 82);
     --color-avo-neutral-300: oklch(75.7% 0.018 80);
     --color-avo-neutral-400: oklch(62.7% 0.018 80);
-    --color-avo-neutral-500: oklch(53.5% 0.018 80);
+    --color-avo-neutral-500: oklch(51% 0.018 80);
     --color-avo-neutral-600: oklch(47.8% 0.04 225);
     --color-avo-neutral-700: oklch(42.8% 0.04 225);
     --color-avo-neutral-800: oklch(39.0% 0.04 225);
@@ -87,10 +88,10 @@
     --color-brand-neutral-400: oklch(62.7% 0.018 80);
     --color-background: var(--color-avo-neutral-50);
     --color-primary: var(--color-white);
-    --color-accent: oklch(60% 0.11 195);
-    --color-accent-content: oklch(50% 0.11 195);
+    --color-accent: oklch(53% 0.1 195);
+    --color-accent-content: oklch(45% 0.09 200);
     --color-accent-foreground: var(--color-white);
-    --color-brand-accent: oklch(60% 0.11 195);
+    --color-brand-accent: oklch(53% 0.1 195);
     --color-navbar-background: var(--color-avo-neutral-200);
     --color-navbar-content: var(--color-avo-neutral-700);
     --color-navbar-content-hover: var(--color-avo-neutral-950);
@@ -101,8 +102,8 @@
     --color-navbar-control-muted: var(--color-avo-neutral-500);
     --color-navbar-active-background: var(--color-avo-neutral-300);
     --color-navbar-active-content: var(--color-avo-neutral-950);
-    --color-info: oklch(65% 0.12 225);
-    --color-info-content: oklch(52% 0.13 225);
+    --color-info: oklch(57% 0.12 228);
+    --color-info-content: oklch(50% 0.12 230);
   }
 
   /* Rose. Light, deep rose navbar. */
