@@ -206,18 +206,6 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
     field.custom_name? ? field.name : field.plural_name
   end
 
-  def via_reflection
-    return unless @reflection.present?
-
-    {
-      association: "has_many",
-      association_id: @reflection.name,
-      class: reflection_model_class,
-      id: @parent_record.to_param,
-      view: @parent_resource.view
-    }
-  end
-
   def header_visible?
     search_query_present? || filters_present? || has_many_view_types? || has_dynamic_filters? || show_search_input || can_render_scopes?
   end
