@@ -32,11 +32,6 @@ en:
       auto_tooltip: Auto (system preference)
       dark: Dark
       dark_tooltip: Dark mode
-      densities:
-        normal: Normal
-        relaxed: Relaxed
-        tight: Tight
-      density: Density
       hide: Hide
       light: Light
       light_and_dark: Light & dark
@@ -54,12 +49,6 @@ en:
         taupe: Taupe
         zinc: Zinc
       neutrals_picker: Select neutral color
-      roundness: Roundness
-      roundnesses:
-        normal: Normal
-        relaxed: Relaxed
-        square: Square
-        tight: Tight
       schemes: Appearance
       shortcut_badges: Shortcut badges
       shortcut_badges_hide_tooltip: Hide keyboard shortcut badges

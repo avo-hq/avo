@@ -130,7 +130,7 @@
 /* ================================================ */
 
 .sidebar-group:not(:last-of-type) {
-  @apply pb-(--sidebar-group-gap);
+  @apply pb-4;
 }
 
 .sidebar-group__header {
@@ -176,7 +176,7 @@
 }
 
 .sidebar-link {
-  @apply py-(--sidebar-item-padding-block) my-px;
+  @apply py-1.5 my-px;
 }
 
 /* When the first menu item is a link (not a section), give it a bit more
@@ -275,7 +275,7 @@
 /* ================================================ */
 
 .sidebar-subitem {
-  @apply py-(--sidebar-subitem-padding-block);
+  @apply py-1;
 }
 
 .sidebar-subitem__items {

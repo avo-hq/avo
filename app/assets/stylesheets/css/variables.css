@@ -176,6 +176,18 @@
   --speed-fast: 90ms;
   --speed-moderate: 150ms;
   --speed-slow: 200ms;
+
+  /* Theme typography, control sizing and background knobs. */
+  --font-heading: var(--font-sans);
+  --font-description: var(--font-sans);
+  --control-padding-block: 0.25rem;
+  --control-font-size: 0.875rem;
+  --control-line-height: 1.375rem;
+  --main-content-background-image: none;
+  --main-content-background-size: cover;
+  --main-content-background-position: center;
+  --main-content-background-repeat: no-repeat;
+  --sidebar-background-image: none;
 }
 }
 

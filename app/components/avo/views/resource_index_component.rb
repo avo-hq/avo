@@ -184,7 +184,7 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
   def index_view_frame_args
     args = {
       target: :_top,
-      class: "relative flex flex-col gap-y-(--panel-gap)",
+      class: "relative flex flex-col gap-y-4",
       data: {
         controller: "resource-index",
         action: "turbo:frame-load->resource-index#loaded"
