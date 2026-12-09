@@ -27,6 +27,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Besley:wght@400..700&family=Albert+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Syne:wght@600..700&family=Instrument+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@500..700&family=Fira+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@600..700&family=Red+Hat+Text:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -418,7 +419,8 @@
     --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Dracula. Dark. */
+  /* Dracula. Dark. Muted text is comment blended toward foreground: comment alone is 3.4:1 on the ground.
+     Sora's wide geometry gives headings a code-editor edge; Red Hat Text keeps small text and table figures clear. */
   .avo-theme-dracula {
     --color-avo-neutral-25: #FCFCFD;
     --color-avo-neutral-50: #F7F7FA;
@@ -439,13 +441,22 @@
     --color-tertiary: var(--color-avo-neutral-700);
     --color-quaternary: var(--color-avo-neutral-600);
     --color-content: #F8F8F2;
-    --color-content-secondary: #A4ABCC;
+    --color-content-secondary: color-mix(in srgb, #6272A4, #F8F8F2 60%);
     --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
     --color-accent: #BD93F9;
-    --color-accent-content: #CBA9FA;
+    --color-accent-content: #FF79C6;
     --color-accent-foreground: #21222C;
     --color-brand-accent: #BD93F9;
     --color-navbar-background: #191A21;
+    --color-navbar-content: var(--color-content-secondary);
+    --color-navbar-content-hover: #F8F8F2;
+    --color-navbar-control-background: #21222C;
+    --color-navbar-control-background-hover: #282A36;
+    --color-navbar-control-border: #44475A;
+    --color-navbar-control-content: #F8F8F2;
+    --color-navbar-control-muted: var(--color-content-secondary);
+    --color-navbar-active-background: #44475A;
+    --color-navbar-active-content: #F8F8F2;
     --color-success: #50FA7B;
     --color-success-content: #50FA7B;
     --color-info: #8BE9FD;
@@ -454,6 +465,8 @@
     --color-warning-content: #FFB86C;
     --color-danger: #FF5555;
     --color-danger-content: #FF5555;
+    --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Nord. Dark, and flush: navbar, sidebar, and content share the nord0
