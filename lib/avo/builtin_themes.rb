@@ -59,6 +59,7 @@ module Avo
       self.title = "Midnight"
       self.description = "Cool near-black surfaces, electric indigo accent."
       self.scheme = :dark
+      self.appearance = {chart_colors: %w[#95A5FF #5CD0EA #F0BA59 #F2798F #69D6AA #A87EEB]}
     end
 
     class NeonShore < Base

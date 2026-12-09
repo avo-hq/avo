@@ -25,6 +25,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Petrona:wght@500..700&family=Hanken+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Besley:wght@400..700&family=Albert+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@600..700&family=Instrument+Sans:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -264,7 +265,8 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Midnight. Dark. */
+  /* Midnight. Dark, an ink-blue night with an indigo accent; links and focus glow periwinkle, not stock blue.
+     Syne's wide, sharp capitals give headings a late-hour voice; Instrument Sans keeps small text and figures crisp. */
   .avo-theme-midnight {
     --color-avo-neutral-25: oklch(99.7% 0.01 265);
     --color-avo-neutral-50: oklch(98.5% 0.01 265);
@@ -273,9 +275,9 @@
     --color-avo-neutral-300: oklch(75.7% 0.01 265);
     --color-avo-neutral-400: oklch(62.7% 0.01 265);
     --color-avo-neutral-500: oklch(53.5% 0.01 265);
-    --color-avo-neutral-600: oklch(47.8% 0.05 265);
-    --color-avo-neutral-700: oklch(42.8% 0.05 265);
-    --color-avo-neutral-800: oklch(39.0% 0.05 265);
+    --color-avo-neutral-600: oklch(51% 0.05 268);
+    --color-avo-neutral-700: oklch(44% 0.05 267);
+    --color-avo-neutral-800: oklch(34% 0.05 266);
     --color-avo-neutral-900: oklch(25.5% 0.05 265);
     --color-avo-neutral-950: oklch(18.5% 0.05 265);
     --color-brand-neutral-400: oklch(62.7% 0.01 265);
@@ -285,13 +287,29 @@
     --color-tertiary: var(--color-avo-neutral-700);
     --color-quaternary: var(--color-avo-neutral-600);
     --color-content: var(--color-white);
-    --color-content-secondary: var(--color-avo-neutral-300);
+    --color-content-secondary: oklch(83% 0.025 268);
     --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
     --color-accent: oklch(75% 0.14 275);
     --color-accent-content: oklch(81% 0.11 275);
     --color-accent-foreground: oklch(17% 0.05 270);
     --color-brand-accent: oklch(75% 0.14 275);
+    --color-info: oklch(72% 0.13 265);
+    --color-info-content: oklch(80% 0.1 272);
+    --color-danger-content: oklch(72% 0.16 22);
     --color-navbar-background: oklch(14% 0.04 265);
+    --color-navbar-content: oklch(84% 0.03 270);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(22% 0.05 268);
+    --color-navbar-control-background-hover: oklch(26% 0.055 270);
+    --color-navbar-control-border: oklch(42% 0.07 272);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(80% 0.04 270);
+    --color-navbar-active-background: oklch(30% 0.08 275);
+    --color-navbar-active-content: var(--color-white);
+    /* Indigo light low on the horizon; at the top it would show as a band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 6%, transparent), transparent 18rem);
+    --font-heading: Syne, "Instrument Sans", ui-sans-serif, sans-serif;
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Neon Shore. Dark, a plum navbar over palm-night violets. Pink is the one accent; teal and orange stay signals.
