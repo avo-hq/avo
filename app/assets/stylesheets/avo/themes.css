@@ -31,6 +31,7 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500..700&family=Onest:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500..600&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500..600&family=Chivo:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -617,9 +618,12 @@
     --color-danger-content: color-mix(in oklab, #DC322F, #EEE8D5 35%);
   }
 
-  /* Gruvbox Light. Light, cream navbar. */
+  /* Gruvbox Light. Muted text is fg2 and the accent faded orange: fg4, fg3 and bright orange miss AA on bg0_s/bg2
+     (3.9, 3.8, white on orange 3.9). Green and yellow text are fg0-darkened faded hues; the published ones read 3.9. */
   .avo-theme-gruvbox_light {
-    --color-avo-neutral-25: #FDF9E6;
+    --font-heading: "Chivo Mono", ui-monospace, monospace;
+    --font-sans: Chivo, ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: #F9F5D7;
     --color-avo-neutral-50: #FBF1C7;
     --color-avo-neutral-100: #F2E5BC;
     --color-avo-neutral-200: #EBDBB2;
@@ -637,8 +641,8 @@
     --color-secondary: #EBDBB2;
     --color-tertiary: #D5C4A1;
     --color-content: #282828;
-    --color-content-secondary: #7C6F64;
-    --color-accent: #D65D0E;
+    --color-content-secondary: #504945;
+    --color-accent: #AF3A03;
     --color-accent-content: #AF3A03;
     --color-accent-foreground: var(--color-white);
     --color-brand-accent: #D65D0E;
@@ -649,15 +653,15 @@
     --color-navbar-control-background-hover: var(--color-avo-neutral-100);
     --color-navbar-control-border: var(--color-avo-neutral-300);
     --color-navbar-control-content: var(--color-avo-neutral-950);
-    --color-navbar-control-muted: var(--color-avo-neutral-500);
+    --color-navbar-control-muted: var(--color-avo-neutral-700);
     --color-navbar-active-background: var(--color-avo-neutral-300);
     --color-navbar-active-content: var(--color-avo-neutral-950);
     --color-success: #79740E;
-    --color-success-content: #79740E;
+    --color-success-content: #656115;
     --color-info: #458588;
     --color-info-content: #076678;
     --color-warning: #B57614;
-    --color-warning-content: #B57614;
+    --color-warning-content: #7D571C;
     --color-danger: #CC241D;
     --color-danger-content: #9D0006;
   }
