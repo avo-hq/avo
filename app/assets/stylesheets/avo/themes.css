@@ -38,6 +38,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500..600&family=Rubik:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@600..700&family=Mulish:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@500..600&family=M+PLUS+1:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Wix+Madefor+Text:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -966,7 +967,8 @@
     --font-sans: "M PLUS 1", ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Tokyo Night. Dark. */
+  /* Tokyo Night. Dark. Laid out like the editor: bg_dark chrome around a bg editor pane, with the palette's
+     cursorline and selection colors for row hover and selection. Chakra Petch's squared caps read as night signage. */
   .avo-theme-tokyo_night {
     --color-avo-neutral-25: #F4F5F9;
     --color-avo-neutral-50: #E9EAF0;
@@ -981,19 +983,35 @@
     --color-avo-neutral-900: #1A1B26;
     --color-avo-neutral-950: #16161E;
     --color-brand-neutral-400: #8990B3;
-    --color-background: var(--color-avo-neutral-900);
-    --color-primary: var(--color-avo-neutral-950);
+    --color-background: #16161E;
+    --color-foreground: #C0CAF5;
+    --color-primary: #1A1B26;
     --color-secondary: var(--color-avo-neutral-800);
-    --color-tertiary: var(--color-avo-neutral-700);
+    /* fg_gutter rather than terminal_black, so fg_dark muted text on kbd badges clears 4.5:1 (4.65). */
+    --color-tertiary: #3B4261;
     --color-quaternary: var(--color-avo-neutral-600);
     --color-content: #C0CAF5;
-    --color-content-secondary: #9AA5CE;
-    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-content-secondary: #A9B1D6;
+    --color-sidebar-background: #16161E;
+    --color-row-bg-hover: #292E42;
+    --color-row-bg-selected: #283457;
     --color-accent: #7AA2F7;
-    --color-accent-content: #8FB2F8;
+    --color-accent-content: #89DDFF;
     --color-accent-foreground: #16161E;
     --color-brand-accent: #7AA2F7;
+    /* The navbar defaults read the light end of the neutral ramp; these keep its text and controls on the palette. */
     --color-navbar-background: #16161E;
+    --color-navbar-content: #A9B1D6;
+    --color-navbar-content-hover: #C0CAF5;
+    --color-navbar-control-background: #1A1B26;
+    --color-navbar-control-background-hover: #292E42;
+    --color-navbar-control-border: #3B4261;
+    --color-navbar-control-content: #C0CAF5;
+    --color-navbar-control-muted: #A9B1D6;
+    --color-navbar-active-background: #292E42;
+    --color-navbar-active-content: #C0CAF5;
+    /* A low blue0 glow at the foot of the page; at the top it would band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, #3D59A1 12%, transparent), transparent 20rem);
     --color-success: #9ECE6A;
     --color-success-content: #9ECE6A;
     --color-info: #7DCFFF;
@@ -1002,5 +1020,7 @@
     --color-warning-content: #FF9E64;
     --color-danger: #F7768E;
     --color-danger-content: #F7768E;
+    --font-heading: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
   }
 }
