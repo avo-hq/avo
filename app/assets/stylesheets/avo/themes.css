@@ -25,7 +25,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Petrona:wght@500..700&family=Hanken+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Besley:wght@400..700&family=Albert+Sans:wght@400..700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Syne:wght@600..700&family=Instrument+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@600..700&family=Host+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@500..700&family=Fira+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Sora:wght@600..700&family=Red+Hat+Text:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500..700&family=Onest:wght@400..700&display=swap");
@@ -280,7 +280,7 @@
   }
 
   /* Midnight. Dark, an ink-blue night with an indigo accent; links and focus glow periwinkle, not stock blue.
-     Syne's wide, sharp capitals give headings a late-hour voice; Instrument Sans keeps small text and figures crisp. */
+     Syne's wide, sharp capitals give headings a late-hour voice; Host Grotesk keeps small text open, digits tabular. */
   .avo-theme-midnight {
     --color-avo-neutral-25: oklch(99.7% 0.01 265);
     --color-avo-neutral-50: oklch(98.5% 0.01 265);
@@ -322,8 +322,8 @@
     --color-navbar-active-content: var(--color-white);
     /* Indigo light low on the horizon; at the top it would show as a band behind the sticky breadcrumbs. */
     --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 6%, transparent), transparent 18rem);
-    --font-heading: Syne, "Instrument Sans", ui-sans-serif, sans-serif;
-    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: Syne, "Host Grotesk", ui-sans-serif, sans-serif;
+    --font-sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Neon Shore. Dark, a plum navbar over palm-night violets. Pink is the one accent; teal and orange stay signals.
