@@ -26,6 +26,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Petrona:wght@500..700&family=Hanken+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Besley:wght@400..700&family=Albert+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Syne:wght@600..700&family=Instrument+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@500..700&family=Fira+Sans:wght@400;500;600;700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -365,7 +366,8 @@
     --font-heading: Unbounded, Manrope, ui-sans-serif, sans-serif;
   }
 
-  /* Monokai. Dark. The classic 2006 values. */
+  /* Monokai. Dark. The classic 2006 values. Pink text and muted text are tinted toward the palette's foreground
+     so they pass AA on the charcoal surfaces; fills keep the published hexes. */
   .avo-theme-monokai {
     --color-avo-neutral-25: #FCFCFA;
     --color-avo-neutral-50: #F7F7F3;
@@ -386,13 +388,23 @@
     --color-tertiary: var(--color-avo-neutral-700);
     --color-quaternary: var(--color-avo-neutral-600);
     --color-content: #F8F8F2;
-    --color-content-secondary: #A6A48F;
+    --color-content-secondary: color-mix(in oklab, #F8F8F2 55%, #75715E);
     --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
     --color-accent: #F92672;
-    --color-accent-content: #FF5C96;
-    --color-accent-foreground: var(--color-white);
+    --color-accent-content: color-mix(in oklab, #F92672 75%, #F8F8F2);
+    /* White on the published pink is 3.8:1; a deeper step of the charcoal ground reads 4.8:1. */
+    --color-accent-foreground: #141512;
     --color-brand-accent: #F92672;
     --color-navbar-background: #1E1F1C;
+    --color-navbar-content: var(--color-content-secondary);
+    --color-navbar-content-hover: #F8F8F2;
+    --color-navbar-control-background: #272822;
+    --color-navbar-control-background-hover: #3E3D32;
+    --color-navbar-control-border: #75715E;
+    --color-navbar-control-content: #F8F8F2;
+    --color-navbar-control-muted: var(--color-content-secondary);
+    --color-navbar-active-background: #3E3D32;
+    --color-navbar-active-content: #F8F8F2;
     --color-success: #A6E22E;
     --color-success-content: #A6E22E;
     --color-info: #66D9EF;
@@ -400,7 +412,10 @@
     --color-warning: #E6DB74;
     --color-warning-content: #FD971F;
     --color-danger: #F92672;
-    --color-danger-content: #F92672;
+    --color-danger-content: color-mix(in oklab, #F92672 75%, #F8F8F2);
+    /* Fira Code gives headings the editor's voice; Fira Sans keeps small text and table figures clear. */
+    --font-heading: "Fira Code", "Fira Sans", ui-monospace, monospace;
+    --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Dracula. Dark. */

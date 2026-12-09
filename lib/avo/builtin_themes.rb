@@ -73,6 +73,7 @@ module Avo
       self.description = "Charcoal ground; pink, yellow, cyan, green accents."
       self.scheme = :dark
       self.attribution = "Monokai palette by Wimer Hazenberg (2006)."
+      self.appearance = {chart_colors: %w[#F92672 #66D9EF #A6E22E #FD971F #AE81FF #E6DB74]}
     end
 
     class Dracula < Base
