@@ -22,6 +22,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Unbounded:wght@500..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Nunito+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -62,10 +63,13 @@
     --color-navbar-active-content: var(--color-white);
   }
 
-  /* Typography-only theme: keeps the stock neutral palette and body font. */
+  /* A magazine page: Didone headlines over Schibsted Grotesk, a newsroom grotesque with tabular figures.
+     Playfair defaults to old-style figures, so lining ones keep ids and dates in titles level. */
   .avo-theme-playfair_display {
     --font-heading: "Playfair Display", Georgia, serif;
     --font-description: var(--font-heading);
+    --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: lining-nums;
     --color-avo-neutral-25: oklch(99.71% 0 89.88);
     --color-avo-neutral-50: oklch(98.51% 0 89.88);
     --color-avo-neutral-100: oklch(97.31% 0 89.88);
@@ -86,6 +90,9 @@
     --color-accent-content: var(--color-avo-neutral-950);
     --color-accent-foreground: var(--color-white);
     --color-brand-accent: var(--color-accent);
+    --color-info: oklch(55% 0.1 245);
+    --color-info-content: oklch(45% 0.09 248);
+    --color-navbar-control-muted: oklch(78% 0 89.88);
   }
 
   /* Coastal. Light, with a sand navbar: content and controls take the theme's own ink.

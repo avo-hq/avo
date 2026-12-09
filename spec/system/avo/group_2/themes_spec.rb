@@ -32,7 +32,7 @@ RSpec.describe "Themes", type: :system do
 
     {
       redaction: ["Redaction 50", "Archivo", "Archivo"],
-      playfair_display: ["Playfair Display", "Inter", "Playfair Display"],
+      playfair_display: ["Playfair Display", "Schibsted Grotesk", "Playfair Display"],
       paper: ["Inter", "Inter", "Inter"]
     }.each do |id, (font, body_font, description_font)|
       find("[data-appearance-theme='#{id}']").click
