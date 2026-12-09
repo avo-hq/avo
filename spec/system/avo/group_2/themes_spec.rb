@@ -25,18 +25,21 @@ RSpec.describe "Themes", type: :system do
     "[data-appearance-target=\"#{target}\"]"
   end
 
-  it "changes heading fonts without changing body text and restores the default" do
+  it "changes heading and body fonts per theme and restores the default" do
     page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
-    body_font = token("font-family")
     open_theme_panel
 
-    {redaction: "Redaction 50", playfair_display: "Playfair Display", paper: "Inter"}.each do |id, font|
+    {
+      redaction: ["Redaction 50", "Archivo", "Archivo"],
+      playfair_display: ["Playfair Display", "Inter", "Playfair Display"],
+      paper: ["Inter", "Inter", "Inter"]
+    }.each do |id, (font, body_font, description_font)|
       find("[data-appearance-theme='#{id}']").click
       expect(page).to have_css("html.avo-theme-#{id}")
       expect(token("font-family", selector: ".header__title")).to include(font)
-      expect(token("font-family")).to eq(body_font)
-      expect(token("font-family", selector: ".header__description")).to include((id == :playfair_display) ? "Playfair Display" : "Inter")
+      expect(token("font-family")).to include(body_font)
+      expect(token("font-family", selector: ".header__description")).to include(description_font)
       expect(page.evaluate_async_script("document.fonts.load(#{"500 20px '#{font}'".to_json}).then(fonts => arguments[0](fonts.length > 0))")).to be(true)
     end
   end

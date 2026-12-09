@@ -32,7 +32,7 @@ module Avo
 
     class Redaction < Base
       self.title = "Redaction 50"
-      self.description = "Neutral surfaces with Redaction 50 serif headings."
+      self.description = "Ink on warm file paper under a black navbar, with Redaction 50 headings over Archivo."
     end
 
     class PlayfairDisplay < Base

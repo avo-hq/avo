@@ -21,33 +21,48 @@
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Public+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Unbounded:wght@500..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Nunito+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap");
 
 @layer base {
-  /* Typography-only themes: keep the stock neutral palette and body font. */
+  /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
+     rather than stock blue. Archivo, a grotesque with lining figures, keeps small text and tables crisp. */
   .avo-theme-redaction {
     --font-heading: "Redaction 50", Georgia, serif;
-    --color-avo-neutral-25: oklch(99.71% 0 89.88);
-    --color-avo-neutral-50: oklch(98.51% 0 89.88);
-    --color-avo-neutral-100: oklch(97.31% 0 89.88);
-    --color-avo-neutral-200: oklch(92.8% 0 89.88);
-    --color-avo-neutral-300: oklch(75.72% 0 89.88);
-    --color-avo-neutral-400: oklch(62.68% 0 89.88);
-    --color-avo-neutral-500: oklch(53.48% 0 89.88);
-    --color-avo-neutral-600: oklch(47.84% 0 89.88);
-    --color-avo-neutral-700: oklch(42.76% 0 89.88);
-    --color-avo-neutral-800: oklch(39.04% 0 89.88);
-    --color-avo-neutral-900: oklch(27.68% 0 89.88);
-    --color-avo-neutral-950: oklch(20.46% 0 89.88);
-    --color-brand-neutral-400: var(--color-avo-neutral-400);
+    --font-sans: Archivo, ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: oklch(99.7% 0.003 85);
+    --color-avo-neutral-50: oklch(98.4% 0.006 85);
+    --color-avo-neutral-100: oklch(97.1% 0.007 85);
+    --color-avo-neutral-200: oklch(92.6% 0.008 85);
+    --color-avo-neutral-300: oklch(75.7% 0.006 85);
+    --color-avo-neutral-400: oklch(62.7% 0.005 85);
+    --color-avo-neutral-500: oklch(52.5% 0.004 85);
+    --color-avo-neutral-600: oklch(47.8% 0 89.88);
+    --color-avo-neutral-700: oklch(42.8% 0 89.88);
+    --color-avo-neutral-800: oklch(36% 0 89.88);
+    --color-avo-neutral-900: oklch(26% 0 89.88);
+    --color-avo-neutral-950: oklch(19% 0 89.88);
+    --color-brand-neutral-400: oklch(62.7% 0.005 85);
     --color-background: var(--color-avo-neutral-50);
     --color-primary: var(--color-white);
-    --color-navbar-background: var(--color-avo-neutral-900);
-    --color-accent: var(--color-avo-neutral-800);
-    --color-accent-content: var(--color-avo-neutral-950);
+    --color-accent: oklch(21% 0 89.88);
+    --color-accent-content: oklch(19% 0 89.88);
     --color-accent-foreground: var(--color-white);
-    --color-brand-accent: var(--color-accent);
+    --color-brand-accent: oklch(21% 0 89.88);
+    --color-info: oklch(52% 0.12 262);
+    --color-info-content: oklch(42% 0.1 264);
+    --color-navbar-background: oklch(17% 0 89.88);
+    --color-navbar-content: oklch(84% 0.006 85);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(23% 0 89.88);
+    --color-navbar-control-background-hover: oklch(28% 0 89.88);
+    --color-navbar-control-border: oklch(33% 0 89.88);
+    --color-navbar-control-content: oklch(97% 0.006 85);
+    --color-navbar-control-muted: oklch(74% 0.006 85);
+    --color-navbar-active-background: oklch(36% 0 89.88);
+    --color-navbar-active-content: var(--color-white);
   }
 
+  /* Typography-only theme: keeps the stock neutral palette and body font. */
   .avo-theme-playfair_display {
     --font-heading: "Playfair Display", Georgia, serif;
     --font-description: var(--font-heading);
