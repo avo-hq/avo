@@ -18,7 +18,7 @@
    Paper. */
 
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&family=Redaction+50&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Public+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Brygada+1918:wght@500..600&family=Public+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Unbounded:wght@500..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Nunito+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap");
@@ -145,8 +145,9 @@
     --color-navbar-active-content: var(--color-avo-neutral-950);
     --color-info: oklch(57% 0.12 228);
     --color-info-content: oklch(50% 0.12 230);
-    /* A soft optical-size serif for headings; Public Sans keeps small UI text open and its figures lining. */
-    --font-heading: Fraunces, Georgia, serif;
+    /* Brygada 1918, a revived 1918 print serif, gives headings a weathered voice with lining figures; Public Sans keeps
+       small UI text open. */
+    --font-heading: "Brygada 1918", Georgia, serif;
     --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
