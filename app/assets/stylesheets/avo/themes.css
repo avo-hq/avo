@@ -20,6 +20,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&family=Redaction+50&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Public+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Unbounded:wght@500..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Nunito+Sans:wght@400..700&display=swap");
 
 @layer base {
   /* Typography-only themes: keep the stock neutral palette and body font. */
@@ -159,6 +160,51 @@
     --color-navbar-background: oklch(27% 0.09 305);
     --color-warning: oklch(72% 0.17 55);
     --color-warning-content: oklch(60% 0.17 50);
+  }
+
+  /* Avocado. Light, a skin-green navbar over buttery flesh; the dark steps turn pit-brown so text reads warm.
+     Bricolage Grotesque gives headings a friendly voice; Nunito Sans keeps small text open and figures lining. */
+  .avo-theme-avocado {
+    --color-avo-neutral-25: oklch(99.6% 0.012 108);
+    --color-avo-neutral-50: oklch(98% 0.022 110);
+    --color-avo-neutral-100: oklch(96.3% 0.028 112);
+    --color-avo-neutral-200: oklch(92% 0.034 115);
+    --color-avo-neutral-300: oklch(76% 0.03 105);
+    --color-avo-neutral-400: oklch(63% 0.03 85);
+    --color-avo-neutral-500: oklch(50% 0.05 62);
+    --color-avo-neutral-600: oklch(45% 0.055 58);
+    --color-avo-neutral-700: oklch(40% 0.058 55);
+    --color-avo-neutral-800: oklch(35% 0.055 52);
+    --color-avo-neutral-900: oklch(27% 0.04 50);
+    --color-avo-neutral-950: oklch(21% 0.035 50);
+    --color-brand-neutral-400: oklch(63% 0.03 85);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-avo-neutral-25);
+    --color-accent: oklch(49% 0.13 140);
+    --color-accent-content: oklch(44% 0.12 142);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(49% 0.13 140);
+    --color-navbar-background: oklch(31% 0.07 148);
+    --color-navbar-content: oklch(90% 0.05 115);
+    --color-navbar-content-hover: oklch(98% 0.03 110);
+    --color-navbar-control-background: oklch(36% 0.07 148);
+    --color-navbar-control-background-hover: oklch(40% 0.075 148);
+    --color-navbar-control-border: oklch(44% 0.07 145);
+    --color-navbar-control-content: oklch(97% 0.02 110);
+    --color-navbar-control-muted: oklch(82% 0.05 120);
+    --color-navbar-active-background: oklch(88% 0.11 118);
+    --color-navbar-active-content: oklch(25% 0.04 55);
+    --color-success: oklch(52% 0.13 155);
+    --color-success-content: oklch(45% 0.12 155);
+    --color-info: oklch(54% 0.09 200);
+    --color-info-content: oklch(47% 0.085 205);
+    --color-warning: oklch(70% 0.14 70);
+    --color-warning-content: oklch(50% 0.11 60);
+    --color-danger: oklch(56% 0.19 28);
+    --color-danger-content: oklch(49% 0.17 28);
+    --focus-outline-color: oklch(58% 0.14 138);
+    --font-heading: "Bricolage Grotesque", "Nunito Sans", ui-sans-serif, sans-serif;
+    --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Midnight. Dark. */

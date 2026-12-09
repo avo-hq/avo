@@ -50,6 +50,11 @@ module Avo
       self.description = "Dusk purples, magenta accent, amber warnings."
     end
 
+    class Avocado < Base
+      self.title = "Avocado"
+      self.description = "Buttery flesh surfaces, an avocado-skin navbar, pit-brown ink."
+    end
+
     class Midnight < Base
       self.title = "Midnight"
       self.description = "Cool near-black surfaces, electric indigo accent."
@@ -150,7 +155,7 @@ module Avo
 
     unless defined?(ALL)
       ALL = [
-        Paper, Coastal, Rose, Sunset, Midnight, NeonShore,
+        Paper, Coastal, Rose, Sunset, Avocado, Midnight, NeonShore,
         Monokai, Dracula, Nord,
         SolarizedLight, SolarizedDark,
         GruvboxLight, GruvboxDark,
