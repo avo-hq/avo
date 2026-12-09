@@ -32,6 +32,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500..600&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500..600&family=Chivo:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@500..700&family=Karla:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -666,7 +667,8 @@
     --color-danger-content: #9D0006;
   }
 
-  /* Gruvbox Dark. Dark. */
+  /* Gruvbox Dark. Dark. Content sits on bg0_h, where bright red still clears AA; the navbar and sidebar
+     share bg0 so the content panel reads as one inset sheet. */
   .avo-theme-gruvbox_dark {
     --color-avo-neutral-25: #FDF9E6;
     --color-avo-neutral-50: #FBF1C7;
@@ -688,12 +690,23 @@
     --color-quaternary: var(--color-avo-neutral-600);
     --color-content: #EBDBB2;
     --color-content-secondary: #A89984;
-    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-sidebar-background: var(--color-background);
     --color-accent: #FE8019;
-    --color-accent-content: #FFA24D;
+    --color-accent-content: #D65D0E;
     --color-accent-foreground: #1D2021;
     --color-brand-accent: #FE8019;
-    --color-navbar-background: #1D2021;
+    --color-navbar-background: var(--color-background);
+    --color-navbar-content: #D5C4A1;
+    --color-navbar-content-hover: #FBF1C7;
+    --color-navbar-control-background: #32302F;
+    --color-navbar-control-background-hover: #3C3836;
+    --color-navbar-control-border: #504945;
+    --color-navbar-control-content: #EBDBB2;
+    --color-navbar-control-muted: #A89984;
+    --color-navbar-active-background: #3C3836;
+    --color-navbar-active-content: #FBF1C7;
+    --font-heading: "Overpass Mono", ui-monospace, monospace;
+    --font-sans: Karla, ui-sans-serif, system-ui, sans-serif;
     --color-success: #B8BB26;
     --color-success-content: #B8BB26;
     --color-info: #83A598;
