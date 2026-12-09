@@ -33,6 +33,7 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500..600&family=Chivo:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@500..700&family=Karla:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@500..700&family=Mona+Sans:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -717,7 +718,7 @@
     --color-danger-content: #FB4934;
   }
 
-  /* One Light. Light. */
+  /* One Light. Light, with a light navbar in the palette's own greys rather than One Dark's slab. */
   .avo-theme-one_light {
     --color-avo-neutral-25: #FCFCFC;
     --color-avo-neutral-50: #FAFAFA;
@@ -736,19 +737,33 @@
     --color-primary: var(--color-white);
     --color-content: #383A42;
     --color-content-secondary: #696C77;
-    --color-accent: #4078F2;
+    /* The palette blue (#4078F2) gives white text 4.05:1, so buttons get it deepened to pass AA. */
+    --color-accent: #2F63D6;
     --color-accent-content: #2F63D6;
     --color-accent-foreground: var(--color-white);
     --color-brand-accent: #4078F2;
-    --color-navbar-background: #282C34;
+    --color-navbar-background: var(--color-avo-neutral-200);
+    --color-navbar-content: var(--color-avo-neutral-700);
+    --color-navbar-content-hover: var(--color-avo-neutral-950);
+    --color-navbar-control-background: var(--color-avo-neutral-50);
+    --color-navbar-control-background-hover: var(--color-white);
+    --color-navbar-control-border: var(--color-avo-neutral-300);
+    --color-navbar-control-content: #383A42;
+    --color-navbar-control-muted: #696C77;
+    --color-navbar-active-background: var(--color-avo-neutral-300);
+    --color-navbar-active-content: var(--color-avo-neutral-950);
     --color-success: #50A14F;
-    --color-success-content: #3F8A3E;
+    --color-success-content: #3E7B3D;
     --color-info: #0184BC;
     --color-info-content: #016A97;
     --color-warning: #C18401;
-    --color-warning-content: #986A00;
+    --color-warning-content: #986801;
     --color-danger: #E45649;
-    --color-danger-content: #CA4235;
+    --color-danger-content: #CA1243;
+    --font-heading: "Hubot Sans", "Mona Sans", ui-sans-serif, sans-serif;
+    --font-sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+    /* Mona Sans sets proportional figures by default; table columns of ids and counts need them to line up. */
+    font-variant-numeric: tabular-nums;
   }
 
   /* One Dark. Dark. */
