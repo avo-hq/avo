@@ -36,6 +36,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@500..700&family=Mona+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500..600&family=Golos+Text:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500..600&family=Rubik:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@600..700&family=Mulish:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -889,24 +890,38 @@
     --color-background: var(--color-avo-neutral-900);
     --color-primary: var(--color-avo-neutral-950);
     --color-secondary: var(--color-avo-neutral-800);
-    --color-tertiary: var(--color-avo-neutral-700);
-    --color-quaternary: var(--color-avo-neutral-600);
+    /* Overlay 0, Catppuccin's inactive border: Surface 2 sat at 2.6:1 on the cards and lost the input edges. */
+    --color-tertiary: #6C7086;
+    --color-quaternary: #7F849C;
     --color-content: #CDD6F4;
     --color-content-secondary: #A6ADC8;
-    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-sidebar-background: #181825;
     --color-accent: #CBA6F7;
-    --color-accent-content: #D5B8F8;
+    --color-accent-content: #CBA6F7;
     --color-accent-foreground: #181825;
     --color-brand-accent: #CBA6F7;
+    /* Crust bar with Base controls, so the controls read as part of the bar instead of grey chips. */
     --color-navbar-background: #11111B;
+    --color-navbar-content: #BAC2DE;
+    --color-navbar-content-hover: #CDD6F4;
+    --color-navbar-control-background: #1E1E2E;
+    --color-navbar-control-background-hover: #313244;
+    --color-navbar-control-border: #313244;
+    --color-navbar-control-content: #CDD6F4;
+    --color-navbar-control-muted: #9399B2;
+    --color-navbar-active-background: #313244;
+    --color-navbar-active-content: #CDD6F4;
     --color-success: #A6E3A1;
     --color-success-content: #A6E3A1;
     --color-info: #89B4FA;
-    --color-info-content: #89DCEB;
+    /* Links use this: Lavender sits beside the Mauve accent, where Sky read as a stray cyan. */
+    --color-info-content: #B4BEFE;
     --color-warning: #F9E2AF;
     --color-warning-content: #FAB387;
     --color-danger: #F38BA8;
     --color-danger-content: #F38BA8;
+    --font-heading: Quicksand, Mulish, ui-sans-serif, sans-serif;
+    --font-sans: Mulish, ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Tokyo Night Day. Light. */
