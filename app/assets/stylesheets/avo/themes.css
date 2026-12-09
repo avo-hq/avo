@@ -23,6 +23,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Nunito+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Petrona:wght@500..700&family=Hanken+Grotesk:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -134,15 +135,18 @@
     --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Rose. Light, deep rose navbar. */
+  /* Rose. Light, blush surfaces under a deep wine navbar. Petrona, a warm text serif, gives headings a florist's
+     voice; Hanken Grotesk keeps small UI text open and its figures lining for tables. */
   .avo-theme-rose {
+    --font-heading: Petrona, Georgia, serif;
+    --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
     --color-avo-neutral-25: oklch(99.7% 0.014 355);
     --color-avo-neutral-50: oklch(98.5% 0.014 355);
     --color-avo-neutral-100: oklch(97.3% 0.014 355);
     --color-avo-neutral-200: oklch(92.8% 0.014 355);
     --color-avo-neutral-300: oklch(75.7% 0.014 355);
     --color-avo-neutral-400: oklch(62.7% 0.014 355);
-    --color-avo-neutral-500: oklch(53.5% 0.014 355);
+    --color-avo-neutral-500: oklch(50.5% 0.014 355);
     --color-avo-neutral-600: oklch(47.8% 0.03 350);
     --color-avo-neutral-700: oklch(42.8% 0.03 350);
     --color-avo-neutral-800: oklch(39.0% 0.03 350);
@@ -151,11 +155,23 @@
     --color-brand-neutral-400: oklch(62.7% 0.014 355);
     --color-background: var(--color-avo-neutral-50);
     --color-primary: var(--color-white);
-    --color-accent: oklch(58% 0.21 12);
-    --color-accent-content: oklch(50% 0.2 12);
+    /* Hue 5 sits pinker than the danger red, so an accent button and Delete stay apart side by side. */
+    --color-accent: oklch(56% 0.2 5);
+    --color-accent-content: oklch(48% 0.19 5);
     --color-accent-foreground: var(--color-white);
-    --color-brand-accent: oklch(58% 0.21 12);
-    --color-navbar-background: oklch(28% 0.06 350);
+    --color-brand-accent: oklch(56% 0.2 5);
+    --color-info: oklch(58% 0.12 295);
+    --color-info-content: oklch(47% 0.13 295);
+    --color-navbar-background: oklch(29% 0.075 0);
+    --color-navbar-content: oklch(86% 0.035 355);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(35% 0.075 0);
+    --color-navbar-control-background-hover: oklch(40% 0.08 0);
+    --color-navbar-control-border: oklch(44% 0.075 0);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(80% 0.04 355);
+    --color-navbar-active-background: oklch(42% 0.09 5);
+    --color-navbar-active-content: var(--color-white);
   }
 
   /* Sunset. Light, dusk navbar. */
