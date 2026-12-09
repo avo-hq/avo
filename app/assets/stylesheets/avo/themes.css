@@ -29,6 +29,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@500..700&family=Fira+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Sora:wght@600..700&family=Red+Hat+Text:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500..700&family=Onest:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500..600&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -514,8 +515,11 @@
     --font-sans: Onest, ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Solarized Light. Light, on base3/base2, with a base2 navbar. */
+  /* Solarized Light. Muted text, links and the accent use darker shades of the published hues: the originals miss AA
+     on base2/base3 (base01 4.4:1, cyan 2.9:1) and under white (blue 3.7:1). Spline Sans Mono is the editor nod. */
   .avo-theme-solarized_light {
+    --font-heading: "Spline Sans Mono", ui-monospace, monospace;
+    --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
     --color-avo-neutral-25: #FFFCF2;
     --color-avo-neutral-50: #FDF6E3;
     --color-avo-neutral-100: #EEE8D5;
@@ -534,27 +538,30 @@
     --color-secondary: #E8E1CB;
     --color-tertiary: #DAD3BD;
     --color-content: #002B36;
-    --color-content-secondary: #657B83;
-    --color-accent: #268BD2;
-    --color-accent-content: #1F76B3;
+    --color-content-secondary: #52676E;
+    --color-row-bg-hover: #F6EFDC;
+    --color-row-bg-selected: #EEE8D5;
+    --color-accent: #1F75B3;
+    --color-accent-content: #1B6AA1;
     --color-accent-foreground: var(--color-white);
     --color-brand-accent: #268BD2;
+    --focus-outline-color: #268BD2;
     --color-navbar-background: var(--color-avo-neutral-200);
-    --color-navbar-content: var(--color-avo-neutral-700);
+    --color-navbar-content: #4A5F66;
     --color-navbar-content-hover: var(--color-avo-neutral-950);
     --color-navbar-control-background: var(--color-avo-neutral-50);
     --color-navbar-control-background-hover: var(--color-avo-neutral-100);
     --color-navbar-control-border: var(--color-avo-neutral-300);
     --color-navbar-control-content: var(--color-avo-neutral-950);
-    --color-navbar-control-muted: var(--color-avo-neutral-500);
+    --color-navbar-control-muted: #52676E;
     --color-navbar-active-background: var(--color-avo-neutral-300);
     --color-navbar-active-content: var(--color-avo-neutral-950);
     --color-success: #859900;
-    --color-success-content: #6F8000;
+    --color-success-content: #5F6E00;
     --color-info: #2AA198;
-    --color-info-content: #238A82;
+    --color-info-content: #186C66;
     --color-warning: #B58900;
-    --color-warning-content: #9A7400;
+    --color-warning-content: #7D5E00;
     --color-danger: #DC322F;
     --color-danger-content: #BF2B28;
   }
