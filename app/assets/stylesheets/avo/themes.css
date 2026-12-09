@@ -30,6 +30,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Sora:wght@600..700&family=Red+Hat+Text:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500..700&family=Onest:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500..600&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -566,8 +567,11 @@
     --color-danger-content: #BF2B28;
   }
 
-  /* Solarized Dark. Dark, on base03/base02. */
+  /* Solarized Dark. #00212B is the VS Code port's chrome and the ink on the blue accent (4.6:1; white is 3.7:1).
+     Text-role hues mix toward base2 just enough to clear AA on base02. IBM Plex Mono headings are the editor nod. */
   .avo-theme-solarized_dark {
+    --font-heading: "IBM Plex Mono", ui-monospace, monospace;
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
     --color-avo-neutral-25: #FFFCF2;
     --color-avo-neutral-50: #FDF6E3;
     --color-avo-neutral-100: #EEE8D5;
@@ -577,31 +581,40 @@
     --color-avo-neutral-500: #839496;
     --color-avo-neutral-600: #657B83;
     --color-avo-neutral-700: #586E75;
-    --color-avo-neutral-800: #0F4B5A;
+    --color-avo-neutral-800: color-mix(in oklab, #073642, #586E75 25%);
     --color-avo-neutral-900: #073642;
     --color-avo-neutral-950: #002B36;
     --color-brand-neutral-400: #93A1A1;
     --color-background: var(--color-avo-neutral-900);
     --color-primary: var(--color-avo-neutral-950);
-    --color-secondary: var(--color-avo-neutral-800);
-    --color-tertiary: var(--color-avo-neutral-700);
-    --color-quaternary: var(--color-avo-neutral-600);
+    --color-secondary: var(--color-avo-neutral-900);
+    --color-tertiary: var(--color-avo-neutral-800);
+    --color-quaternary: var(--color-avo-neutral-700);
     --color-content: #EEE8D5;
     --color-content-secondary: #93A1A1;
-    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-sidebar-background: #00212B;
     --color-accent: #268BD2;
-    --color-accent-content: #4FA3E0;
-    --color-accent-foreground: var(--color-white);
+    --color-accent-content: color-mix(in oklab, #268BD2, #EEE8D5 20%);
+    --color-accent-foreground: #00212B;
     --color-brand-accent: #268BD2;
     --color-navbar-background: #00212B;
+    --color-navbar-content: #93A1A1;
+    --color-navbar-content-hover: #EEE8D5;
+    --color-navbar-control-background: #002B36;
+    --color-navbar-control-background-hover: #073642;
+    --color-navbar-control-border: #586E75;
+    --color-navbar-control-content: #EEE8D5;
+    --color-navbar-control-muted: #93A1A1;
+    --color-navbar-active-background: #073642;
+    --color-navbar-active-content: #EEE8D5;
     --color-success: #859900;
-    --color-success-content: #9DB300;
+    --color-success-content: color-mix(in oklab, #859900, #EEE8D5 15%);
     --color-info: #2AA198;
-    --color-info-content: #3BC0B5;
+    --color-info-content: color-mix(in oklab, #2AA198, #EEE8D5 15%);
     --color-warning: #B58900;
-    --color-warning-content: #D3A000;
+    --color-warning-content: color-mix(in oklab, #B58900, #EEE8D5 15%);
     --color-danger: #DC322F;
-    --color-danger-content: #E85652;
+    --color-danger-content: color-mix(in oklab, #DC322F, #EEE8D5 35%);
   }
 
   /* Gruvbox Light. Light, cream navbar. */
