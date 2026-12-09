@@ -34,6 +34,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500..600&family=Chivo:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@500..700&family=Karla:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@500..700&family=Mona+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500..600&family=Golos+Text:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -766,7 +767,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* One Dark. Dark. */
+  /* One Dark. Dark. Content sits on the UI's #21252B, where red and muted text still clear AA; raised surfaces
+     step up through the palette's cursor-line, selection and gutter greys. */
   .avo-theme-one_dark {
     --color-avo-neutral-25: #FCFCFC;
     --color-avo-neutral-50: #FAFAFA;
@@ -783,17 +785,27 @@
     --color-brand-neutral-400: #9DA1AB;
     --color-background: var(--color-avo-neutral-900);
     --color-primary: var(--color-avo-neutral-950);
-    --color-secondary: var(--color-avo-neutral-800);
-    --color-tertiary: var(--color-avo-neutral-700);
-    --color-quaternary: var(--color-avo-neutral-600);
+    --color-secondary: #2C323C;
+    --color-tertiary: var(--color-avo-neutral-800);
+    --color-quaternary: var(--color-avo-neutral-700);
     --color-content: #ABB2BF;
-    --color-content-secondary: #8B929F;
-    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-content-secondary: #9DA5B4;
+    --color-sidebar-background: var(--color-avo-neutral-950);
+    --color-main-content-border: #181A1F;
     --color-accent: #61AFEF;
-    --color-accent-content: #7CBDF2;
+    --color-accent-content: #61AFEF;
     --color-accent-foreground: #21252B;
     --color-brand-accent: #61AFEF;
     --color-navbar-background: #21252B;
+    --color-navbar-content: #ABB2BF;
+    --color-navbar-content-hover: #D7DAE0;
+    --color-navbar-control-background: #2C323C;
+    --color-navbar-control-background-hover: #3E4451;
+    --color-navbar-control-border: #3E4451;
+    --color-navbar-control-content: #D7DAE0;
+    --color-navbar-control-muted: #9DA5B4;
+    --color-navbar-active-background: #3E4451;
+    --color-navbar-active-content: #D7DAE0;
     --color-success: #98C379;
     --color-success-content: #98C379;
     --color-info: #56B6C2;
@@ -802,6 +814,9 @@
     --color-warning-content: #D19A66;
     --color-danger: #E06C75;
     --color-danger-content: #E06C75;
+    --font-heading: "Martian Mono", ui-monospace, monospace;
+    --font-sans: "Golos Text", ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Catppuccin Latte. Light, with a crust-colored navbar, as upstream does it. */
