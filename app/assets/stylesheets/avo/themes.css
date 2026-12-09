@@ -37,6 +37,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500..600&family=Golos+Text:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500..600&family=Rubik:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@600..700&family=Mulish:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@500..600&family=M+PLUS+1:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -944,12 +945,15 @@
     --color-secondary: #D5D8E5;
     --color-tertiary: #C4C8DA;
     --color-content: #343B58;
-    --color-content-secondary: #6172B0;
-    --color-accent: #2E7DE9;
-    --color-accent-content: #2664BF;
+    /* The palette's own muted blues (#6172B0, #565F89) miss 4.5:1 on the grey-blue surfaces; ink lifts it. */
+    --color-content-secondary: color-mix(in oklab, #565F89 80%, #343B58);
+    /* White on #2E7DE9 is 4:1, so buttons get it shaded toward the night ink; the swatch keeps the pure blue. */
+    --color-accent: color-mix(in oklab, #2E7DE9 80%, #1A1B26);
+    --color-accent-content: color-mix(in oklab, #2E7DE9 65%, #1A1B26);
     --color-accent-foreground: var(--color-white);
     --color-brand-accent: #2E7DE9;
     --color-navbar-background: #1A1B26;
+    --color-navbar-control-muted: #A9B1D6;
     --color-success: #587539;
     --color-success-content: #4A622F;
     --color-info: #007197;
@@ -957,7 +961,9 @@
     --color-warning: #8C6C3E;
     --color-warning-content: #745A33;
     --color-danger: #F52A65;
-    --color-danger-content: #D02256;
+    --color-danger-content: #8C4351;
+    --font-heading: "M PLUS 1 Code", ui-monospace, monospace;
+    --font-sans: "M PLUS 1", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Tokyo Night. Dark. */
