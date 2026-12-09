@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# The twenty built-ins and the one stylesheet they share. Each theme is one
+# The twenty-one built-ins and the one stylesheet they share. Each theme is one
 # block drawn for one scheme. A block that forgets a required token ships a
 # theme that silently inherits the previous theme's value on hover, and one
 # that forgets its foundations draws a wrong preview tile on a page in the
@@ -13,9 +13,9 @@ RSpec.describe Avo::BuiltinThemes do
     match && match[1]
   end
 
-  it "ships twenty themes with Paper first" do
+  it "ships twenty-one themes with Paper first" do
     expect(described_class.ids).to eq(%i[
-      paper coastal rose sunset midnight monokai dracula nord
+      paper coastal rose sunset midnight neon_shore monokai dracula nord
       solarized_light solarized_dark gruvbox_light gruvbox_dark one_light one_dark
       catppuccin_latte catppuccin_mocha tokyo_night_day tokyo_night redaction playfair_display
     ])
@@ -34,7 +34,7 @@ RSpec.describe Avo::BuiltinThemes do
 
     expect(others.map(&:lock)).to all(eq(Avo::BaseTheme::LOCKABLE))
     expect(others).to all(be_forces_scheme)
-    expect(others.select(&:dark?).map(&:id)).to eq(%i[midnight monokai dracula nord solarized_dark gruvbox_dark one_dark catppuccin_mocha tokyo_night])
+    expect(others.select(&:dark?).map(&:id)).to eq(%i[midnight neon_shore monokai dracula nord solarized_dark gruvbox_dark one_dark catppuccin_mocha tokyo_night])
   end
 
   it "has no .dark blocks: a theme is drawn for one scheme" do

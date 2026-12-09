@@ -56,6 +56,12 @@ module Avo
       self.scheme = :dark
     end
 
+    class NeonShore < Base
+      self.title = "Neon Shore"
+      self.description = "Palm-night violet, flamingo-pink accent, sea-teal and sunset-orange signals."
+      self.scheme = :dark
+    end
+
     class Monokai < Base
       self.title = "Monokai"
       self.description = "Charcoal ground; pink, yellow, cyan, green accents."
@@ -144,7 +150,7 @@ module Avo
 
     unless defined?(ALL)
       ALL = [
-        Paper, Coastal, Rose, Sunset, Midnight,
+        Paper, Coastal, Rose, Sunset, Midnight, NeonShore,
         Monokai, Dracula, Nord,
         SolarizedLight, SolarizedDark,
         GruvboxLight, GruvboxDark,

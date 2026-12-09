@@ -19,6 +19,7 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&family=Redaction+50&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Public+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Unbounded:wght@500..700&display=swap");
 
 @layer base {
   /* Typography-only themes: keep the stock neutral palette and body font. */
@@ -188,6 +189,59 @@
     --color-accent-foreground: oklch(17% 0.05 270);
     --color-brand-accent: oklch(75% 0.14 275);
     --color-navbar-background: oklch(14% 0.04 265);
+  }
+
+  /* Neon Shore. Dark, a plum navbar over palm-night violets. Pink is the one accent; teal and orange stay signals.
+     Unbounded's wide letters carry the neon-sign voice in headings; Manrope keeps small text open and its figures lining. */
+  .avo-theme-neon_shore {
+    --color-avo-neutral-25: oklch(98.5% 0.008 320);
+    --color-avo-neutral-50: oklch(96.5% 0.012 318);
+    --color-avo-neutral-100: oklch(93% 0.016 315);
+    --color-avo-neutral-200: oklch(87% 0.022 312);
+    --color-avo-neutral-300: oklch(78% 0.032 308);
+    --color-avo-neutral-400: oklch(66% 0.042 304);
+    --color-avo-neutral-500: oklch(55% 0.05 300);
+    --color-avo-neutral-600: oklch(44% 0.06 298);
+    --color-avo-neutral-700: oklch(36% 0.065 296);
+    --color-avo-neutral-800: oklch(29% 0.065 294);
+    --color-avo-neutral-900: oklch(22% 0.06 292);
+    --color-avo-neutral-950: oklch(17% 0.055 290);
+    --color-brand-neutral-400: oklch(66% 0.042 304);
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: oklch(96% 0.015 330);
+    --color-content-secondary: oklch(78% 0.045 310);
+    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-accent: oklch(74% 0.17 5);
+    --color-accent-content: oklch(80% 0.13 15);
+    --color-accent-foreground: oklch(20% 0.06 300);
+    --color-brand-accent: oklch(74% 0.17 5);
+    --color-navbar-background: oklch(22% 0.1 340);
+    --color-navbar-content: oklch(88% 0.04 340);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(28% 0.09 335);
+    --color-navbar-control-background-hover: oklch(32% 0.1 338);
+    --color-navbar-control-border: oklch(36% 0.1 340);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(80% 0.05 340);
+    --color-navbar-active-background: oklch(36% 0.12 345);
+    --color-navbar-active-content: var(--color-white);
+    --color-success: oklch(78% 0.13 180);
+    --color-success-content: oklch(82% 0.11 180);
+    --color-info: oklch(78% 0.11 215);
+    --color-info-content: oklch(82% 0.09 210);
+    --color-warning: oklch(80% 0.15 65);
+    --color-warning-content: oklch(80% 0.15 55);
+    --color-danger: oklch(70% 0.19 25);
+    --color-danger-content: oklch(75% 0.16 25);
+    --focus-outline-color: oklch(80% 0.12 190);
+    /* A sunset under the sidebar's horizon, so the glow stays in view on every page; the content area stays flat for data. */
+    --sidebar-background-image: linear-gradient(to top, color-mix(in oklab, oklch(72% 0.17 45) 22%, transparent), color-mix(in oklab, var(--color-accent) 12%, transparent) 7rem, transparent 20rem);
+    --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
+    --font-heading: Unbounded, Manrope, ui-sans-serif, sans-serif;
   }
 
   /* Monokai. Dark. The classic 2006 values. */
