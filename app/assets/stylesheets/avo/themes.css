@@ -24,6 +24,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Petrona:wght@500..700&family=Hanken+Grotesk:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Besley:wght@400..700&family=Albert+Sans:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -174,30 +175,48 @@
     --color-navbar-active-content: var(--color-white);
   }
 
-  /* Sunset. Light, dusk navbar. */
+  /* Sunset. Light, a dusk-violet navbar over blush paper, a magenta accent and an amber glow at the foot of the page.
+     Besley, a warm Clarendon serif, gives headings a late-afternoon voice; Albert Sans keeps small text crisp. */
   .avo-theme-sunset {
-    --color-avo-neutral-25: oklch(99.7% 0.02 320);
-    --color-avo-neutral-50: oklch(98.5% 0.02 320);
-    --color-avo-neutral-100: oklch(97.3% 0.02 320);
-    --color-avo-neutral-200: oklch(92.8% 0.02 320);
+    --color-avo-neutral-25: oklch(99.7% 0.006 340);
+    --color-avo-neutral-50: oklch(98.6% 0.01 335);
+    --color-avo-neutral-100: oklch(97.2% 0.013 330);
+    --color-avo-neutral-200: oklch(92.8% 0.016 325);
     --color-avo-neutral-300: oklch(75.7% 0.02 320);
-    --color-avo-neutral-400: oklch(62.7% 0.02 320);
-    --color-avo-neutral-500: oklch(53.5% 0.02 320);
-    --color-avo-neutral-600: oklch(47.8% 0.055 305);
-    --color-avo-neutral-700: oklch(42.8% 0.055 305);
-    --color-avo-neutral-800: oklch(39.0% 0.055 305);
+    --color-avo-neutral-400: oklch(62.7% 0.025 315);
+    --color-avo-neutral-500: oklch(51% 0.03 312);
+    --color-avo-neutral-600: oklch(46% 0.055 305);
+    --color-avo-neutral-700: oklch(42% 0.055 305);
+    --color-avo-neutral-800: oklch(37% 0.055 305);
     --color-avo-neutral-900: oklch(27.7% 0.055 305);
     --color-avo-neutral-950: oklch(20.5% 0.055 305);
-    --color-brand-neutral-400: oklch(62.7% 0.02 320);
+    --color-brand-neutral-400: oklch(62.7% 0.025 315);
     --color-background: var(--color-avo-neutral-50);
     --color-primary: var(--color-white);
-    --color-accent: oklch(58% 0.23 350);
-    --color-accent-content: oklch(50% 0.22 350);
+    --color-accent: oklch(57% 0.22 352);
+    --color-accent-content: oklch(50% 0.21 352);
     --color-accent-foreground: var(--color-white);
-    --color-brand-accent: oklch(58% 0.23 350);
-    --color-navbar-background: oklch(27% 0.09 305);
+    --color-brand-accent: oklch(57% 0.22 352);
+    /* Links read info-content: a dusk violet that sits beside the magenta instead of stock blue. */
+    --color-info: oklch(60% 0.15 292);
+    --color-info-content: oklch(48% 0.17 292);
+    --color-success-content: oklch(49% 0.12 155);
     --color-warning: oklch(72% 0.17 55);
-    --color-warning-content: oklch(60% 0.17 50);
+    --color-warning-content: oklch(53% 0.15 48);
+    --color-navbar-background: oklch(27% 0.09 305);
+    --color-navbar-content: oklch(87% 0.04 320);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(33% 0.095 305);
+    --color-navbar-control-background-hover: oklch(37% 0.1 307);
+    --color-navbar-control-border: oklch(52% 0.1 312);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(84% 0.045 320);
+    --color-navbar-active-background: oklch(45% 0.15 340);
+    --color-navbar-active-content: var(--color-white);
+    /* A low horizon glow; at the top it would show as a band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-warning) 9%, transparent), transparent 16rem);
+    --font-heading: Besley, Georgia, serif;
+    --font-sans: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Avocado. Light, a skin-green navbar over buttery flesh; the dark steps turn pit-brown so text reads warm.
