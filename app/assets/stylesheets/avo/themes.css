@@ -28,6 +28,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Syne:wght@600..700&family=Instrument+Sans:wght@400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@500..700&family=Fira+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Sora:wght@600..700&family=Red+Hat+Text:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500..700&family=Onest:wght@400..700&display=swap");
 
 @layer base {
   /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
@@ -469,9 +470,8 @@
     --font-sans: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Nord. Dark, and flush: navbar, sidebar, and content share the nord0
-     ground, the seam is transparent, and the notch is off. The other
-     built-ins keep the stock raised content card; either is a choice. */
+  /* Nord. Flush: navbar, sidebar and content share nord0, cards sink below it. nord11 and nord12 fail AA as text
+     there, so danger text is nord11 lifted toward snow, warning text is nord13. JetBrains Mono heads, Onest reads. */
   .avo-theme-nord {
     --color-avo-neutral-25: #F9FAFC;
     --color-avo-neutral-50: #ECEFF4;
@@ -492,7 +492,7 @@
     --color-tertiary: var(--color-avo-neutral-700);
     --color-quaternary: var(--color-avo-neutral-600);
     --color-content: #ECEFF4;
-    --color-content-secondary: #AEB7C8;
+    --color-content-secondary: color-mix(in srgb, #4C566A, #D8DEE9 75%);
     --color-accent: #88C0D0;
     --color-accent-content: #8FBCBB;
     --color-accent-foreground: #2E3440;
@@ -507,9 +507,11 @@
     --color-info: #81A1C1;
     --color-info-content: #88C0D0;
     --color-warning: #EBCB8B;
-    --color-warning-content: #D08770;
+    --color-warning-content: #EBCB8B;
     --color-danger: #BF616A;
-    --color-danger-content: #BF616A;
+    --color-danger-content: color-mix(in srgb, #BF616A, #ECEFF4 30%);
+    --font-heading: "JetBrains Mono", ui-monospace, monospace;
+    --font-sans: Onest, ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Solarized Light. Light, on base3/base2, with a base2 navbar. */
