@@ -176,7 +176,7 @@ RSpec.describe "Themes", type: :system do
     expect(page).to have_css('[data-theme-partial="lagoon"]')
     expect(page).to have_css("html.avo-theme-lagoon")
     expect(token("background-image", selector: ".main-content")).to include("linear-gradient")
-    expect(token("font-family")).to eq("Georgia, serif")
+    expect(token("font-family")).to eq("Figtree, ui-sans-serif, system-ui, sans-serif")
 
     visit avo.edit_resources_user_path(user)
     expect(token("font-size", selector: "input.input--size-md")).to eq("16px")
