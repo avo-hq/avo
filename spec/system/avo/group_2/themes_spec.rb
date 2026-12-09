@@ -26,7 +26,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "changes heading fonts without changing body text and restores the default" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     body_font = token("font-family")
     open_theme_panel
@@ -59,7 +59,7 @@ RSpec.describe "Themes", type: :system do
     page.execute_script("document.documentElement.classList.remove('avo-theme-dracula', 'neutral-theme-slate')")
 
     # Pick through the UI: Dracula is dark, so <html> goes dark with it.
-    page.driver.resize_window(900, 900) # compact switcher
+    page.driver.browser.resize(width: 900, height: 900) # compact switcher
     visit avo.resources_users_path
     expect(page).to have_no_css("html.dark")
     open_theme_panel
@@ -73,7 +73,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "hides the pickers a theme owns without a reload and restores the user's picks on the way back" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     open_theme_panel
 
@@ -106,7 +106,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "lists themes in three groups: both schemes, light, dark" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     open_theme_panel
 
@@ -119,7 +119,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "turns transitions off while previewing and back on afterwards" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     open_theme_panel
     # System tests run with reduced motion, which already snaps the checkbox,
@@ -137,7 +137,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "previews a theme on hover, scheme included, and reverts on leave" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     open_theme_panel
     find('[data-appearance-theme="nord"]').hover
@@ -149,7 +149,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "draws each tile in its own theme's tokens, whatever scheme the page is in" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     open_theme_panel
 
@@ -166,7 +166,7 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "reloads when switching to a theme with partial overrides and shows its partial" do
-    page.driver.resize_window(900, 900)
+    page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     expect(page).to have_no_css('[data-theme-partial="lagoon"]')
 
