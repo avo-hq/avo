@@ -23,7 +23,7 @@ RSpec.describe Avo::Concerns::HasFieldDiscovery, type: :system do
 
             discover_columns only: %i[birthday]
 
-            field :password, as: :password, name: "User Password", required: false, only_on: :forms, help: 'You may verify the password strength <a href="http://www.passwordmeter.com/" target="_blank">here</a>.'
+            field :password, as: :password, name: "User Password", required: false, only_on: :forms, help: 'You may verify the password strength <a href="http://www.passwordmeter.com/" target="_blank">here</a>.'.html_safe
             field :password_confirmation, as: :password, name: "Password confirmation", required: false, revealable: true
 
             with_options only_on: :forms do

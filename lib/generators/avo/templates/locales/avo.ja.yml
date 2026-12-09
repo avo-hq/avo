@@ -135,6 +135,7 @@ ja:
         navigate: ナビゲート
         press: 押す
         select: 選択
+      press_enter_to_search: Enterキーを押して検索
       results:
         count_of_total: "%{count} / %{total}"
       search_results: 検索結果
@@ -145,6 +146,7 @@ ja:
     hide_content: 内容を非表示
     home: ホーム
     image_preview: 画像プレビュー
+    item_cant_be_blank: "%{item}を入力してください"
     key_value_field:
       add_row: 行を追加
       delete_row: 行を削除

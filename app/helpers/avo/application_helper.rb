@@ -5,6 +5,17 @@ module Avo
 
     def ui = Avo::UIInstance
 
+    # Tooltips are text unless the value is a safe string. The browser decodes `title` once before Tippy
+    # reads it, so a safe string needs `to_str` to get its own layer of escaping, or its escaped text goes live.
+    def self.avo_tooltip_attributes(value)
+      return {title: nil, data: {}} if value.blank?
+      return {title: value, data: {tippy: :tooltip}} unless value.is_a?(ActiveSupport::SafeBuffer)
+
+      {title: value.to_str, data: {tippy: :tooltip, "tippy-allowHTML": true}}
+    end
+
+    def avo_tooltip_attributes(value) = ApplicationHelper.avo_tooltip_attributes(value)
+
     # The cookie name that remembers an opened manual frame. Derived from the
     # frame's deferred URL (which already encodes resource + record + frame), so
     # the memory is scoped per record + association/tab. Hashed to keep the name
@@ -56,6 +67,31 @@ module Avo
       end
     rescue ActionController::UrlGenerationError
       nil
+    end
+
+    # Rails raises for a row whose class the app has removed, where a deleted record is only nil.
+    def media_library_record(attachment) = (attachment.record if attachment.record_type.safe_constantize)
+
+    # `Post "Hello world"`, or `Post #12` like the Attached to list when the record is gone or has no resource.
+    def media_library_record_label(attachment)
+      return "a record you can't open" unless Avo::MediaLibrary::Access.allows?(attachment, :show)
+
+      record = media_library_record(attachment)
+      resource_class = record && Avo.resource_manager.get_resource_by_model_class(record.class)
+      return "#{attachment.record_type} ##{attachment.record_id}" if resource_class.nil?
+
+      title = resource_class.new(record: record).record_title.presence
+      title ? %(#{record.model_name.human} "#{title}") : "#{record.model_name.human} ##{record.to_param}"
+    end
+
+    def media_library_delete_confirmation(blob)
+      labels = blob.attachments.map { |attachment| media_library_record_label(attachment) }
+      return "Are you sure you want to delete this file?" if labels.empty?
+
+      shown = labels.first(3)
+      shown << "#{labels.size - 3} more" if labels.size > 3
+      # The labels go last, unpunctuated, because a title can end in its own period inside the quotes.
+      "Are you sure? Deleting this file also removes it from #{shown.to_sentence}"
     end
 
     # How much of a text blob the Media Library preview reads from storage at once.
@@ -233,6 +269,27 @@ module Avo
       Avo::Filters::BaseFilter.encode_filters(filter_params)
     end
 
+    # Filter `options` map each id to its label. A Hash in place of a label is a group: its key labels an <optgroup>
+    # and the Hash holds that group's own id => label options.
+    def filter_options_for_select(options, selected)
+      return options_for_select(options.invert, selected) if options.values.none?(Hash)
+
+      safe_join(
+        options.map do |key, value|
+          if value.is_a?(Hash)
+            content_tag :optgroup, options_for_select(value.invert, selected), label: key
+          else
+            options_for_select([[value, key]], selected)
+          end
+        end
+      )
+    end
+
+    # The rows a select box needs to list the filter's `options`, counting each group's label as a row.
+    def filter_options_rows(options)
+      options.values.sum { |value| value.is_a?(Hash) ? value.size + 1 : 1 }
+    end
+
     def number_to_social(number, start_at: 10_000)
       return number_with_delimiter(number) if number < start_at
 
@@ -296,16 +353,19 @@ module Avo
       "container-#{Avo.configuration.container_width.fetch(@view&.to_sym, :lg)}"
     end
 
+    # A return path is already a string, so nothing packs it and nothing is rebuilt from a link that comes back.
+    RETURN_TO_SERIALIZER = ActiveSupport::MessageEncryptor::NullSerializer
+
     # encode & encrypt params
     def e(value)
-      encrypted = Avo::Services::EncryptionService.encrypt(message: value, purpose: :return_to, serializer: Marshal)
+      encrypted = Avo::Services::EncryptionService.encrypt(message: value, purpose: :return_to, serializer: RETURN_TO_SERIALIZER)
       Base64.urlsafe_encode64(encrypted, padding: false)
     end
 
     # decrypt & decode params
     def d(value)
       decoded = Base64.urlsafe_decode64(value.to_s)
-      Avo::Services::EncryptionService.decrypt(message: decoded, purpose: :return_to, serializer: Marshal)
+      Avo::Services::EncryptionService.decrypt(message: decoded, purpose: :return_to, serializer: RETURN_TO_SERIALIZER)
     rescue
       nil
     end

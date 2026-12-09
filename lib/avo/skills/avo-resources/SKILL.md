@@ -21,6 +21,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 - Cover & avatar: https://docs.avohq.io/4.0/cover-and-avatar.md
 - Discreet information: https://docs.avohq.io/4.0/discreet-information.md
 - Array resource: https://docs.avohq.io/4.0/array-resource.md
+- Single Table Inheritance (guide): https://docs.avohq.io/4.0/guides/single-table-inheritance.md
 - Custom errors / validation display: https://docs.avohq.io/4.0/custom-errors.md
 
 ## When this applies
@@ -167,6 +168,18 @@ end
 
 FriendlyId is detected automatically (no `find_record_method` needed); prefixed_ids and hashid-rails work out of the box. On huge tables, skip the count with `self.pagination = { type: :countless }`.
 
+Keep an Index fresh without reloading the page (orders coming in, jobs changing status):
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds   # seconds or a Duration; nil/false/0 = off (default)
+  # Block form gets `parent_record`/`parent_resource` (nil on the resource's own Index):
+  # self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+end
+```
+
+Only the records reload, keeping the search, filters, sort, page and sideways scroll; association panels listing the resource refresh too. Table and grid views only: map and plugin view types (calendar) never refresh. A reload waits while the list isn't visible (background browser tab, inactive page tab), rows are selected, a menu in the list is open, a row is picked with the arrow keys, text in the list is selected, or something in the list is marked `aria-busy="true"` (avo-record_reordering does this while a row is dragged; a custom control in a row can do the same to hold reloads while it works). Each reload is a request, so a visible refreshing Index keeps the session alive (Devise `timeoutable` never fires).
+
 ### 5. Control the save flow and error display
 
 ```ruby
@@ -283,6 +296,7 @@ For STI, send index clicks to the child record with `self.link_to_child_resource
 | `self.index_query` | Base Index query (drop default_scope) | `self.index_query = -> { query.unscoped }` |
 | `self.find_record_method` | Lookup by slug/custom id | `-> { query.find_by!(slug: id) }` |
 | `self.pagination` | Skip count on big tables | `self.pagination = { type: :countless }` |
+| `self.index_refresh_every` | Reload the Index records on a timer | `self.index_refresh_every = 30.seconds` |
 | `self.confirm_on_save` | Confirm dialog before save | `self.confirm_on_save = true` |
 | `self.after_create_path` / `_update_path` | Post-save redirect | `self.after_create_path = :index` |
 | `self.visible_on_sidebar` / `self.hotkey` | Menu presence / shortcut | `self.visible_on_sidebar = false` |
@@ -296,7 +310,7 @@ Search (`self.search`), grid/map view types, record reordering, and i18n live on
 ## Gotchas
 
 - **Every resource needs a controller.** A missing controller → `ActionDispatch::MissingController` on open. Generate it with `bin/rails g avo:controller <name>`. The resource generator does this automatically; hand-written resources don't.
-- **`self.description` is raw HTML.** Never interpolate user-editable content into it — stored XSS. Same care with `title:` in discreet-information tooltips (sanitize HTML there).
+- **`self.description` is raw HTML.** Never interpolate user-editable content into it — stored XSS. Tooltips such as `title:` in discreet information are text unless the value is a safe string, so build HTML with `tag` or `sanitize`, never `.html_safe` on record text.
 - **Cover/avatar renamed in Avo 4.** It's `self.cover` / `self.avatar` now, not `cover_photo` / `profile_photo`. A Symbol `source:` shows nothing for unpersisted records — use a block for a placeholder.
 - **Two resources, one model → wrong one wins.** Avo resolves the default alphabetically. Set `config.model_resource_mapping` and/or `use_resource:` on associations.
 - **Secondary / namespaced / oddly-named resources need `self.model_class`** (or the matching namespace) or Avo can't infer the model. Namespaced resources whose namespace matches the model's namespace infer automatically.

@@ -16,6 +16,26 @@ class Avo::ResourceListingComponent < Avo::BaseComponent
     Avo.view_type_manager.component_for(@resource.view_type)
   end
 
+  # The URL is the request that drew this list (the page, a panel's frame, the last search), so a reload keeps what
+  # the user is looking at.
+  def refresh_data_attributes
+    return {} unless specific_view_component.try(:refreshable?)
+
+    interval = @resource.index_refresh_milliseconds(parent_record: @parent_record, parent_resource: @parent_resource)
+    return {} if interval.nil?
+
+    {
+      controller: "resource-refresh",
+      resource_refresh_url_value: request.fullpath,
+      resource_refresh_interval_value: interval
+    }
+  end
+
+  # `try` because plugin view types are not required to inherit from BaseViewTypeComponent.
+  def render_view_type?
+    @resources.present? || specific_view_component.try(:renders_without_records?)
+  end
+
   def paginator_component
     Avo::PaginatorComponent.new(
       pagy: @pagy,

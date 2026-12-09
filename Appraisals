@@ -14,7 +14,7 @@
       if rails_version == "8.0" && ruby_version == "3.3.0"
         gem "view_component", "4.0.0"
       else
-        gem "view_component", "3.23.2"
+        gem "view_component", "3.27.0"
       end
     end
   end

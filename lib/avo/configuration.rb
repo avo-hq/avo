@@ -1,5 +1,16 @@
 module Avo
   class Configuration
+    # Add-on gems register these with Avo.plugin_manager.register_configuration. Without the gem, a bare
+    # NoMethodError on `config.audit_logging` reads like an Avo bug, so name the gem to install instead.
+    ADD_ON_CONFIGURATIONS = {
+      ai: "avo-ai",
+      audit_logging: "avo-audit_logging",
+      dynamic_filters: "avo-dynamic_filters",
+      mcp_server: "avo-mcp_server",
+      meta: "avo-meta",
+      notifications: "avo-notifications"
+    }.freeze
+
     attr_writer :app_name
     attr_writer :root_path
     attr_writer :cache_store
@@ -26,6 +37,10 @@ module Avo
     # Field labels fall back to the model's attribute translations (activerecord.attributes / attributes).
     attr_accessor :model_attribute_translations
     attr_accessor :currency
+    # Default Luxon display formats for date, date_time, and time fields. A field's own `format:` wins.
+    attr_accessor :date_format
+    attr_accessor :date_time_format
+    attr_accessor :time_format
     attr_accessor :default_view_type
     attr_accessor :license_key
     attr_accessor :authorization_methods
@@ -41,6 +56,7 @@ module Avo
     attr_accessor :search_debounce
     attr_accessor :view_component_path
     attr_accessor :display_license_request_timeout_error
+    attr_accessor :run_community_admin_without_valid_license
     attr_accessor :current_user_resource_name
     attr_accessor :raise_error_on_missing_policy
     attr_accessor :global_search
@@ -168,6 +184,9 @@ module Avo
       @locale_selector = true
       @model_attribute_translations = true
       @currency = "USD"
+      @date_format = "yyyy-LL-dd"
+      @date_time_format = "yyyy-LL-dd TT"
+      @time_format = "TT"
       @default_view_type = :table
       @map_view = {}
       @license_key = nil
@@ -208,6 +227,7 @@ module Avo
       @search_debounce = 300
       @view_component_path = "app/components"
       @display_license_request_timeout_error = true
+      @run_community_admin_without_valid_license = false
       @current_user_resource_name = "user"
       @raise_error_on_missing_policy = false
       @buttons_on_form_footers = false
@@ -496,7 +516,7 @@ module Avo
       @locale || I18n.default_locale
     end
 
-    # The locales the profile-menu language picker offers, as strings.
+    # The locales the top-navbar language picker offers, as strings.
     #   true  -> the app's I18n.available_locales that Avo ships (or the app adds) an `avo` tree for, sorted by code
     #   false -> none
     #   array -> exactly those, in that order, minus any the app does not enable
@@ -586,8 +606,8 @@ module Avo
 
     def mount_avo_engines=(...)
       raise "'mount_avo_engines' option is now obsolete. \n" \
-        "Please refer to the upgrade guide for details on the new mounting point: \n" \
-        "https://docs.avohq.io/3.0/upgrade.html#Avo's%20mounting%20point%20update"
+        "Please refer to the routing docs for the new mounting point: \n" \
+        "https://docs.avohq.io/4.0/routing.html"
     end
 
     # Returns the Link items produced by evaluating the `header_menu` lambda.
@@ -599,6 +619,19 @@ module Avo
       Avo::Menu::Builder.parse_menu(&@header_menu).items.select do |item|
         item.is_a?(Avo::Menu::Link)
       end
+    end
+
+    # No respond_to_missing?: respond_to?(:audit_logging) must stay false so apps can check whether the gem is there.
+    def method_missing(name, *args, &block) # standard:disable Style/MissingRespondToMissing
+      namespace = name.to_s.delete_suffix("=")
+      gem_name = ADD_ON_CONFIGURATIONS[namespace.to_sym]
+      return super if gem_name.nil?
+
+      raise NoMethodError.new(
+        "`config.#{namespace}` is provided by the #{gem_name} gem, which is not installed. " \
+        "Add `gem \"#{gem_name}\"` to your Gemfile, or remove these settings from config/initializers/avo.rb.",
+        name
+      )
     end
   end
 

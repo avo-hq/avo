@@ -147,6 +147,7 @@ ar:
         navigate: تنقل
         press: اضغط
         select: اختيار
+      press_enter_to_search: اضغط Enter للبحث
       results:
         count_of_total: "%{count} من %{total}"
       search_results: نتائج البحث
@@ -157,6 +158,7 @@ ar:
     hide_content: إخفاء المحتوى
     home: الصفحة الرئيسية
     image_preview: معاينة الصورة
+    item_cant_be_blank: "%{item} لا يمكن أن يكون فارغًا"
     key_value_field:
       add_row: إضافة صف
       delete_row: حذف صف

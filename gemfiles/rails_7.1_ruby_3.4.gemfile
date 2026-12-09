@@ -29,12 +29,14 @@ gem "acts_as_list"
 gem "acts-as-taggable-on"
 gem "bundler-integrity", "~> 1.0"
 gem "countries"
-gem "image_processing", "~> 1.12"
+gem "image_processing", "~> 2.0"
+gem "mini_magick", require: false
+gem "ruby-vips", require: false
 gem "prefixed_ids"
 gem "hashid-rails", "~> 1.4", ">= 1.4.1"
 gem "money-rails", "~> 1.12"
 gem "csv"
-gem "view_component", "3.23.2"
+gem "view_component", "3.27.0"
 gem "aws-sdk-s3", require: false
 gem "net-smtp", require: false
 gem "avo-money_field"
@@ -94,6 +96,7 @@ group :development, :test do
   gem "amazing_print"
   gem "dotenv-rails"
   gem "danger", require: false
+  gem "git", "< 6", require: false
   gem "faker", require: false
   gem "factory_bot_rails"
   gem "i18n-tasks", ">= 1.0.12"

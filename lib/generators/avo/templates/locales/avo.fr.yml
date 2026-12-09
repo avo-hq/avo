@@ -79,7 +79,7 @@ fr:
     cancel: Annuler
     checkbox_list:
       hidden_selections:
-        one: 1 option sélectionnée cachée par la recherche
+        one: "%{count} option sélectionnée cachée par la recherche"
         other: "%{count} options sélectionnées cachées par la recherche"
     checking_dependents: Vérification des enregistrements liés...
     choose_a_country: Sélectionnez un pays
@@ -135,6 +135,7 @@ fr:
         navigate: Naviguer
         press: Appuyez sur
         select: Sélectionner
+      press_enter_to_search: Appuyez sur Entrée pour rechercher
       results:
         count_of_total: "%{count} sur %{total}"
       search_results: Résultats de recherche
@@ -145,6 +146,7 @@ fr:
     hide_content: Cacher le contenu
     home: Accueil
     image_preview: Aperçu de l'image
+    item_cant_be_blank: "%{item} doit être rempli(e)"
     key_value_field:
       add_row: Ajouter une ligne
       delete_row: Supprimer une ligne

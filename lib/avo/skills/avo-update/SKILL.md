@@ -66,7 +66,7 @@ grep -n "avo" Gemfile
 bin/rails avo:update      # or: bundle exec rails avo:update
 ```
 
-The task resolves Avo core plus every registered Avo plugin to its real gem name and runs `bundle update --conservative <those gems>` — `--conservative` so it doesn't drag unrelated shared dependencies along. Read its output: it echoes the exact `bundle update` command it ran.
+The task resolves Avo core plus every registered Avo plugin to its real gem name and runs `bundle update --conservative <those gems>` — `--conservative` so it doesn't drag unrelated shared dependencies along. Read its output: it echoes the exact `bundle update` command it ran. From `avo` 4.3.10, `AVO_UPDATE_PUSH=1 bin/rails avo:update` also commits `Gemfile.lock` (message `Update Avo gems`) and pushes to the branch's upstream, for scheduled jobs and agents. It refuses to start outside a Git repo, with uncommitted changes to tracked files, or on a branch with no upstream; run it on a branch you're happy to push to, not the deploy branch.
 
 If the task isn't available (older Avo, or the app won't boot), fall back to naming the gems yourself:
 
@@ -88,7 +88,7 @@ If a gem didn't move as far as expected, the Gemfile constraint from step 2 is c
 
 Fetch the upgrade guide for the major version you're on (4.x → `upgrade.md`; a jump still inside 3.x → the 3.0 page; **3.x → 4.x → stop and use the Avo 3 → Avo 4 guide instead**, that's a much bigger, chapter-by-chapter job with its own procedure).
 
-Guide sections are headed by version (`## Upgrade to 3.22.0`, `## Upgrade from 3.16.2 to 3.16.3`) or by the change itself when a version only shipped one. Some are per-add-on, naming the gem and its version (an "Upgrade to avo-dashboards 4.0.9" heading), and they're interleaved with core's sections in version order rather than grouped at the end. **A bare version heading does not mean the section is about core** — the paid gems release on a shared train and take core's version, so a plain "Upgrade to 4.2.0" can describe an add-on's breaking change (4.2.0's are all `avo-api`'s). Read each section's content against your whole lock diff, not just the core row. A version section may hold **several named changes**, each with its own "Action required" note — work them all, not just the first. A `## Unreleased — …` section at the very top describes changes that have landed on `main` but aren't in a released gem yet; skip it unless the app tracks Avo from git. Newest is at the top — **read up, then apply down.**
+In the 4.x guide each `##` heading names the gem and the version that shipped the change (`` `avo` 4.3.11 ``, `` `avo-audit_logging` 4.5.0 ``), with its release date beside it, and machine-readable `data-gems` and `data-version` (or `data-releases`, for a heading that names several gems) on the heading. Add-on sections are interleaved with core's in release order rather than grouped at the end, so match each heading against **your whole lock diff**, gem by gem, not just the core row. The 3.0 guide is headed by version alone (`## Upgrade to 3.22.0`, `## Upgrade from 3.16.2 to 3.16.3`), and there too read each section's content against every gem that moved. A section may hold **several named changes**, each with its own "Action required" note — work them all, not just the first. A section dated **Unreleased** describes changes that have landed on `main` but aren't in a released gem yet; skip it unless the app tracks Avo from git. Newest is at the top — **read up, then apply down.**
 
 For each section between your before and after versions:
 
@@ -147,7 +147,7 @@ Check the project's own instructions for how — in this order: `AGENTS.md`, `CL
 | Command | Does |
 | --- | --- |
 | `grep -E "^ {4}avo(-[a-z_]+)? \(" Gemfile.lock` | Current version of every Avo gem — run **before** updating |
-| `bin/rails avo:update` | `bundle update --conservative` across Avo core + every registered plugin |
+| `bin/rails avo:update` | `bundle update --conservative` across Avo core + every registered plugin (`AVO_UPDATE_PUSH=1` also commits and pushes the lockfile) |
 | `git diff Gemfile.lock \| grep -E "^[-+] {4}avo"` | The actual before → after jump per gem |
 | `bundle update --conservative avo …` | Manual fallback when the rake task isn't available |
 | `bundle outdated \| grep avo` | What's available above the current Gemfile constraints |

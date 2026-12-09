@@ -1,3 +1,4 @@
 <% if (overrides = Avo.configuration.appearance.brand_css_overrides) %>
-  <%= content_tag :style, overrides.html_safe, nonce: content_security_policy_nonce %>
+  <%# A style element ends at its first closing tag, wherever in a color value that tag sits. %>
+  <%= content_tag :style, overrides.gsub("</", "<\\/").html_safe, nonce: content_security_policy_nonce %>
 <% end %>

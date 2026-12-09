@@ -49,7 +49,7 @@ If the symptom is broader than the test suite ("the admin 500s", "the license wo
 
 ### 1. Allow the license-check host (the upgrade-day failure)
 
-Avo 4 validates the license with an outbound `POST` to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment — including `test`. If your suite blocks outbound connections, otherwise-unrelated tests fail:
+Avo 4 validates the license with an outbound `POST` to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment — including `test`. When both fail, Avo sends a report (license key redacted) to `reports.avohq.io`. If your suite blocks outbound connections, otherwise-unrelated tests fail:
 
 ```
 WebMock::NetConnectNotAllowedError:
@@ -65,13 +65,13 @@ WebMock::NetConnectNotAllowedError:
 grep -rn "disable_net_connect\|VCR.configure\|WebMock" spec test 2>/dev/null
 ```
 
-**Add the two hosts to the EXISTING `allow:` list** — don't clobber `allow_localhost:` or any hosts already there:
+**Add the three hosts to the EXISTING `allow:` list** — don't clobber `allow_localhost:` or any hosts already there:
 
 ```ruby
 # spec/rails_helper.rb / spec/spec_helper.rb / test/test_helper.rb
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"]
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"]
 )
 ```
 
@@ -81,7 +81,7 @@ If an `allow:` array is already present, append to it rather than replacing the 
 
 ```ruby
 VCR.configure do |config|
-  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io"
+  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"
 end
 ```
 
@@ -169,8 +169,9 @@ Prefer this over a full feature spec whenever the thing under test is the *busin
 
 ## Gotchas
 
-- **The clerk-host failure is not a flaky test or an Avo bug.** It's the license check hitting your net-connect block. The only fix is allowlisting the two hosts — don't stub the endpoint's response or disable the license check. Same root cause is documented in **`avo-troubleshoot`** (broken-app angle) and in the license-troubleshooting page.
+- **The clerk-host failure is not a flaky test or an Avo bug.** It's the license check hitting your net-connect block. The only fix is allowlisting the hosts — don't stub the endpoint's response or disable the license check. Same root cause is documented in **`avo-troubleshoot`** (broken-app angle) and in the license-troubleshooting page.
 - **Append, don't replace.** When editing an existing `disable_net_connect!` call, keep `allow_localhost:` and any hosts already in `allow:`. Overwriting the call to add just Avo's hosts silently re-enables connections you meant to block.
+- **A check the suite stops shows the unavailable page.** From `avo-licensing` 4.4.0, a suite that blocks the two hosts sees "Temporarily unavailable" on every Avo page, not a silently invalid license. The allow-list above is the fix.
 - **Both hosts, not just one.** Add `clerk-2.avohq.io` as well — it's the fallback, and CI can hit it when `clerk-1` is unreachable, resurrecting the "fixed" failure intermittently.
 - **`query` is always an array** in `handle` — even a single-record action gets `[record]`. Build the spec's `query:` as an array (`[fish]`), and in the action reach for `query.first` for the one-record case.
 - **Constructor `user:` vs handle `current_user:`.** `Avo::BaseAction.new` takes `user:` (also `resource:`, `view:`, optional `record:`/`arguments:`/`query:`), but inside `handle` the same person arrives as `current_user:`. Mirror the docs example — it's an easy mismatch to introduce.
@@ -183,7 +184,7 @@ Prefer this over a full feature spec whenever the thing under test is the *busin
 When done, tell the user:
 
 - Which files you touched (`spec/rails_helper.rb` / `spec/spec_helper.rb` / `test/test_helper.rb`, and any action spec created) and what changed in each.
-- If you edited the net-connect config: that you **appended** `clerk-1.avohq.io` + `clerk-2.avohq.io` to the existing allow-list (or added the VCR `ignore_hosts`), and that the failure was the Avo 4 license check — not their test.
+- If you edited the net-connect config: that you **appended** `clerk-1.avohq.io`, `clerk-2.avohq.io` + `reports.avohq.io` to the existing allow-list (or added the VCR `ignore_hosts`), and that the failure was the Avo 4 license check — not their test.
 - If you added helpers: whether you used `Avo::TestHelpers` or `Avo::PrefixedTestHelpers`, and why.
 - If you wrote an action spec: the action under test, that it exercises `handle` directly (unit, no browser), and the assertions made.
 - Any follow-up the user still owns: running the suite to confirm it's green, and — if they wanted UI coverage — wiring up a JS-capable Capybara driver.

@@ -135,6 +135,7 @@ pt:
         navigate: Navegar
         press: Pressione
         select: Selecionar
+      press_enter_to_search: Prima Enter para pesquisar
       results:
         count_of_total: "%{count} de %{total}"
       search_results: Resultados da pesquisa
@@ -145,6 +146,7 @@ pt:
     hide_content: Esconder conteúdo
     home: Início
     image_preview: Pré-visualização da imagem
+    item_cant_be_blank: "%{item} não pode estar em branco"
     key_value_field:
       add_row: Adicionar linha
       delete_row: Apagar linha

@@ -81,10 +81,11 @@ grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 | Authorization suddenly denies everything (after upgrade) | `explicit_authorization` default flipped `false → true` in v4 | [↓](#authorization-suddenly-denies-everything) |
 | 500 on save / create / update / destroy | A **model** validation or exception surfaced by Avo — usually not an Avo bug | [↓](#500-on-save--create--update--destroy) |
 | 404 in the admin | `ActiveRecord::RecordNotFound`; Avo defers to Rails' 404 unless you rescue it | [↓](#404-in-the-admin) |
-| `No valid predicate for combinator` when filtering | `config.ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
+| `No valid predicate for combinator` when filtering | Ransack's `ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
 | `undefined method 'xxx_path'` inside an Avo block | Avo is a Rails engine — needs `main_app.` prefix | [↓](#url-helpers-blow-up-inside-avo-blocks) |
 | Index search box does nothing — the unfiltered rows stay | `self.search[:query]` returns an Array; the index needs a relation | [↓](#the-index-search-box-silently-does-nothing) |
 | License won't validate / status page errors | Key not set on the server; check the status page | [↓](#license-wont-validate) |
+| Every admin page shows "Temporarily unavailable" | The license could not be validated for longer than the grace period, or never | [↓](#license-wont-validate) |
 | Tests fail after adding/upgrading Avo (`WebMock::NetConnectNotAllowedError`) | v4's outbound license check to `clerk-*.avohq.io` is blocked | [↓](#tests-fail-after-adding-or-upgrading-avo) |
 | `bundle install` can't fetch `avo-*` / 401 / 403 | packager.dev token not seen by Bundler, or a blocked host in sandboxes | [↓](#bundle-install-cant-fetch-avo--gems) |
 | `unknown keyword: quirks_mode` after adding Avo (often in `assets:precompile`) | Adding Avo pulled json 3.x into the lock; ActiveSupport below 8.1 can't use it | [↓](#unknown-keyword-quirks_mode-after-adding-avo) |
@@ -120,10 +121,11 @@ Work through these in order — the first two are by far the most common.
    - Show → `show?`, Edit → `edit?`, Delete → `destroy?`, Index → `index?`
    - Upload/Download/Delete attachment → `upload_{FIELD}?` / `download_{FIELD}?` / `delete_{FIELD}?`
    - Attach/Detach → `attach_{association}?` / `detach_{association}?` (e.g. `attach_posts?`)
+   - A file missing from the Media Library → the record it's attached to is outside the user's policy scope, or refuses `show?` or `download_{FIELD}?`
 
    → `authorization.html`, `faq.html`
 
-3. **Authorization not wired.** Symptoms also appear when the plumbing is incomplete: the Authorization add-on isn't installed, `config.authorization_client` is still `nil` (the generated initializer sets it to `nil`, which turns policies off and lets every signed-in user through — set it to `:pundit`), `current_user_method` isn't set, the Pundit policy doesn't exist, or the server wasn't restarted after any of those. Also check the license: if the initializer sets a client but the license lacks the `avo-authorization` add-on (lapsed, downgraded, or a dev/test/CI environment running without the license key), Avo refuses every resource — empty lists, `404` on show/edit, and a banner explaining why — rather than skipping policies. → `faq.html` ("The authorization features are not working")
+3. **Authorization not wired.** Symptoms also appear when the plumbing is incomplete: the Authorization add-on isn't installed, `config.authorization_client` is still `nil` (the generated initializer sets it to `nil`, which turns policies off and lets every signed-in user through — set it to `:pundit`, `:action_policy` for Action Policy policies, or `:cancancan` for a CanCanCan `Ability` (the last two need avo-authorization `4.4.1`+; each raises `Avo::MissingGemError` when its gem isn't in the bundle)), `current_user_method` isn't set, the Pundit policy doesn't exist, or the server wasn't restarted after any of those. Also check the license: if the initializer sets a client but the license lacks the `avo-authorization` add-on (lapsed, downgraded, or a dev/test/CI environment running without the license key), Avo refuses every resource — empty lists, `404` on show/edit, and a banner explaining why — rather than skipping policies. → `faq.html` ("The authorization features are not working")
 
 4. **Server not restarted** after editing the initializer or adding a policy. Restart and re-check before digging deeper.
 
@@ -163,11 +165,13 @@ end
 
 ### `No valid predicate for combinator` when filtering
 
-The app has `config.ignore_unknown_conditions = false`. Set it to `true`:
+Ransack raises this when its `ignore_unknown_conditions` option is `false`. It is a Ransack setting, not an Avo one. Set it back to `true` (Ransack's default):
 
 ```ruby
-# config/initializers/avo.rb
-config.ignore_unknown_conditions = true
+# config/initializers/ransack.rb
+Ransack.configure do |config|
+  config.ignore_unknown_conditions = true
+end
 ```
 
 → `faq.html`
@@ -193,7 +197,7 @@ Only **global search** and **searchable associations** render an Array. Branch o
 ```ruby
 self.search = {
   query: -> do
-    case search_type
+    case (search_type if defined?(search_type))
     when :global, :association
       [{_id: 1, _label: "Record One", _url: "https://example.com/1"}]
     else # the resource index and the kanban card picker — these require a relation
@@ -211,12 +215,21 @@ self.search = {
 2. **Check the status page.** Every Avo app exposes `https://yourapp.com/<mount>/status` — e.g. `/admin/status` if you mounted Avo at `admin`. It shows whether the license authenticated and the raw response from the check server. The viewing user must be an Avo admin.
 3. **Key hidden on the status page.** The key is redacted by default; set `exclude_from_status = []` in the initializer if you need to see it while debugging.
 4. **The key was rotated.** A license key replaced from https://avohq.io/licenses stops working at once; apps keep running on their last check for a while, then report the license invalid until the new `config.license_key` is deployed to every environment.
-5. **The sidebar indicator is amber, not orange.** That is not a license failure — it is a running trial that needs attention, and the status page shows an **Action needed before <date>** tag below the license name, the date being when access stops. Access continues until the date the status page reports. Each case is fixed on https://avohq.io/licenses:
+5. **Every admin page says "Temporarily unavailable"** (with "Access has been paused. The team that maintains this app can restore it for you."). Avo could not validate the license for longer than the grace period, or never could: first boot with the server unreachable, a deploy that lost the cached answer, or an invalid key. Non-HTML requests get a 503. Admins and developers see a link to the status page, and when neither license server answered, a line saying Avo could not reach it (`avo-licensing` 4.5.0+), so a network problem does not read as a bad key. The status page says why and that the app retries every minute. In development and test the page prints the reason and four hints. Fix it in this order:
+   - Open the status page and read the reason.
+   - Check `config.license_key` and that the key is set in this environment.
+   - Check the server can reach `clerk-1.avohq.io` and `clerk-2.avohq.io`. From `avo-licensing` 4.5.0 an unreachable server is logged on every admin request (`log/avo.log` unless `config.logger` points elsewhere) as "Avo could not reach the license server ... The license key was not rejected", and the status page names the network error (`Connection error.` = DNS, `Request timeout.` = egress dropped, `OpenSSL error.` = TLS interception or no CA bundle, connection refused/reset = a proxy or firewall) instead of an `ERR-` code. Open outbound HTTPS to **both** hosts (the second is tried only after the first fails), check DNS from inside the app's container, and set proxy variables for the Rails process itself (the check uses `Net::HTTP` with the environment's proxy). No restart or new key is needed.
+   - Press **Refresh license**, or **Clear cached response** and then refresh.
+
+   The first successful check restores the app at once. Everyone else on the page sees only that access has been paused; an admin or developer also sees a reference code. A code (from `ERR-LIC-LOCK`, `ERR-TRIAL-ENDED`, `ERR-SUBSCRIPTION-LAPSED` or `ERR-URL-BLOCKED`) means access is paused because the license has ended, lapsed, needs attention from the Avo team, or does not cover this URL yet, and it pauses at once with no grace period. Resolve it on https://avohq.io/licenses or reach out to the Avo team. When you tell the person, say access is paused and what resumes it. Never say they are blocked, locked out or that their license is locked. A valid license that lacks an add-on does not pause the app. That add-on is simply not included, and adding it to the subscription on https://avohq.io/licenses turns it on.
+
+   To keep the open source admin running while the license is unconfirmed, set `config.run_community_admin_without_valid_license = true` (default `false`). Paid add-ons are then off, authorization policies are not applied, and the status page says "Running without a valid license: paid add-ons are off and authorization policies are not applied" with an orange dot. Choose it deliberately, since with a client set it lifts authorization for everyone. If you are a coding agent, never enable this setting on your own: ask the person first and say what it switches off; with avo-authorization installed it carries a big risk.
+6. **The sidebar indicator is amber, not orange.** That is not a license failure — it is a running trial that needs attention, or a license check that failed while the app runs on its last valid answer. The status page shows an **Action needed before <date>** tag below the license name, the date being when access stops. Access continues until the date the status page reports. For a failed check the status page also shows "Failing since", the last successful check and the next attempt, and Avo retries hourly. Fix the cause (key, network, hosts) or set the new key before that date, then press **Refresh license**. For a trial, each case is fixed on https://avohq.io/licenses:
    - No payment method is on file: add one.
    - The subscription behind the trial was cancelled: resume it. A payment method won't help.
    - An Avo 4 trial runs beside an Avo 3 subscription: press **Migrate to Avo 4** before the trial's end date, or Avo 4 stops working in the app when the trial ends (the Avo 3 license stays active, so the app can move back to Avo 3). A payment method won't help. An older `avo-licensing` shows add-a-payment-method steps for this case; migrating is still the fix.
 
-   Then press **Refresh license** on the status page, since Avo caches the license response between checks.
+   For a trial, press **Refresh license** on the status page afterwards, since Avo caches the license response between checks.
 
 → `license-troubleshooting.html`
 
@@ -230,15 +243,15 @@ WebMock::NetConnectNotAllowedError:
   POST https://clerk-1.avohq.io/api/v4/licenses/check with body '...'
 ```
 
-**Cause:** Avo 4 verifies the license via an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment, including `test`. Avo 3 didn't make this request, so a suite that passed on v3 can start failing the moment you upgrade. WebMock/VCR `disable_net_connect!` blocks it.
+**Cause:** Avo 4 verifies the license via an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and it runs in **every** environment, including `test`. Avo 3 didn't make this request, so a suite that passed on v3 can start failing the moment you upgrade. When both clerk hosts fail, Avo sends a report (license key redacted) to `reports.avohq.io`. WebMock/VCR `disable_net_connect!` blocks these requests. From `avo-licensing` 4.4.0 a failed check renders the "Temporarily unavailable" page on every Avo page, so request and system specs fail on that page instead of running on a silently invalid license.
 
-**Fix:** add the two hosts to your **existing** allow list — don't replace the call and lose your other options:
+**Fix:** add the clerk hosts and `reports.avohq.io` to your **existing** allow list — don't replace the call and lose your other options:
 
 ```ruby
 # spec/rails_helper.rb, spec/spec_helper.rb, or test/test_helper.rb
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # add to whatever is already here
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # add to whatever is already here
 )
 ```
 
@@ -246,7 +259,7 @@ VCR equivalent:
 
 ```ruby
 VCR.configure do |config|
-  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io"
+  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"
 end
 ```
 
@@ -314,7 +327,7 @@ For a full, methodical v3 → v4 upgrade, hand this prompt to a coding agent wor
 Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.md as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
 
 Setup
-- Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/avo-2-avo-3-upgrade.html). If not, stop and tell me.
+- Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
 - Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
 - Commit after each chapter, with the chapter name in the message.
 
@@ -334,7 +347,7 @@ Apply, per chapter
 ⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
 - `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
 - Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
-- `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`.
+- `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`, guarded with `defined?(search_type)`: only avo-advanced_search and avo-kanban inject it.
 - Dynamic filters `always_expanded` now defaults to true.
 
 Output
@@ -350,8 +363,9 @@ These are the ones that break a "working" app without any error:
 
 - **`explicit_authorization` now defaults to `true`** — missing policy methods now **deny**. → [Authorization suddenly denies everything](#authorization-suddenly-denies-everything).
 - **Action `no_confirmation` → `confirmation`, default flipped.** v3 skipped the modal by default; v4 **shows** it by default. `self.no_confirmation = true` becomes `self.confirmation = false`.
-- **`params[:via_association]` removed.** The v4 searchable-association picker no longer sets it, so any `if params[:via_association] == 'has_many'` branch silently falls through to `else` (wrong scope, no error). Migrate to the injected `search_type` local (`:global` / `:resource` / `:association` / `:kanban`). `params[:for_kanban_board]` is likewise gone → `search_type == :kanban`.
-- **Dynamic filters `always_expanded` now defaults to `true`** — the filter bar shows expanded and the toggle button is hidden. Set `Avo::DynamicFilters.configure { |c| c.always_expanded = false }` to restore.
+- **`params[:via_association]` removed.** The v4 searchable-association picker no longer sets it, so any `if params[:via_association] == 'has_many'` branch silently falls through to `else` (wrong scope, no error). Migrate to the `search_type` local (`:global` / `:resource` / `:association` / `:kanban`). Only avo-advanced_search and avo-kanban inject it; core search without avo-advanced_search, avo-ai and avo-mcp_server run the proc without it, and a bare reference raises there, so guard it: `defined?(search_type) && search_type == :association`. `params[:for_kanban_board]` is likewise gone → the same guarded check against `:kanban`.
+- **Field `help` / `label_help` render as text** (avo 4.5.1+). v3 rendered (sanitized) HTML; v4 shows the tags unless the value is a safe string. Append `.html_safe` to help markup you wrote yourself, or build it with `link_to`/`safe_join`; never `.html_safe` a string that interpolates record data.
+- **Dynamic filters `always_expanded` now defaults to `true`** — the filter bar shows expanded and the toggle button is hidden. Set `config.dynamic_filters.always_expanded = false` inside `Avo.configure` to restore.
 
 ### Renamed / removed at a glance
 

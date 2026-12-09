@@ -50,15 +50,6 @@ export default class extends Controller {
     this.updateActiveAppearanceThemeOption()
     this.updateAppearanceThemeLabel()
     this.syncPickerVisibility()
-
-    // Watch for live changes when the user has "auto" as the default setting
-    this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    this.mediaQueryListener = () => {
-      if (this.currentSchemeValue === 'auto') {
-        this.applyScheme()
-      }
-    }
-    this.mediaQuery.addEventListener('change', this.mediaQueryListener)
   }
 
   readCurrentScheme() {
@@ -83,12 +74,6 @@ export default class extends Controller {
   readCurrentAppearanceTheme() {
     const match = Array.from(document.documentElement.classList).find((cls) => cls.startsWith('avo-theme-'))
     return match ? match.replace('avo-theme-', '') : this.appearance.theme || null
-  }
-
-  disconnect() {
-    if (this.mediaQuery && this.mediaQueryListener) {
-      this.mediaQuery.removeEventListener('change', this.mediaQueryListener)
-    }
   }
 
   // --- What the theme owns ---
@@ -486,6 +471,8 @@ export default class extends Controller {
   // The scheme for a theme: the one it forces, else the user's pick.
   applyScheme(themeId = this.currentAppearanceThemeValue) {
     const scheme = this.themeForcedScheme(themeId) || this.currentSchemeValue || 'auto'
+    const meta = document.querySelector('meta[name="color-scheme"]')
+    if (meta) meta.content = scheme === 'auto' ? 'light dark' : scheme
 
     // Remove all scheme selection classes
     document.documentElement.classList.remove('scheme-light', 'scheme-dark', 'scheme-auto')

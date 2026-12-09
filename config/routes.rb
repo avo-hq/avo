@@ -13,10 +13,9 @@ Avo::Engine.routes.draw do
 
   patch "appearance_settings", to: "appearance_settings#update"
   patch "locale", to: "locales#update", as: :locale
+  delete "site_data", to: "site_data#destroy"
 
   scope "avo_api", as: "avo_api" do
-    # Only used for searchable fields
-    get "/:resource_name/search", to: "search#show"
     post "/resources/:resource_name(/:id)/attachments/", to: "attachments#create"
   end
 
@@ -32,10 +31,10 @@ Avo::Engine.routes.draw do
   end
 
   get "status", to: "debug#status", as: "status"
-  get "updates", to: "updates#index", as: "updates"
-  get "updates/progress", to: "updates#progress", as: "updates_progress"
-  post "updates/run", to: "updates#run", as: "run_updates"
-  post "updates/restart", to: "updates#restart", as: "restart_after_updates"
+  get "updates", to: "status/updates#index", as: "updates"
+  get "updates/progress", to: "status/updates#progress", as: "updates_progress"
+  post "updates/run", to: "status/updates#run", as: "run_updates"
+  post "updates/restart", to: "status/updates#restart", as: "restart_after_updates"
   # The old address is bookmarked and linked from released gems (avo-licensing), so it keeps its helper and redirects.
   get "avo_private/status", to: redirect("status", status: 301), as: "avo_private_status"
 

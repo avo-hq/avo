@@ -30,6 +30,7 @@ Authoritative docs — fetch on demand, verify option names against them (and th
 - Theming overview (the ladder): https://docs.avohq.io/4.0/theming.md — changing the font: https://docs.avohq.io/4.0/theming.md#change-the-font
 - Appearance guide: https://docs.avohq.io/4.0/appearance.md — API reference (every option, defaults, CSS variables): https://docs.avohq.io/4.0/appearance-api.md
 - Themes guide (built-ins, `rails g avo:theme`, partial overrides, shipping a gem): https://docs.avohq.io/4.0/themes.md — API reference: https://docs.avohq.io/4.0/themes-api.md
+- Per-resource card colors (guide: `data-resource-name` selectors, resource-scoped CSS variables, dark mode): https://docs.avohq.io/4.0/guides/style-resource-cards.md
 - Icons (Tabler / Heroicons / your own SVGs): https://docs.avohq.io/4.0/icons.md
 - Branding → Appearance (Avo 3 `config.branding` was renamed to `config.appearance` in Avo 4): https://docs.avohq.io/4.0/branding.md
 
@@ -297,6 +298,8 @@ bin/rails generate avo:eject --partial :head
 ```
 
 The full variable list (navbar, sidebar, table, focus ring, motion) with defaults lives in the CSS variables section of `appearance-api.md`; fetch it before writing component-level overrides. For named-theme requests ("coastal", "rose", "80s sunset"), prefer step 8: a built-in if one matches, else `rails g avo:theme`. `avo-overrides.css` is for always-on, app-wide overrides that no theme should undo.
+
+To color **one resource's** cards without touching the rest of the admin, scope the overrides to the resource wrapper's `data-resource-name` attribute (the resource class name, e.g. `[data-resource-name="Avo::Resources::Project"] .card`, with a `.dark` variant) — the per-resource card colors guide above has the full pattern, including sidebar cards and the inner `.card__wrapper` border.
 
 ### 10. Icons (menu items, actions)
 

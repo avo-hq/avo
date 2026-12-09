@@ -233,7 +233,7 @@ Make it the default with `self.default_view_type = :map`.
 
 Not a view type — a table affordance. Checking the header "Select all" checkbox and confirming "select all matching" lets an action run on **every record the current query matches**, across all pages, not just the visible page. Avo serializes (and encrypts) the whole query — filters, sorting, scopes — and reconstructs it inside the action.
 
-It works out of the box on the table view; nothing to enable on the resource. The action itself is where the selection is consumed — cross-link the **avo-actions** skill for writing/handling the action. If serialization fails, Avo silently disables select-all rather than crashing (see the `normalizes` gotcha below).
+It works out of the box on the table view and, from `avo` 4.3.10, on the grid view (a bar above the cards with the page checkbox, "Select all matching" and Undo); nothing to enable on the resource. A resource that sets `self.record_selector` to hide checkboxes renders no bar. The action itself is where the selection is consumed — cross-link the **avo-actions** skill for writing/handling the action. If serialization fails, Avo silently disables select-all rather than crashing (see the `normalizes` gotcha below).
 
 **Coming back to the index (4.3.1+):** going Back (browser Back or the record page's **Go back** link) re-checks the rows that were selected and restores scroll. The selection is kept per browser tab and per URL (filters, sort, page), is forgotten after running an action or on reload, and a "Select all matching" choice is not kept. With `config.persistence = { driver: :session }` (4.3.11+) the selection is kept per page rather than per URL and comes back however you reach the index; turn it off with `selection: false`. System specs that expect nothing selected after **Go back** will now find rows checked.
 
@@ -254,7 +254,7 @@ class Avo::Resources::Project < Avo::BaseResource
 end
 ```
 
-`cards` means the resource's dashboard cards, not grid items. Blocks run once per region, not per row: use `row_options` to change rows.
+`cards` means the resource's dashboard cards, not grid items. Collection, records and pagination slots refresh with live search and `index_refresh_every` reloads; toolbar, cards and header ones don't. Blocks run once per region, not per row: use `row_options` to change rows.
 
 The **avo-custom-ui** skill's **View slots** section has the full reference, Show/Edit/New, block context and gotchas.
 
@@ -266,6 +266,7 @@ The **avo-custom-ui** skill's **View slots** section has the full reference, Sho
 - **Custom Tailwind classes need the compiler to see them.** With Avo's [Tailwind CSS integration](https://docs.avohq.io/4.0/tailwindcss-integration.md), classes written **literally** inside blocks are scanned from `app/avo` and compiled. **Dynamically-built class names** (`"role-#{record.slug}"`, string concatenation) are invisible — register them with Tailwind v4's `@source inline(...)` in an Avo stylesheet. Without the integration (precompiled bundle only), no new utilities are generated at all — only classes already in Avo's bundle work.
 - **`row_options` blocks run per row, per render.** Preload every association they touch via `self.includes`, or you get an N+1 across every row. Keep blocks cheap.
 - **Dark mode is your responsibility** for user classes — pair `dark:` variants (`bg-blue-50 dark:bg-blue-950/40`) or use Avo's semantic CSS variables via `style:`. For custom backgrounds, use semitransparent values or explicit `hover:` variants so Avo's row hover/selection overlay still shows through.
+- **An empty index still renders the map** (avo 4.5.0+), with no markers; if `table: { visible: true }`, the empty state shows in the table's place.
 - **Map markers need `latitude` + `longitude`.** Records whose `record_marker` returns a hash missing either are silently dropped from the map.
 - **A custom map `style` stays fixed in dark mode.** Avo follows the color scheme and swaps the map between the light and dark styles of the pair it resolved (`config.map_view[:styles]`, or the OpenFreeMap/Mapbox default). `mapkick_options: {style: "..."}` is a single style rather than a pair, so Avo leaves that map exactly as you set it, dark mode included. Want a custom look that still follows the theme? Set the `{light:, dark:}` pair on `config.map_view` instead of a per-map `style`.
 - **Select-all serialization can break on a model `normalizes` proc.** `normalizes :status, with: ->(s) { s }` combined with a filter on that attribute raises `TypeError: no _dump_data is defined for class Proc`, which auto-disables select-all. For apps created before Rails 7.1, set `config.active_record.marshalling_format_version = 7.1` in `config/application.rb`.

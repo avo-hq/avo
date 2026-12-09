@@ -110,6 +110,7 @@ module Avo
     def set_related_resource
       # Find the field from the parent resource
       association_field = find_association_field(resource: @resource, association: params[:related_name])
+      raise ActiveRecord::RecordNotFound if association_field.nil?
 
       # Find the resource from the related field
       related_resource = association_field.hydrate(record: @record).resource_class(params)
@@ -246,11 +247,11 @@ module Avo
     end
 
     # With nowhere to go back to, the refusal renders here: redirecting to the root loops when the
-    # home page is the one refused.
+    # home page is the one refused. See other because a fetch keeps DELETE across a 302 and would replay it.
     def render_unauthorized(exception)
       if request.referrer.present? && request.referrer != request.url
         flash[:notice] = t "avo.not_authorized"
-        return redirect_to(request.referrer)
+        return redirect_to(request.referrer, status: :see_other)
       end
 
       respond_to do |format|
@@ -403,6 +404,24 @@ module Avo
       if params[:return_to].present?
         params[:return_to] = d(params[:return_to])
       end
+
+      # Updates, destroys, detaches and actions redirect to the referrer.
+      params.delete(:referrer) unless stays_inside_app?(params[:referrer])
+    end
+
+    # An absolute URL on this host is allowed because Avo.root_path builds one for the association row controls.
+    def stays_inside_app?(url)
+      return false unless url.is_a?(String)
+
+      uri = URI(url)
+
+      if uri.scheme
+        uri.scheme.in?(%w[http https]) && uri.host == request.host
+      else
+        url.start_with?("/") && !url.start_with?("//")
+      end
+    rescue URI::InvalidURIError
+      false
     end
   end
 end
