@@ -21,6 +21,19 @@ RSpec.describe "Associations index", type: :request do
     expect(Avo::Resources::Post).to have_received(:find_record).once
   end
 
+  it "looks up a row's association field once per component, not once per control" do
+    lookups = Hash.new(0)
+    allow_any_instance_of(Avo::BaseComponent).to receive(:find_association_field).and_wrap_original do |original, **args|
+      lookups[original.receiver.object_id] += 1
+      original.call(**args)
+    end
+
+    get "/admin/resources/posts/#{post_record.to_param}/comments?turbo_frame=has_many_field_show_comments"
+
+    expect(response.body).to include "First comment"
+    expect(lookups.values.max).to eq 1
+  end
+
   # Keyed on the service's record, not the query's model, so narrowing through the post's policy fails too.
   it "lists only the comments the listed resource's policy scope allows" do
     create :comment, commentable: post_record, body: "Hidden comment"
