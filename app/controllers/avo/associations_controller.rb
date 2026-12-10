@@ -558,5 +558,10 @@ module Avo
         positive_integer_or(params[:per_page], default_per_page)
       end
     end
+
+    # BaseController's choose_layout shadows the frame-aware one, and the browser discards a layout around a frame.
+    def choose_layout
+      turbo_frame_request? ? "avo/blank" : super
+    end
   end
 end
