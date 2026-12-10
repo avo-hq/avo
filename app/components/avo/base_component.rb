@@ -62,10 +62,15 @@ class Avo::BaseComponent < ViewComponent::Base
   end
 
   # Use the @parent_resource to fetch the field using the @reflection name.
+  # Kept per component: each lookup hydrates every field of the parent resource, and a row's controls ask several times.
   def field
-    find_association_field(resource: @parent_resource, association: params[:related_name] || @reflection.name)
-  rescue
-    nil
+    return @association_field if defined?(@association_field)
+
+    @association_field = begin
+      find_association_field(resource: @parent_resource, association: params[:related_name] || @reflection.name)
+    rescue
+      nil
+    end
   end
 
   # Fetch the resource and hydrate it with the record
@@ -114,7 +119,9 @@ class Avo::BaseComponent < ViewComponent::Base
   end
 
   def field_linked_to_child_resource?
+    return @field_linked_to_child_resource if defined?(@field_linked_to_child_resource)
+
     resolved_field = @reflection ? @parent_resource.get_field(params[:for_attribute] || @reflection.name) : field
-    resolved_field.link_to_child_resource if resolved_field.respond_to?(:link_to_child_resource)
+    @field_linked_to_child_resource = (resolved_field.link_to_child_resource if resolved_field.respond_to?(:link_to_child_resource))
   end
 end
