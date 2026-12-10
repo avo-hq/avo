@@ -1,4 +1,4 @@
-Avo ships twenty built-in themes (lib/avo/builtin_themes.rb). Thirteen of them
+Avo ships twenty-two built-in themes (lib/avo/builtin_themes.rb). Thirteen of them
 reuse color palettes from code editor themes, under their licenses, one theme
 per published variant (Solarized Light and Solarized Dark, and so on). The
 names are used descriptively, to identify the palette.
