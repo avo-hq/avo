@@ -80,6 +80,8 @@ module Avo
           Token.new(name: "--color-main-content-background", group: :chrome, kind: :color, label: "Main content background", derives_from: "--color-primary"),
           Token.new(name: "--color-main-content-border", group: :chrome, kind: :color, label: "Sidebar/content seam", derives_from: "--border-color"),
           Token.new(name: "--color-row-bg", group: :chrome, kind: :color, label: "Table row", derives_from: "--color-primary"),
+          Token.new(name: "--color-row-bg-even", group: :chrome, kind: :color, label: "Table row, even (zebra)", derives_from: "--color-row-bg"),
+          Token.new(name: "--color-row-border", group: :chrome, kind: :color, label: "Line between table rows", derives_from: "--color-tertiary"),
           Token.new(name: "--color-row-bg-hover", group: :chrome, kind: :color, label: "Table row, hover"),
           Token.new(name: "--color-row-bg-selected", group: :chrome, kind: :color, label: "Table row, selected"),
           Token.new(name: "--focus-outline-color", group: :chrome, kind: :color, label: "Focus ring", derives_from: "--color-info"),

@@ -547,6 +547,10 @@
     --color-main-content-background: var(--color-background);
     --color-main-content-border: transparent;
     --navbar-notch-enabled: false;
+    /* Flush all the way down: rows lose their rules and alternate a step of snow on polar night instead. */
+    --color-row-bg-even: color-mix(in oklab, var(--color-primary), var(--color-content) 3%);
+    --color-row-bg-hover: color-mix(in oklab, var(--color-primary), var(--color-content) 7%);
+    --color-row-border: transparent;
     --color-success: #A3BE8C;
     --color-success-content: #A3BE8C;
     --color-info: #81A1C1;
@@ -907,6 +911,10 @@
     --font-heading: Fredoka, Rubik, ui-sans-serif, sans-serif;
     --font-sans: Rubik, ui-sans-serif, system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
+    /* Soft bands of base and mantle instead of ruled lines; hover goes a step past mantle, as far as links keep AA. */
+    --color-row-bg-even: #E6E9EF;
+    --color-row-bg-hover: #E1E4EB;
+    --color-row-border: transparent;
   }
 
   /* Catppuccin Mocha. Dark. */
@@ -959,6 +967,10 @@
     --color-danger-content: #F38BA8;
     --font-heading: Quicksand, Mulish, ui-sans-serif, sans-serif;
     --font-sans: Mulish, ui-sans-serif, system-ui, sans-serif;
+    /* Soft bands of mantle and base instead of ruled lines; hover sits between base and surface0. */
+    --color-row-bg-even: #1E1E2E;
+    --color-row-bg-hover: #282839;
+    --color-row-border: transparent;
   }
 
   /* Tokyo Night Day. Light. */
