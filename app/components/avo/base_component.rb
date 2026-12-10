@@ -122,6 +122,6 @@ class Avo::BaseComponent < ViewComponent::Base
     return @field_linked_to_child_resource if defined?(@field_linked_to_child_resource)
 
     resolved_field = @reflection ? @parent_resource.get_field(params[:for_attribute] || @reflection.name) : field
-    @field_linked_to_child_resource = (resolved_field.link_to_child_resource if resolved_field.respond_to?(:link_to_child_resource))
+    @field_linked_to_child_resource = resolved_field.try(:link_to_child_resource)
   end
 end
