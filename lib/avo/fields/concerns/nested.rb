@@ -43,6 +43,10 @@ module Avo
 
           Array.wrap(@nested[:on]).map(&:to_s).include?(view)
         end
+
+        def nested_resource_class(parent_model_class)
+          use_resource || Avo.resource_manager.get_resource_by_model_class(parent_model_class.reflections[id.to_s].klass)
+        end
       end
     end
   end

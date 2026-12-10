@@ -84,4 +84,18 @@ RSpec.describe Avo::Concerns::HasItems do
       expect(ids(resource)).to eq [:name, :only_when_visible, :only_on_show]
     end
   end
+
+  describe "a nested field with use_resource" do
+    before { Avo::Current.resource_manager = Avo::Resources::ResourceManager.build }
+
+    it "takes its fields from that resource, not from the model's default one" do
+      allow_any_instance_of(Avo::Resources::Project).to receive(:fields) do |resource|
+        resource.field :comments, as: :has_many, use_resource: Avo::Resources::PhotoComment, nested: true
+      end
+      resource = Avo::Resources::Project.new(view: :edit, record: create(:project)).detect_fields
+
+      expect(resource.visible_items.first.resource).to be_a Avo::Resources::PhotoComment
+      expect(resource.get_field_definitions.first.resource).to be_a Avo::Resources::PhotoComment
+    end
+  end
 end
