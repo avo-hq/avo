@@ -24,7 +24,9 @@
  * corners under the navbar's notch). A flush look sets the sidebar and content
  * to one background, makes --color-main-content-border transparent, and turns
  * --navbar-notch-enabled off (or sets --main-content-radius to 0). Decide it
- * per theme; it changes the feel more than any accent does.
+ * per theme; it changes the feel more than any accent does. On a light theme a
+ * dark navbar can also run down the sidebar: set --color-sidebar-background and
+ * give the sidebar its own ink through the other --color-sidebar-* tokens.
  *
  * The class name must stay `.avo-theme-<%= theme_id %>`: Avo puts it on <html>
  * while the theme is active and on the picker's preview tile, and it is how

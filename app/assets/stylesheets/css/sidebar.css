@@ -20,17 +20,20 @@
          --sidebar-profile-avatar-background: #ffffff;
        }
   */
+  /* The --color-sidebar-* sources let a theme block on <html> give the sidebar its own ink (a dark sidebar on a light
+     page); this layer outranks the themes', so a theme can't set the --sidebar-* names directly. */
   --sidebar-background: var(--color-sidebar-background);
-  --sidebar-border: var(--color-tertiary);
-  --sidebar-content: var(--color-content);
-  --sidebar-content-secondary: var(--color-content-secondary);
-  --sidebar-link-hover-background: color-mix(in oklab, var(--color-secondary), var(--color-content) 2%);
-  --sidebar-link-active-background: color-mix(in oklab, var(--color-secondary), var(--color-content) 5%);
-  --sidebar-focus-background: var(--color-primary);
+  --sidebar-border: var(--color-sidebar-border, var(--color-tertiary));
+  --sidebar-content: var(--color-sidebar-content, var(--color-content));
+  --sidebar-content-secondary: var(--color-sidebar-content-secondary, var(--color-content-secondary));
+  --sidebar-link-hover-background: var(--color-sidebar-link-hover-background, color-mix(in oklab, var(--color-secondary), var(--color-content) 2%));
+  --sidebar-link-active-background: var(--color-sidebar-link-active-background, color-mix(in oklab, var(--color-secondary), var(--color-content) 5%));
+  --sidebar-focus-background: var(--color-sidebar-focus-background, var(--color-primary));
   --sidebar-profile-avatar-background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary) 100%), var(--color-tertiary);
   --sidebar-profile-avatar-border: var(--color-tertiary);
   --sidebar-profile-avatar-content: var(--color-foreground);
-  --sidebar-status-border: var(--border-color);
+  --sidebar-status-border: var(--color-sidebar-border, var(--border-color));
+  color: var(--sidebar-content);
   background-image: var(--sidebar-background-image);
 }
 
@@ -213,6 +216,20 @@
 .sidebar-link__icon-wrapper {
   @apply shrink-0 flex items-center justify-center;
   color: var(--sidebar-icon-color, currentColor);
+}
+
+/* The tints below are drawn for a sidebar in the page's scheme; a dark sidebar on a light page lifts them toward its
+   text with --sidebar-icon-tint-lift so they keep 3:1. */
+.sidebar-link[class*="sidebar-link--color-"] .sidebar-link__icon-wrapper {
+  color: color-mix(in oklab, var(--sidebar-icon-color), var(--sidebar-content) var(--sidebar-icon-tint-lift, 0%));
+}
+
+/* Paper's values exactly; the chips follow the sidebar's own palette rather than the page's. */
+.sidebar-link .hotkey-badge kbd,
+.sidebar-subitem .hotkey-badge kbd {
+  background-color: var(--sidebar-border);
+  border-color: var(--sidebar-border);
+  color: var(--sidebar-content-secondary);
 }
 
 /* Resource color: tints only the icon stroke. Each modifier sets a scoped

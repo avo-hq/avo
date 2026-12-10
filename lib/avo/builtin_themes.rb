@@ -32,7 +32,7 @@ module Avo
 
     class Redaction < Base
       self.title = "Redaction 50"
-      self.description = "Ink on warm file paper under a black navbar, with Redaction 50 headings over Archivo."
+      self.description = "Ink on file paper framed by a black navbar and sidebar, Redaction 50 headings over Archivo."
     end
 
     class PlayfairDisplay < Base
@@ -47,12 +47,12 @@ module Avo
 
     class Sunset < Base
       self.title = "Sunset"
-      self.description = "Dusk purples, magenta accent, amber warnings."
+      self.description = "Blush paper framed by a dusk-violet navbar and sidebar, magenta accent, amber warnings."
     end
 
     class Avocado < Base
       self.title = "Avocado"
-      self.description = "Buttery flesh surfaces, an avocado-skin navbar, pit-brown ink."
+      self.description = "Buttery flesh surfaces wrapped in an avocado-skin navbar and sidebar, pit-brown ink."
     end
 
     class Midnight < Base

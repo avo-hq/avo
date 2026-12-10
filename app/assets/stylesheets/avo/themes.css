@@ -77,6 +77,17 @@
     --color-navbar-control-muted: oklch(74% 0.006 85);
     --color-navbar-active-background: oklch(36% 0 89.88);
     --color-navbar-active-content: var(--color-white);
+    /* The black bar runs on down the sidebar, framing the page in one L; the sidebar reads in the navbar's ink. */
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-border);
+    --sidebar-icon-tint-lift: 30%;
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
   }
 
   /* A magazine page: Didone headlines over Schibsted Grotesk, a newsroom grotesque with tabular figures.
@@ -228,6 +239,17 @@
     --color-navbar-control-muted: oklch(84% 0.045 320);
     --color-navbar-active-background: oklch(45% 0.15 340);
     --color-navbar-active-content: var(--color-white);
+    /* The dusk sky runs on down the sidebar, framing the page. Chips take the control hover; the border would glare. */
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-background-hover);
+    --sidebar-icon-tint-lift: 30%;
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
     /* A low horizon glow; at the top it would show as a band behind the sticky breadcrumbs. */
     --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-warning) 9%, transparent), transparent 16rem);
     --font-heading: Besley, Georgia, serif;
@@ -266,6 +288,17 @@
     --color-navbar-control-muted: oklch(82% 0.05 120);
     --color-navbar-active-background: oklch(88% 0.11 118);
     --color-navbar-active-content: oklch(25% 0.04 55);
+    /* The skin wraps the flesh: the navbar runs on down the sidebar, and the sidebar reads in the navbar's ink. */
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-border);
+    --sidebar-icon-tint-lift: 30%;
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
     --color-success: oklch(52% 0.13 155);
     --color-success-content: oklch(45% 0.12 155);
     --color-info: oklch(54% 0.09 200);
@@ -278,6 +311,7 @@
     --font-heading: "Bricolage Grotesque", "Nunito Sans", ui-sans-serif, sans-serif;
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
+
 
   /* Midnight. Dark, an ink-blue night with an indigo accent; links and focus glow periwinkle, not stock blue.
      Syne's wide, sharp capitals give headings a late-hour voice; Host Grotesk keeps small text open, digits tabular. */
