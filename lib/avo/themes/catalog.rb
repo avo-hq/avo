@@ -68,6 +68,8 @@ module Avo
           Token.new(name: "--color-navbar-control-muted", group: :navbar, kind: :color, label: "Navbar controls, muted text", derives_from: "--color-avo-neutral-400"),
           Token.new(name: "--color-navbar-active-background", group: :navbar, kind: :color, label: "Navbar active item", derives_from: "--color-avo-neutral-950"),
           Token.new(name: "--color-navbar-active-content", group: :navbar, kind: :color, label: "Navbar active item, text", derives_from: "--color-avo-neutral-50"),
+          # Unset keeps the stock blue logo; a host's or a theme's own logo is never tinted.
+          Token.new(name: "--color-navbar-logo", group: :navbar, kind: :color, label: "Avo logo tint (stock logo only)"),
           Token.new(name: "--color-sidebar-background", group: :chrome, kind: :color, label: "Sidebar background", derives_from: "--color-background"),
           # The sidebar's own ink, for a sidebar that does not share the page's scheme (a dark one on a light page).
           Token.new(name: "--color-sidebar-content", group: :chrome, kind: :color, label: "Sidebar text, active and hover", derives_from: "--color-content"),

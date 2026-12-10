@@ -77,6 +77,8 @@
     --color-navbar-control-muted: oklch(74% 0.006 85);
     --color-navbar-active-background: oklch(36% 0 89.88);
     --color-navbar-active-content: var(--color-white);
+    /* The stock blue is the one color on a black-and-paper page; the mark goes paper-white like the bar's ink. */
+    --color-navbar-logo: oklch(97% 0.006 85);
     /* The black bar runs on down the sidebar, framing the page in one L; the sidebar reads in the navbar's ink. */
     --color-sidebar-background: var(--color-navbar-background);
     --color-sidebar-content: var(--color-navbar-content-hover);
@@ -113,6 +115,8 @@
     --color-background: var(--color-avo-neutral-50);
     --color-primary: var(--color-white);
     --color-navbar-background: var(--color-avo-neutral-900);
+    /* A masthead in white, as a magazine prints it; the stock blue was the only color in the bar. */
+    --color-navbar-logo: var(--color-white);
     --color-accent: var(--color-avo-neutral-800);
     --color-accent-content: var(--color-avo-neutral-950);
     --color-accent-foreground: var(--color-white);
@@ -154,6 +158,8 @@
     --color-navbar-control-muted: var(--color-avo-neutral-500);
     --color-navbar-active-background: var(--color-avo-neutral-300);
     --color-navbar-active-content: var(--color-avo-neutral-950);
+    /* Sea-glass teal on sand: the stock blue was a second, unrelated accent. */
+    --color-navbar-logo: var(--color-accent);
     --color-info: oklch(57% 0.12 228);
     --color-info-content: oklch(50% 0.12 230);
     /* Brygada 1918, a revived 1918 print serif, gives headings a weathered voice with lining figures; Public Sans keeps
@@ -199,6 +205,8 @@
     --color-navbar-control-muted: oklch(80% 0.04 355);
     --color-navbar-active-background: oklch(42% 0.09 5);
     --color-navbar-active-content: var(--color-white);
+    /* Blush on wine instead of the stock blue, which fought the navbar. */
+    --color-navbar-logo: oklch(86% 0.06 355);
   }
 
   /* Sunset. Light, a dusk-violet navbar over blush paper, a magenta accent and an amber glow at the foot of the page.
@@ -239,6 +247,8 @@
     --color-navbar-control-muted: oklch(84% 0.045 320);
     --color-navbar-active-background: oklch(45% 0.15 340);
     --color-navbar-active-content: var(--color-white);
+    /* The mark takes the amber of the horizon glow; the stock blue fought the dusk violet. */
+    --color-navbar-logo: oklch(80% 0.12 55);
     /* The dusk sky runs on down the sidebar, framing the page. Chips take the control hover; the border would glare. */
     --color-sidebar-background: var(--color-navbar-background);
     --color-sidebar-content: var(--color-navbar-content-hover);
@@ -288,6 +298,8 @@
     --color-navbar-control-muted: oklch(82% 0.05 120);
     --color-navbar-active-background: oklch(88% 0.11 118);
     --color-navbar-active-content: oklch(25% 0.04 55);
+    /* The mark is the flesh on the skin, the same yellow-green as the active navbar item. */
+    --color-navbar-logo: var(--color-navbar-active-background);
     /* The skin wraps the flesh: the navbar runs on down the sidebar, and the sidebar reads in the navbar's ink. */
     --color-sidebar-background: var(--color-navbar-background);
     --color-sidebar-content: var(--color-navbar-content-hover);
@@ -398,6 +410,8 @@
     --color-navbar-control-muted: oklch(80% 0.05 340);
     --color-navbar-active-background: oklch(36% 0.12 345);
     --color-navbar-active-content: var(--color-white);
+    /* The mark glows in the neon pink accent rather than the stock blue. */
+    --color-navbar-logo: var(--color-accent);
     --color-success: oklch(78% 0.13 180);
     --color-success-content: oklch(82% 0.11 180);
     --color-info: oklch(78% 0.11 215);
@@ -452,6 +466,8 @@
     --color-navbar-control-muted: var(--color-content-secondary);
     --color-navbar-active-background: #3E3D32;
     --color-navbar-active-content: #F8F8F2;
+    /* The stock blue is off-palette; the mark takes the accent. */
+    --color-navbar-logo: var(--color-accent);
     --color-success: #A6E22E;
     --color-success-content: #A6E22E;
     --color-info: #66D9EF;
@@ -503,6 +519,8 @@
     --color-navbar-control-muted: var(--color-content-secondary);
     --color-navbar-active-background: #44475A;
     --color-navbar-active-content: #F8F8F2;
+    /* The stock blue is off-palette; the mark takes the accent. */
+    --color-navbar-logo: var(--color-accent);
     --color-success: #50FA7B;
     --color-success-content: #50FA7B;
     --color-info: #8BE9FD;
@@ -702,6 +720,8 @@
     --color-navbar-control-muted: var(--color-avo-neutral-700);
     --color-navbar-active-background: var(--color-avo-neutral-300);
     --color-navbar-active-content: var(--color-avo-neutral-950);
+    /* The stock blue is off-palette; the mark takes the faded orange accent. */
+    --color-navbar-logo: var(--color-accent);
     --color-success: #79740E;
     --color-success-content: #656115;
     --color-info: #458588;
@@ -750,6 +770,8 @@
     --color-navbar-control-muted: #A89984;
     --color-navbar-active-background: #3C3836;
     --color-navbar-active-content: #FBF1C7;
+    /* The stock blue is off-palette; the mark takes the bright orange accent. */
+    --color-navbar-logo: var(--color-accent);
     --font-heading: "Overpass Mono", ui-monospace, monospace;
     --font-sans: Karla, ui-sans-serif, system-ui, sans-serif;
     --color-success: #B8BB26;
@@ -899,6 +921,8 @@
     --color-navbar-control-muted: #5C5F77;
     --color-navbar-active-background: #CCD0DA;
     --color-navbar-active-content: #4C4F69;
+    /* The mark takes Mauve, the accent, instead of the stock blue. */
+    --color-navbar-logo: var(--color-accent);
     --color-success: #40A02B;
     /* Latte's green, yellow and blue are fills; as text they need deepening (blue toward Text, for calmer links). */
     --color-success-content: #2D701E;
@@ -956,6 +980,8 @@
     --color-navbar-control-muted: #9399B2;
     --color-navbar-active-background: #313244;
     --color-navbar-active-content: #CDD6F4;
+    /* The mark takes Mauve, the accent, instead of the stock blue. */
+    --color-navbar-logo: var(--color-accent);
     --color-success: #A6E3A1;
     --color-success-content: #A6E3A1;
     --color-info: #89B4FA;

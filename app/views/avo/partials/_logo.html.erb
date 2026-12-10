@@ -1,7 +1,11 @@
 <% appearance = try(:current_appearance) || Avo.configuration.appearance %>
+<%# Only Avo's own files take the theme's tint; any logo a host or theme supplies renders as it is. %>
+<% stock = ->(file, dark, files) { files.include?(file) && (dark.blank? || files.include?(dark)) } %>
+<% stock_logo = stock.(appearance.logo, appearance.logo_dark, %w[avo/logo.png avo/logo-dark.png]) %>
+<% stock_logomark = stock.(appearance.logomark, appearance.logomark_dark, %w[avo/logomark.png avo/logomark-dark.png]) %>
 
 <%= link_to avo.root_path, class: "logo-placeholder h-full w-full block justify-start" do %>
-  <span class="relative hidden h-full sm:block">
+  <%= tag.span class: class_names("relative hidden h-full sm:block", "logo-tint" => stock_logo) do %>
     <%= image_tag appearance.logo,
       alt: "Avo logo",
       class: class_names(
@@ -15,9 +19,9 @@
         alt: "Avo logo",
         title: "Avo" %>
     <% end %>
-  </span>
+  <% end %>
 
-  <span class="relative h-full block sm:hidden">
+  <%= tag.span class: class_names("relative h-full block sm:hidden", "logo-tint logo-tint--mark" => stock_logomark) do %>
     <%= image_tag appearance.logomark,
       class: class_names(
         "h-full w-auto object-contain",
@@ -31,5 +35,5 @@
         alt: "Avo logomark",
         title: "Avo" %>
     <% end %>
-  </span>
+  <% end %>
 <% end %>

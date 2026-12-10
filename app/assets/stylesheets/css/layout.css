@@ -285,6 +285,25 @@
   height: calc(var(--top-navbar-height) - --spacing(5));
 }
 
+/* Paints Avo's own logo in --color-navbar-logo, so a theme recolors it without the page visit an asset swap needs.
+   The partial adds .logo-tint only for the stock files: a host's or a theme's logo is never recolored. */
+.logo-tint::before {
+  @apply absolute inset-0 pointer-events-none;
+
+  content: "";
+  background-color: var(--color-navbar-logo);
+  mask: url("logo.png") center / contain no-repeat;
+}
+
+.logo-tint--mark::before {
+  mask-image: url("logomark.png");
+}
+
+/* With the token unset this color-mix is invalid, so the mask drops and the stock image shows untouched. */
+.logo-tint > img {
+  mask-image: linear-gradient(color-mix(in srgb, var(--color-navbar-logo) 0%, transparent) 0 0);
+}
+
 .top-navbar__center {
   @apply flex items-center justify-center min-w-0 sm:w-80 lg:w-96 xl:w-120;
 

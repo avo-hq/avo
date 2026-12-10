@@ -233,6 +233,23 @@ RSpec.describe "Themes", type: :request do
       get "/admin/resources/users"
       expect(response.body).to include("avo/themes/lagoon/logo")
     end
+
+    it "lets a theme tint Avo's own logo but never a logo the host or the theme supplies" do
+      tintable = -> { Nokogiri::HTML(response.body).at_css(".logo-placeholder > span:first-child")["class"].split.include?("logo-tint") }
+
+      get "/admin/resources/users"
+      expect(tintable.call).to be true
+
+      cookies["avo.theme"] = "lagoon"
+      get "/admin/resources/users"
+      expect(tintable.call).to be false
+
+      cookies["avo.theme"] = "paper"
+      allow(appearance).to receive(:logo).and_return("avo/themes/lagoon/logo.svg")
+      get "/admin/resources/users"
+      expect(html_classes).to include("avo-theme-paper")
+      expect(tintable.call).to be false
+    end
   end
 
   describe "PATCH /admin/appearance_settings" do
