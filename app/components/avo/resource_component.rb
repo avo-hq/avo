@@ -157,7 +157,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
 
     # Actions button hotkey on index rows (ActionsComponent hands it to the index-row-navigator) and on the
     # main index, show and edit pages. The index component carries no @view, so it is detected by class.
-    hotkey = Avo::Hotkeys.key_for("resource.actions") if as_index_row_control || (@reflection.nil? && (
+    hotkey = Avo::Hotkeys.key_for("resource.actions") if as_index_row_control || (@parent_resource.nil? && (
       instance_of?(Avo::Views::ResourceIndexComponent) || @view&.show? || @view&.edit?
     ))
 
@@ -279,7 +279,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
   def render_create_button(control)
     return unless can_see_the_create_button?
 
-    hotkey = Avo::Hotkeys.key_for("resource.new") if instance_of?(Avo::Views::ResourceIndexComponent) && @reflection.nil?
+    hotkey = Avo::Hotkeys.key_for("resource.new") if instance_of?(Avo::Views::ResourceIndexComponent) && @parent_resource.nil?
 
     a_link create_path,
       color: :accent,

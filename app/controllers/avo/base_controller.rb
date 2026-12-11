@@ -23,7 +23,7 @@ module Avo
     def index
       @page_title = @resource.plural_name
 
-      if @reflection.present? && !turbo_frame_request?
+      if @parent_resource.present? && !turbo_frame_request?
         # A good rule of thumb is that the resource name entry (Users) gets just the initials
         # The record name gets initials and avatar
         add_breadcrumb title: @record.class.to_s.pluralize, path: resources_path(resource: @parent_resource), initials: @parent_resource.class.initials, color: @parent_resource.class.color
@@ -376,7 +376,7 @@ module Avo
 
     def set_index_view_loading
       supports_lazy_loading = @component == Avo::Views::ResourceIndexComponent
-      @index_view_frame = @resource.index_view_frame if @resource.index_view_lazy_loading? && @reflection.blank? && supports_lazy_loading
+      @index_view_frame = @resource.index_view_frame if @resource.index_view_lazy_loading? && @parent_resource.blank? && supports_lazy_loading
       @index_view_loaded = @index_view_frame.blank? ||
         request.headers["Turbo-Frame"] == @index_view_frame ||
         resource_search_request?
