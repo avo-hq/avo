@@ -912,7 +912,7 @@ module Avo
         # never render an external link.
         return if view&.new? || view&.create?
 
-        Avo::ExecutionContext.new(target: external_link, resource: self, record: record).handle
+        Avo::Services::URIService.linkable(Avo::ExecutionContext.new(target: external_link, resource: self, record: record).handle)
       end
 
       def resource_type_array? = false

@@ -2,7 +2,6 @@
 
 class Avo::Callouts
   TYPES = %i[info success warning error].freeze unless defined?(TYPES)
-  LINK_SCHEMES = %w[http https mailto tel].freeze unless defined?(LINK_SCHEMES)
 
   def initialize(resource:)
     @resource = resource
@@ -28,7 +27,7 @@ class Avo::Callouts
       title: evaluate(callout[:title]),
       body: evaluate(callout[:body]),
       icon: evaluate(callout[:icon]),
-      url: url(callout),
+      url: Avo::Services::URIService.linkable(evaluate(callout[:url])),
       target: evaluate(callout[:target]),
       component: component(callout)
     }
@@ -42,16 +41,6 @@ class Avo::Callouts
     return type if TYPES.include?(type)
 
     raise ArgumentError, "Unknown callout type #{type.inspect} on #{@resource.class}. Choose from: #{TYPES.join(", ")}"
-  end
-
-  # A url built from record data can carry a javascript: scheme that would run when an admin clicks the callout.
-  # Whatever comes before the first colon is a scheme to the browser, so it has to be one we know.
-  def url(callout)
-    url = evaluate(callout[:url])
-    return url unless url.is_a?(String)
-
-    scheme = url[/\A([^:\/?#]+):/, 1]
-    url if scheme.nil? || LINK_SCHEMES.include?(scheme.downcase)
   end
 
   def component(callout)
