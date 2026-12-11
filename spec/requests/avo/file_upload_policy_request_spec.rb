@@ -60,3 +60,53 @@ RSpec.describe "A form save and the upload policy", type: :request do
     end
   end
 end
+
+RSpec.describe "An action's file field and the upload policy", type: :request do
+  let(:admin_user) { create :user, roles: {admin: true} }
+  let(:fish) { create :fish }
+
+  before do
+    login_as admin_user
+
+    stub_const("Avo::Actions::Test::ReceiveDocument", Class.new(Avo::BaseAction) do
+      def fields
+        field :document, as: :file
+      end
+
+      def handle(fields:, **)
+        succeed "document=#{fields[:document]&.original_filename}"
+      end
+    end)
+    allow_any_instance_of(Avo::Resources::Fish).to receive(:actions) { |resource| resource.action Avo::Actions::Test::ReceiveDocument }
+  end
+
+  def run_action
+    post "/admin/resources/fish/#{fish.to_param}/actions",
+      params: {
+        action_id: "Avo::Actions::Test::ReceiveDocument",
+        fields: {
+          avo_resource_ids: fish.to_param,
+          document: Rack::Test::UploadedFile.new(Rails.root.join("db", "seed_files", "dummy-file.txt"), "text/plain")
+        }
+      },
+      headers: {"Accept" => "text/vnd.turbo-stream.html"}
+  end
+
+  it "hands the action the file when the upload policy allows it" do
+    run_action
+
+    expect(flash[:success][:body]).to eq "document=dummy-file.txt"
+  end
+
+  it "keeps the file from the action when the upload policy refuses it for the record" do
+    allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action).and_wrap_original do |original, action, *args, **kwargs|
+      next false if action.to_s == "upload_document?" && kwargs[:record] == fish
+
+      original.call(action, *args, **kwargs)
+    end
+
+    run_action
+
+    expect(flash[:success][:body]).to eq "document="
+  end
+end
