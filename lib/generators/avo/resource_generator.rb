@@ -155,6 +155,11 @@ module Generators
           @model ||= model_class.classify.safe_constantize
         end
 
+        # Rails' route key for the model, which the model need not define yet: Shop::Product -> shop_product.
+        def model_route_key
+          model_class.classify.underscore.tr("/", "_")
+        end
+
         def model_db_columns
           @model_db_columns ||= model.columns_hash.except(*db_columns_to_ignore)
         rescue ActiveRecord::NoDatabaseError

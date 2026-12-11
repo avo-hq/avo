@@ -68,6 +68,21 @@ RSpec.feature "namespaced resource generator", type: :feature, acquire_lock: :ge
     expect(File.read(resource_path)).to include("self.model_class = ::Shop::Product")
   end
 
+  it "suggests an external link to the model's route" do
+    Rails::Generators.invoke("avo:resource", ["Galaxy::Planet", "--quiet"], {destination_root: @destination_root})
+    Rails::Generators.invoke(
+      "avo:resource",
+      ["Shop::Item", "--model-class", "Shop::Product", "--quiet"],
+      {destination_root: @destination_root}
+    )
+
+    resources = @destination_root.join("app", "avo", "resources")
+    expect(File.read(resources.join("galaxy", "planet.rb")))
+      .to include("# self.external_link = -> { main_app.galaxy_planet_path(record) }")
+    expect(File.read(resources.join("shop", "item.rb")))
+      .to include("# self.external_link = -> { main_app.shop_product_path(record) }")
+  end
+
   it "generates a 3-level namespaced resource and controller" do
     files = [
       @destination_root.join("app", "avo", "resources", "universe", "cluster", "star.rb").to_s,
