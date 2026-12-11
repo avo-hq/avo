@@ -36,4 +36,14 @@ RSpec.describe "Distribution chart", type: :request do
     expect(response).to have_http_status(:ok)
     expect(summary_rows(:user)).to include ["Alex Doe", "5"]
   end
+
+  # A class built from the color never compiles for colors Tailwind has not seen, such as a theme's.
+  it "paints each legend dot in its slice's color" do
+    create :project, status: "closed"
+
+    get "/admin/projects/status/distribution_chart"
+
+    dot = Nokogiri::HTML(response.body).at_css("#status-summary li .rounded-full")
+    expect(dot["style"]).to eq "background-color: #{Avo.configuration.appearance.chart_colors.first}"
+  end
 end

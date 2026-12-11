@@ -38,7 +38,7 @@
             class="distribution-chart__row"
             data-action="click->distribution-chart#toggleSlice mouseenter->distribution-chart#highlightSlice mouseleave->distribution-chart#clearHighlight"
             data-distribution-chart-index-param="<%= index %>">
-            <%= tag.span class: class_names("distribution-chart__color", "bg-[#{chart_color(index)}]") %>
+            <%= tag.span class: "distribution-chart__color", style: "background-color: #{chart_color(index)}" %>
             <span class="distribution-chart__key"><%= key %></span>
             <span class="distribution-chart__value">
               <%= pluralize(value, @resource.singular_name.downcase, plural: @resource.plural_name.downcase) %>

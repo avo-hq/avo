@@ -7,7 +7,7 @@
           <% @values_summary.each_with_index do |(key, value), index| %>
             <li class="grid grid-cols-6 items-center gap-3 text-sm font-semibold text-(--color-content-secondary) uppercase">
               <div class="col-span-5 flex items-center space-x-1 truncate rtl:space-x-reverse">
-                <%= tag.div class: class_names("inline-block size-3 rounded-full", "bg-[#{chart_color(index)}]") %>
+                <%= tag.div class: "inline-block size-3 rounded-full", style: "background-color: #{chart_color(index)}" %>
                 <span><%= key %></span>
               </div>
 
