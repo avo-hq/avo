@@ -28,7 +28,8 @@ module Avo
           backgrounds: "Backgrounds",
           typography: "Typography and controls",
           shape: "Radii and shape",
-          motion: "Motion"
+          motion: "Motion",
+          charts: "Charts"
         }.freeze
 
         TOKENS = [
@@ -70,6 +71,7 @@ module Avo
           Token.new(name: "--color-navbar-active-content", group: :navbar, kind: :color, label: "Navbar active item, text", derives_from: "--color-avo-neutral-50"),
           # Unset keeps the stock blue logo; a host's or a theme's own logo is never tinted.
           Token.new(name: "--color-navbar-logo", group: :navbar, kind: :color, label: "Avo logo tint (stock logo only)"),
+          Token.new(name: "--color-navbar-border", group: :navbar, kind: :color, label: "Line under the navbar (unset: none)"),
           Token.new(name: "--color-sidebar-background", group: :chrome, kind: :color, label: "Sidebar background", derives_from: "--color-background"),
           # The sidebar's own ink, for a sidebar that does not share the page's scheme (a dark one on a light page).
           Token.new(name: "--color-sidebar-content", group: :chrome, kind: :color, label: "Sidebar text, active and hover", derives_from: "--color-content"),
@@ -100,14 +102,21 @@ module Avo
           Token.new(name: "--control-padding-block", group: :typography, kind: :length, label: "Default input vertical padding"),
           Token.new(name: "--control-font-size", group: :typography, kind: :length, label: "Default input text size"),
           Token.new(name: "--control-line-height", group: :typography, kind: :length, label: "Default input line height"),
+          Token.new(name: "--label-text-transform", group: :typography, kind: :text, label: "Label case: table headers, field labels, sidebar headings"),
+          Token.new(name: "--label-letter-spacing", group: :typography, kind: :length, label: "Label letter spacing, same labels"),
           Token.new(name: "--radius-card", group: :shape, kind: :length, label: "Card radius"),
           Token.new(name: "--radius-card-wrapper", group: :shape, kind: :length, label: "Card wrapper radius"),
+          Token.new(name: "--radius-control", group: :shape, kind: :length, label: "Button, input, and badge radius (unset: each keeps its own)"),
           Token.new(name: "--navbar-notch-enabled", group: :shape, kind: :boolean, label: "Navbar notch"),
           Token.new(name: "--navbar-notch-radius", group: :shape, kind: :length, label: "Navbar notch radius"),
           Token.new(name: "--main-content-radius", group: :shape, kind: :length, label: "Main content radius", derives_from: "--navbar-notch-radius"),
           Token.new(name: "--speed-fast", group: :motion, kind: :duration, label: "Fast transitions"),
           Token.new(name: "--speed-moderate", group: :motion, kind: :duration, label: "Moderate transitions"),
-          Token.new(name: "--speed-slow", group: :motion, kind: :duration, label: "Slow transitions")
+          Token.new(name: "--speed-slow", group: :motion, kind: :duration, label: "Slow transitions"),
+          # Read by the chart canvas at draw time, so a theme recolors charts with no page visit. Hex is safest.
+          *(1..10).map { |slot|
+            Token.new(name: "--chart-color-#{slot}", group: :charts, kind: :color, label: "Chart color #{slot}", derives_from: "config.appearance chart_colors")
+          }
         ].freeze
       end
 

@@ -44,6 +44,17 @@ RSpec.describe "Themes", type: :system do
     end
   end
 
+  it "recolors a drawn chart from the theme's --chart-color-* variables" do
+    create :project, status: "closed"
+    visit avo.distribution_chart_full_path(resource_name: "projects", field_id: "status")
+    expect(page).to have_css("#chart-full-status canvas")
+    first_slice = "Chartkick.charts['chart-full-status'].getChartObject().data.datasets[0].backgroundColor[0]"
+
+    expect(page.evaluate_script(first_slice)).to eq Avo.configuration.appearance.chart_colors.first
+    page.execute_script("document.documentElement.classList.add('avo-theme-midnight')")
+    expect(page.evaluate_script(first_slice)).to eq token("--chart-color-1", selector: "html")
+  end
+
   it "applies a theme, forces its scheme, and remembers the pick" do
     paper_accent = token("--color-accent")
     page.execute_script("document.documentElement.classList.add('neutral-theme-slate')")

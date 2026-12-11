@@ -370,6 +370,16 @@
     --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 6%, transparent), transparent 18rem);
     --font-heading: Syne, "Host Grotesk", ui-sans-serif, sans-serif;
     --font-sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --chart-color-1: #95A5FF;
+    --chart-color-2: #5CD0EA;
+    --chart-color-3: #F0BA59;
+    --chart-color-4: #F2798F;
+    --chart-color-5: #69D6AA;
+    --chart-color-6: #A87EEB;
+    --chart-color-7: #95A5FF;
+    --chart-color-8: #5CD0EA;
+    --chart-color-9: #F0BA59;
+    --chart-color-10: #F2798F;
   }
 
   /* Neon Shore. Dark, a plum navbar over palm-night violets. Pink is the one accent; teal and orange stay signals.
@@ -479,6 +489,16 @@
     /* Fira Code gives headings the editor's voice; Fira Sans keeps small text and table figures clear. */
     --font-heading: "Fira Code", "Fira Sans", ui-monospace, monospace;
     --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+    --chart-color-1: #F92672;
+    --chart-color-2: #66D9EF;
+    --chart-color-3: #A6E22E;
+    --chart-color-4: #FD971F;
+    --chart-color-5: #AE81FF;
+    --chart-color-6: #E6DB74;
+    --chart-color-7: #F92672;
+    --chart-color-8: #66D9EF;
+    --chart-color-9: #A6E22E;
+    --chart-color-10: #FD971F;
   }
 
   /* Dracula. Dark. Muted text is comment blended toward foreground: comment alone is 3.4:1 on the ground.

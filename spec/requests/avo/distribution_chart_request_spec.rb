@@ -44,6 +44,6 @@ RSpec.describe "Distribution chart", type: :request do
     get "/admin/projects/status/distribution_chart"
 
     dot = Nokogiri::HTML(response.body).at_css("#status-summary li .rounded-full")
-    expect(dot["style"]).to eq "background-color: #{Avo.configuration.appearance.chart_colors.first}"
+    expect(dot["style"]).to eq "background-color: var(--chart-color-1, #{Avo.configuration.appearance.chart_colors.first})"
   end
 end

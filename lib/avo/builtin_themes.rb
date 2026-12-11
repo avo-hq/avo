@@ -59,7 +59,6 @@ module Avo
       self.title = "Midnight"
       self.description = "Cool near-black surfaces, electric indigo accent."
       self.scheme = :dark
-      self.appearance = {chart_colors: %w[#95A5FF #5CD0EA #F0BA59 #F2798F #69D6AA #A87EEB]}
     end
 
     class NeonShore < Base
@@ -73,7 +72,6 @@ module Avo
       self.description = "Charcoal ground; pink, yellow, cyan, green accents."
       self.scheme = :dark
       self.attribution = "Monokai palette by Wimer Hazenberg (2006)."
-      self.appearance = {chart_colors: %w[#F92672 #66D9EF #A6E22E #FD971F #AE81FF #E6DB74]}
     end
 
     class Dracula < Base

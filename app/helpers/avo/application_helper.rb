@@ -309,9 +309,10 @@ module Avo
       ["frame", resource.model_name.singular, resource.record_param].compact.join("-")
     end
 
+    # A theme's --chart-color-N wins over the Ruby palette. Ten slots, cycled the way chart_css_colors.js cycles them.
     def chart_color(index)
       colors = current_appearance.chart_colors
-      colors[index % colors.length]
+      "var(--chart-color-#{index % 10 + 1}, #{colors[index % colors.length]})"
     end
 
     def possibly_rails_authentication?

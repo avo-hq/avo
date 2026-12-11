@@ -94,6 +94,8 @@
 .sidebar-section__header {
   @apply flex items-center w-full text-start p-2 pb-1 gap-2 rounded-lg text-base font-medium leading-6 border-none bg-transparent min-w-0;
   color: var(--sidebar-content-secondary);
+  letter-spacing: var(--label-letter-spacing, normal);
+  text-transform: var(--label-text-transform, none);
 }
 
 .sidebar-section__header-inner {
@@ -139,6 +141,8 @@
 .sidebar-group__header {
   @apply flex w-full text-start px-2 py-1 gap-2 rounded-lg text-xs font-medium leading-4 cursor-pointer border-none bg-transparent min-w-0;
   color: var(--sidebar-content-secondary);
+  letter-spacing: var(--label-letter-spacing, normal);
+  text-transform: var(--label-text-transform, none);
 }
 
 /* Flex + `min-w-0` so the enclosed title becomes a shrinkable flex item and can

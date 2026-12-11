@@ -183,6 +183,8 @@ config.appearance = {
 }
 ```
 
+A theme sets chart colors in its CSS block instead: `--chart-color-1` through `--chart-color-10`, hex. Charts and their legend dots read them when they draw, so picking the theme needs no page visit, and a slot the theme leaves unset falls back to `chart_colors`. Set all ten: slice 11 uses slot 1 again.
+
 ### 7. Change the font
 
 Avo ships Inter and reads it through one Tailwind theme variable, `--font-sans`, which every screen inherits; monospace text (code snippets, media-library file details) reads `--font-mono`. Override either in `avo-overrides.css` — no build step:
@@ -261,7 +263,7 @@ config.appearance = {
 
 Rules that bite: keep the class name; one theme is one scheme — a look wanted in both schemes is two themes (`ocean_light`, `ocean_dark --scheme dark`), the way the built-ins do it; a theme owns the neutral, accent, and scheme pickers by default (`self.lock = [:neutral, :accent, :scheme]`), so the user's picks do not leak in — unlock a dimension only if the stylesheet handles it (unlocking `:scheme` means styling a `.dark` block too); the navbar does not have to be dark — `--color-navbar-background` plus the `--color-navbar-content` / `--color-navbar-control-*` tokens can make it light, tinted, or the page ground, so vary it between themes; decide the sidebar/content seam too — the stock raised-card look (`--color-main-content-background` on `--color-sidebar-background`, a `--color-main-content-border` line, the navbar notch) or a flush look (one background for both, `--color-main-content-border: transparent`, `--navbar-notch-enabled: false`); a dark navbar can also run down the sidebar on a light theme through `--color-sidebar-background` and the `--color-sidebar-content` / `--color-sidebar-*` ink tokens, as Redaction, Avocado and Sunset do; index tables can trade ruled rows for zebra bands through `--color-row-bg-even` and `--color-row-border: transparent` (set `--color-row-bg-hover` apart from both), as Nord and Catppuccin do; on a tinted or dark navbar, `--color-navbar-logo` recolors Avo's own stock logo with no page visit (a logo the host or the theme supplies is never tinted), as most built-ins do. Restart the server after adding a theme (classes are discovered at boot).
 
-**Partials and brand assets.** `rails g avo:eject --partial :logo --theme <name>` copies a partial into `app/views/avo/themes/<name>/…`; it renders only while the theme is active and wins over an app-ejected copy. `self.appearance = { logo: "…", favicon: "…", placeholder: "…", chart_colors: [...] }` on the theme class swaps brand assets while active (only those keys; colors go in the CSS).
+**Partials and brand assets.** `rails g avo:eject --partial :logo --theme <name>` copies a partial into `app/views/avo/themes/<name>/…`; it renders only while the theme is active and wins over an app-ejected copy. `self.appearance = { logo: "…", favicon: "…", placeholder: "…", chart_colors: [...] }` on the theme class swaps brand assets while active (only those keys; colors go in the CSS). Any `self.appearance` makes picking the theme reload the page, so put chart colors in the CSS as `--chart-color-1`..`10` instead.
 
 **Ship it.** `rails g avo:theme <name> --gem [--path ../]` writes an `avo-<name>_theme` gem (class `Avo::<Name>Theme::Theme`, engine, manifest, README). Develop with `gem "avo-<name>_theme", path: "../avo-<name>_theme"`, publish with `gem build` / `gem push`; others install with `gem "avo-<name>_theme"` and the theme appears in their picker.
 
@@ -296,6 +298,16 @@ The navbar and sidebar expose **scoped** palette contracts on the `.top-navbar` 
 ```bash
 bin/rails generate avo:eject --partial :head
 ```
+
+A few knobs change shape and type, not color. All are unset by default, so each element keeps its stock look until you set one:
+
+| Variable | Changes | Reach for it when the request says |
+| --- | --- | --- |
+| `--label-text-transform` | Case of table column headers, field labels on show/edit, and sidebar section and group headings | "uppercase labels", "small caps headers" |
+| `--label-letter-spacing` | Tracking of the same labels; pair `0.04em`-`0.08em` with uppercase | "spaced-out labels" |
+| `--radius-control` | Corner radius of buttons, inputs and selects, and badges (`0` = square) | "square / sharp corners", "brutalist", "rounder buttons" |
+| `--color-navbar-border` | A 1px line under the top navbar | the navbar shares the page color and needs an edge |
+| `--chart-color-1`..`10` | Chart slice and legend colors, hex | a theme's own chart palette |
 
 The full variable list (navbar, sidebar, table, focus ring, motion) with defaults lives in the CSS variables section of `appearance-api.md`; fetch it before writing component-level overrides. For named-theme requests ("coastal", "rose", "80s sunset"), prefer step 8: a built-in if one matches, else `rails g avo:theme`. `avo-overrides.css` is for always-on, app-wide overrides that no theme should undo.
 
@@ -345,7 +357,7 @@ CSS-only knobs (`--font-sans`/`--font-mono`, navbar/sidebar/table/focus/motion v
 - **`neutral_colors` needs all 12 shades; `accent_colors` needs all 3 tokens.** A missing or `nil` value raises `ArgumentError`.
 - **On Paper the navbar is dark in both modes.** The `logo` must read on a dark surface there. `logo_dark` is for whole-UI dark mode, not navbar contrast. A theme may recolor the navbar through the `--color-navbar-*` tokens and flatten the sidebar/content seam through `--color-main-content-border`, `--color-sidebar-background`, and `--navbar-notch-enabled`; the dark bar and the raised content card are defaults, not rules.
 - **A theme is one scheme and owns its pickers.** Do not write a `.dark` block into a generated theme or unlock `:scheme` to "support dark mode" — generate a second theme with `--scheme dark` instead. Do not unlock `:neutral`/`:accent` unless the request is explicitly a Paper-style base the user customizes.
-- **`chart_colors` must be hex.** They're passed straight to Chart.js — `oklch()`/`rgb()` won't work there (even though the palettes accept them).
+- **`chart_colors` and `--chart-color-*` must be hex.** They're passed straight to Chart.js — `oklch()`/`rgb()` won't work there (even though the palettes accept them).
 - **Load all four font weights (400/500/600/700), or a variable font spanning them.** `--font-sans`/`--font-mono` only point at a family name — if the browser doesn't have a weight it needs, it synthesizes (faux-bolds) it.
 - **A hosted font's `@import` must be the first rule in `avo-overrides.css`.** CSS drops an `@import` that follows any other rule, so the family never loads and the variable falls back silently — put it above the `:root` block. If the app sets a Content Security Policy, allow the font host in `font-src` (and in `style-src` when the stylesheet is fetched from there too).
 - **A theme's CSS must stay scoped to `.avo-theme-<id>` and inside `@layer base`.** A `:root` block in a theme file applies to every theme at once; an unlayered block silently disables the neutral/accent pickers.

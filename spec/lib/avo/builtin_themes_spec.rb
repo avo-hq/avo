@@ -37,6 +37,10 @@ RSpec.describe Avo::BuiltinThemes do
     expect(others.select(&:dark?).map(&:id)).to eq(%i[midnight neon_shore monokai dracula nord solarized_dark gruvbox_dark one_dark catppuccin_mocha tokyo_night])
   end
 
+  it "switches every built-in with a class swap, never a page visit" do
+    expect(described_class.all.select(&:needs_visit?)).to be_empty
+  end
+
   it "has no .dark blocks: a theme is drawn for one scheme" do
     selectors = css.lines.grep(/^\s+\.[\w.-]+.*\{$/).map(&:strip)
     expect(selectors).to all(match(/\A\.avo-theme-\w+ \{\z/))

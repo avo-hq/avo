@@ -20,8 +20,9 @@
   .input-field,
   tags.tagify {
     @apply appearance-none inline-flex bg-primary text-content
-          rounded-lg border border-tertiary ps-2 pe-2 font-normal overflow-hidden
+          border border-tertiary ps-2 pe-2 font-normal overflow-hidden
           text-ellipsis whitespace-nowrap relative w-full;
+    border-radius: var(--radius-control, var(--radius-lg));
 
     /* box-shadow: var(--box-shadow); */
     padding-block: var(--input-py);

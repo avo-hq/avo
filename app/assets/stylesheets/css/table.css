@@ -90,3 +90,9 @@ table[role="grid"] {
   outline: var(--focus-outline);
   outline-offset: var(--focus-outline-offset);
 }
+
+/* Tracking lives here, not in the markup, so a theme's --label-letter-spacing can override it. */
+.table-header__label {
+  letter-spacing: var(--label-letter-spacing, -0.025em);
+  text-transform: var(--label-text-transform, none);
+}
