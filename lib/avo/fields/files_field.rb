@@ -21,6 +21,11 @@ module Avo
         @hide_view_type_switcher = args[:hide_view_type_switcher]
       end
 
+      # The form draws no upload input when the upload policy refuses, so a save does not attach a file either
+      def updatable
+        super && resource.authorization.authorize_action("upload_#{id}?", record: record, raise_exception: false)
+      end
+
       def view_component_name
         "FilesField"
       end

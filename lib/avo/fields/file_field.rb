@@ -21,6 +21,11 @@ module Avo
         @display_filename = args[:display_filename].nil? ? true : args[:display_filename]
       end
 
+      # The form draws no upload input when the upload policy refuses, so a save does not attach a file either
+      def updatable
+        super && resource.authorization.authorize_action("upload_#{id}?", record: record, raise_exception: false)
+      end
+
       def path
         rails_blob_url value
       end
