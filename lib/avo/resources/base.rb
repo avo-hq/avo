@@ -419,6 +419,10 @@ module Avo
 
       def detect_fields
         self.items_holder = Avo::Resources::Items::Holder.new(parent: self)
+        request_view = @view
+
+        # A save declares the fields of the form it submits, so `disabled: view.edit?` in `fields` holds on the update
+        @view = @view&.submitted_form
 
         # Used in testing to replace items
         if temporary_items.present?
@@ -428,6 +432,8 @@ module Avo
         end
 
         self
+      ensure
+        @view = request_view
       end
 
       # Renderable items for the resource view. Injects a header if none is

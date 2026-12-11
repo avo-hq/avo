@@ -140,6 +140,12 @@ module Avo
 
     private
 
+    # A panel sits on its parent's show or edit page, and the parent may declare it for that page only. No other view
+    # is read from the request: `new` would fill the parent's default values, and an attach saves them.
+    def resource_view
+      params[:view].presence_in(%w[show edit]) || action_name
+    end
+
     # Base's index calls it once the pagination params are set, so an array field can fetch only the page shown.
     def set_query
       # When array field the records are fetched from the field block, from the parent record or from the resource def records
