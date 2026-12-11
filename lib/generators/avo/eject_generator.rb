@@ -23,9 +23,9 @@ module Generators
 
         Controllers:
           bin/rails generate avo:eject --controller application_controller
-
-        More on ejecting: https://docs.avohq.io/4.0/eject-views.html
       EXAMPLES
+
+      DOCS_URL = "https://docs.avohq.io/4.0/eject-views.html"
 
       desc <<~DESC
         Description:
@@ -33,6 +33,8 @@ module Generators
 
         Examples:
         #{EXAMPLES.indent(4)}
+        Docs:
+            #{DOCS_URL}
       DESC
 
       class_option :partial,
@@ -96,7 +98,7 @@ module Generators
         elsif options["field-components"].present?
           eject_field_components
         else
-          say "Please specify a partial, component, field components, or controller to eject.\n\n#{EXAMPLES}", :yellow
+          say "Please specify a partial, component, field components, or controller to eject.\n\n#{EXAMPLES}\nDocs: #{DOCS_URL}", :yellow
         end
       end
 
