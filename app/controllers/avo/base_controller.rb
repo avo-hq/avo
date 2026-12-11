@@ -736,16 +736,16 @@ module Avo
 
         # Only a choice goes into the session; a plain visit must not grow the cookie or overwrite one.
         session[page_key] = positive_integer_or(params[:page], 1) if params[:page].present?
-        session[per_page_key] = positive_integer_or(params[:per_page], Avo.configuration.per_page) if params[:per_page].present?
+        session[per_page_key] = per_page_or(params[:per_page], Avo.configuration.per_page) if params[:per_page].present?
 
         @index_params[:page] = positive_integer_or(session[page_key], 1)
-        @index_params[:per_page] = positive_integer_or(session[per_page_key], Avo.configuration.per_page)
+        @index_params[:per_page] = per_page_or(session[per_page_key], Avo.configuration.per_page)
 
         return
       end
 
       @index_params[:page] = positive_integer_or(params[:page], 1)
-      @index_params[:per_page] = positive_integer_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
+      @index_params[:per_page] = per_page_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
 
       # If the request includes the 'per_page' parameter, save its value to the cookies
       cookies[:per_page] = @index_params[:per_page] if params[:per_page].present?
@@ -755,6 +755,14 @@ module Avo
     def positive_integer_or(value, fallback)
       value = value.to_s.to_i
       value.positive? ? value : fallback
+    end
+
+    # The picker's largest option is the ceiling, because a larger per_page loads a whole table in one request.
+    def per_page_or(value, fallback)
+      largest = [*Avo.configuration.per_page_steps, Avo.configuration.per_page, fallback].map(&:to_i).max
+      value = value.to_s.to_i
+
+      value.positive? ? [value, largest].min : fallback
     end
 
     # Spins up the index query unless one is predefined. AssociationsController overrides it to start from the parent record.

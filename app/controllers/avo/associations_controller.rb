@@ -553,9 +553,9 @@ module Avo
       default_per_page = @field.per_page || Avo.configuration.via_per_page
 
       @index_params[:per_page] = if Avo.configuration.persist?(:pagination)
-        session[per_page_key] = positive_integer_or(params[:per_page] || session[per_page_key], default_per_page)
+        session[per_page_key] = per_page_or(params[:per_page] || session[per_page_key], default_per_page)
       else
-        positive_integer_or(params[:per_page], default_per_page)
+        per_page_or(params[:per_page], default_per_page)
       end
     end
 
