@@ -100,10 +100,10 @@ module Avo
       set_authorization
     end
 
-    # The view param names the page a panel sits in. A save has no such page, and reading the param there would let
-    # the request pick the view that `fields` and each field's options are read with.
+    # The view param names the page a panel sits in. A form and its save are no such page, and reading the param there
+    # would let the request pick the view that `fields` and each field's options are read with.
     def resource_view
-      return action_name if action_name.in?(%w[create update])
+      return action_name if action_name.in?(%w[new edit create update])
 
       params[:view].presence || action_name
     end

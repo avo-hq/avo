@@ -295,12 +295,24 @@ module Avo
     end
 
     def permitted_params
-      @resource.get_field_definitions
-        .select(&:updatable)
+      form = saved_form
+      hidden = form.fields_hidden_on_form
+      # Only an Edit form's proof names a record, so a create given `?id=` has none
+      rendered = form.rendered_params(params[:avo_rendered_fields], (params[:id] if @view.edit?))
+
+      form.get_field_definitions
+        .select { |field| field.updatable && (hidden.exclude?(field) || rendered.include?(field.to_permitted_param.to_s)) }
         .map(&:to_permitted_param)
         .concat(extra_params)
         .push(@resource.safe_call(:nested_params))
         .uniq
+    end
+
+    # The resource as the form being saved showed it: a copy on that form's view, read before the record is filled.
+    # A create has no form record to read, so it gets a new one with the New form's default values.
+    def saved_form
+      record = @view.new? ? @resource.model_class.new : @record
+      @resource.dup.tap { |form| form.view = @view }.detect_fields.hydrate(record: record)
     end
 
     def extra_params

@@ -1,0 +1,6 @@
+<%= avo_show_field :id, as: :text, value: "Drawn by the quick edit tool" %>
+<% if @resource.record.is_a?(ActiveRecord::Base) %>
+  <%= form_with model: @resource.record, scope: @resource.form_scope, url: "/quick_edit" do |form| %>
+    <%= avo_edit_field :body, as: :textarea, form: form %>
+  <% end %>
+<% end %>

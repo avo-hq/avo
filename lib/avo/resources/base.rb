@@ -701,6 +701,19 @@ module Avo
         end
       end
 
+      # Signed proof that this record's form drew an input for a field's param, as a resource tool does with
+      # `avo_edit_field`. A save writes a param its form hides only when the form sent this proof along.
+      def rendered_field_token(field)
+        record_param = record.to_param if record.try(:persisted?)
+        rendered_fields_verifier.generate(field.to_permitted_param.to_s, purpose: rendered_fields_purpose(record_param))
+      end
+
+      def rendered_params(tokens, record_param)
+        Array.wrap(tokens).filter_map do |token|
+          rendered_fields_verifier.verified(token.to_s, purpose: rendered_fields_purpose(record_param))
+        end
+      end
+
       private
 
       def flatten_keys(array)
@@ -715,6 +728,16 @@ module Avo
             item
           end
         end
+      end
+
+      def rendered_fields_verifier
+        Rails.application.message_verifier("avo/rendered_fields")
+      end
+
+      # A proof names its record by the param in the form's URL, not by the stored one, which an edit can change
+      # before the save. `to_s`: a resource's `name` is translated.
+      def rendered_fields_purpose(record_param)
+        [self.class.to_s, *record_param].join("/")
       end
     end
   end
