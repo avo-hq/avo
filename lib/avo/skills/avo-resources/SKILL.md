@@ -20,6 +20,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 - Resources guide: https://docs.avohq.io/4.0/resources.md — API reference: https://docs.avohq.io/4.0/resources-api.md
 - Cover & avatar: https://docs.avohq.io/4.0/cover-and-avatar.md
 - Discreet information: https://docs.avohq.io/4.0/discreet-information.md
+- Callouts: https://docs.avohq.io/4.0/callouts.md (API reference: https://docs.avohq.io/4.0/callouts-api.md)
 - Array resource: https://docs.avohq.io/4.0/array-resource.md
 - Single Table Inheritance (guide): https://docs.avohq.io/4.0/guides/single-table-inheritance.md
 - Custom errors / validation display: https://docs.avohq.io/4.0/custom-errors.md
