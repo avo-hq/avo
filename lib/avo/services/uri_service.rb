@@ -1,9 +1,20 @@
 module Avo
   module Services
     class URIService
+      LINK_SCHEMES = %w[http https mailto tel].freeze unless defined?(LINK_SCHEMES)
+
       class << self
         def parse(path)
           new path
+        end
+
+        # A url built from record data can carry a javascript: scheme, which runs when an admin clicks the link, so
+        # the text before the first colon must be a scheme we know. Matched as bytes: a regex raises on invalid UTF-8.
+        def linkable(url)
+          return url unless url.is_a?(String)
+
+          scheme = url.b[/\A([^:\/?#]+):/, 1]
+          url if scheme.nil? || LINK_SCHEMES.include?(scheme.downcase)
         end
       end
 

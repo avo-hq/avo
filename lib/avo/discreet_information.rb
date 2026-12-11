@@ -67,7 +67,7 @@ class Avo::DiscreetInformation
     DiscreetInformationItem.new(
       tooltip: Avo::ExecutionContext.new(target: item[:tooltip], **args).handle,
       icon: Avo::ExecutionContext.new(target: item[:icon], **args).handle,
-      url: Avo::ExecutionContext.new(target: item[:url], **args).handle,
+      url: Avo::Services::URIService.linkable(Avo::ExecutionContext.new(target: item[:url], **args).handle),
       url_target: Avo::ExecutionContext.new(target: item[:url_target], **args).handle,
       data: Avo::ExecutionContext.new(target: item[:data], **args).handle,
       label: Avo::ExecutionContext.new(target: item[:label], **args).handle,
