@@ -494,8 +494,8 @@ module Avo
 
       # Map the received params to their actual fields
       # 'resource' argument is used on avo-advanced, don't remove
-      def fields_by_database_id(resource: self)
-        resource.get_field_definitions
+      def fields_by_database_id(resource: self, fields: resource.get_field_definitions)
+        fields
           .reject do |field|
             field.computed
           end
@@ -506,13 +506,12 @@ module Avo
       end
 
       def fill_record(record, permitted_params, extra_params: [], fields: nil)
+        fields_by_key = fields.present? ? fields_by_database_id(fields:) : fields_by_database_id
+
         # Write the field values
         permitted_params.each do |key, value|
-          field = if fields.present?
-            fields.find { |f| f.id == key.to_sym }
-          else
-            fields_by_database_id[key]
-          end
+          # An attach form keys its params by field id
+          field = fields_by_key[key] || fields&.find { |f| f.id == key.to_sym }
 
           next unless field.present?
 

@@ -7,6 +7,22 @@ RSpec.describe "Writing form params", type: :request do
 
   after { [Avo::Resources::Comment, Avo::Resources::Membership, Avo::Resources::Fish, Avo::Resources::Movie].each(&:restore_items_from_backup) }
 
+  it "writes a param through the field the form shows, when a panel the form hides declares it too" do
+    Avo::Resources::Comment.with_temporary_items do
+      panel only_on: :forms do
+        field :body, as: :textarea, update_using: -> { value.upcase }
+      end
+      panel only_on: :show do
+        field :body, as: :textarea
+      end
+    end
+    comment = create :comment
+
+    put "/admin/resources/comments/#{comment.to_param}", params: {comment: {body: "shouting"}}
+
+    expect(comment.reload.body).to eq "SHOUTING"
+  end
+
   describe "a field its form disables" do
     # This suite raises on a param strong params refuse. An app drops the param and saves the rest.
     around do |example|
@@ -254,6 +270,24 @@ RSpec.describe "Writing form params", type: :request do
       put "/admin/resources/comments/#{comment.to_param}", params: {comment: {posted_at: "2026-01-01 10:00:00"}}
 
       expect(comment.reload.posted_at).to be_present
+    end
+
+    it "is refused for a field in a sidebar when the license renders no sidebars" do
+      allow_any_instance_of(Avo::Licensing::License).to receive(:has_with_trial).and_wrap_original do |original, ability|
+        ability != :resource_sidebar && original.call(ability)
+      end
+      Avo::Resources::Comment.with_temporary_items do
+        main_panel do
+          field :body, as: :textarea
+          sidebar do
+            field :posted_at, as: :date_time
+          end
+        end
+      end
+      comment = create :comment, posted_at: nil
+
+      expect_refused { put "/admin/resources/comments/#{comment.to_param}", params: {comment: {posted_at: "2026-01-01 10:00:00"}} }
+      expect(comment.reload.posted_at).to be_nil
     end
 
     it "is written for a hidden field whose input a resource tool drew on that record's form, in any language" do

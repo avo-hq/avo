@@ -197,7 +197,7 @@ module Avo
       # We have to skip filling the the record if this is an attach action
       return if is_attach_action?
 
-      @record = @resource.fill_record(@record_to_fill, cast_nullable(model_params), extra_params: extra_params)
+      @record = @resource.fill_record(@record_to_fill, cast_nullable(model_params), extra_params:, fields: saved_form_fields)
       assign_default_value_to_disabled_fields if @view.create?
     end
 

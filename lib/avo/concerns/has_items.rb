@@ -322,9 +322,10 @@ module Avo
 
       private
 
-      # A panel renders its sidebar whatever the sidebar's own options say, so a sidebar is not among the visible items
+      # A panel renders its sidebar whatever the sidebar's own options say, so a sidebar is not among the visible items.
+      # Only a license with sidebars renders one.
       def shown_on_form?(item)
-        item.is_sidebar? || visible_items.include?(item)
+        item.is_sidebar? ? Avo.license.has_with_trial(:resource_sidebar) : visible_items.include?(item)
       end
 
       def set_target_to_top(fields)
