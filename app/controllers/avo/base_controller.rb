@@ -707,8 +707,8 @@ module Avo
       # Check if the sortable field option is a proc and if there is a need to do a custom sort
       @query = if field.present? && field.sortable.is_a?(Proc)
         Avo::ExecutionContext.new(target: field.sortable, query: @query, direction: sanitized_sort_direction).handle
-      # Sanitize sort_by param by checking if have bounded field.
-      elsif (field.present? || sort_by == :created_at) && sanitized_sort_direction
+      # sort_by can come from the URL, so without a field only created_at and the resource's own default are allowed.
+      elsif (field.present? || [:created_at, @resource.sort_by_param&.to_sym].include?(sort_by)) && sanitized_sort_direction
         @query.order("#{@resource.model_class.table_name}.#{sort_by} #{sanitized_sort_direction}")
       # Transform Model to ActiveRecord::Relation because Avo expects one.
       else
