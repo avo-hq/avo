@@ -94,11 +94,11 @@ end
 
 ### 3. Rails 8 authentication scaffold — it counts as "custom auth"
 
-The Rails 8 `bin/rails generate authentication` scaffold is **not** plug-and-play; Avo treats it as custom auth and it needs four explicit steps (full walkthrough in the scaffold guide above):
+The Rails 8 `bin/rails generate authentication` scaffold is **not** plug-and-play; Avo treats it as custom auth and it needs three explicit steps, plus a sign-out note (full walkthrough in the scaffold guide above):
 
 1. `config.current_user_method { Current.user }` — the scaffold stores the user on `Current.user`.
-2. `config.sign_out_path_name = :session_path` — the scaffold signs out via `SessionsController`.
-3. Eject Avo's `ApplicationController` and include the scaffold's `Authentication` concern there, then `prepend_before_action :require_authentication` (and `delegate :new_session_path, to: :main_app`). This is the door-gating step — steps 1–2 alone identify the user but don't lock anyone out.
+2. Sign-out needs no config: Avo detects the scaffold's `Authentication` concern and uses `session_path` (`SessionsController#destroy`) on its own. Set `config.sign_out_path_name` only if the route was renamed.
+3. Eject Avo's `ApplicationController` and include the scaffold's `Authentication` concern there, then `prepend_before_action :require_authentication` (and `delegate :new_session_path, to: :main_app`). This is the door-gating step — steps 1–2 alone identify the user and sign them out, but don't lock anyone out.
 4. In the scaffold's `app/controllers/concerns/authentication.rb`, make `request_authentication` store `return_to_after_authenticating` only `unless request.xhr? || turbo_frame_request?`. Avo's live search and `index_refresh_every` reloads (`X-Requested-With: XMLHttpRequest`) and its association panel frames (`Turbo-Frame`) fetch part of a page, so a signed-out one would otherwise become the page the user lands on after signing in.
 
 If the user mentions the Rails 8 scaffold (or you see `Current.user` + an `Authentication` concern instead of Devise), point them at the scaffold guide and don't try to shortcut step 3.
@@ -142,7 +142,7 @@ end
 
 ### 6. The sign-out link
 
-The sign-out item lives in the profile menu, opened by clicking the user's row in the sidebar footer. Avo shows it automatically if your app responds to `destroy_user_session_path` (the Devise default). Otherwise it's hidden until you name the path. Two knobs:
+The sign-out item lives in the profile menu, opened by clicking the user's row in the sidebar footer. Avo picks its route helper in this order: `config.sign_out_path_name` if set; `session_path` when it detects the Rails authentication generator's `Authentication` concern; otherwise `destroy_<current_user_resource_name>_session_path` (`destroy_user_session_path` by default, Devise's helper). The item renders only when the app actually routes the chosen helper. Two knobs:
 
 ```ruby
 # config/initializers/avo.rb
@@ -152,7 +152,7 @@ Avo.configure do |config|
   config.current_user_resource_name = :current_user   # default: "user"
 
   # Or specify the whole path helper outright (wins over the above if both set):
-  # config.sign_out_path_name = :logout_path          # Rails 8 scaffold: :session_path
+  # config.sign_out_path_name = :logout_path          # Rails 8 scaffold: not needed, session_path is detected
 end
 ```
 
@@ -179,7 +179,7 @@ The built-in item also keeps signed-in pages away from the browser's Back button
 - **`current_user` is the prerequisite for authorization.** If it returns `nil`, policies silently misbehave — a user with no identity fails or skips every rule in confusing ways. When "policies aren't working", check `current_user_method` first, *then* go to **avo-authorization**.
 - **Identifying the user ≠ locking the door.** `current_user_method` only tells Avo *who* someone is; it does not keep anyone out. You still need `authenticate :user` (routes) or `authenticate_with` (initializer). It's easy to wire up `current_user` and leave the admin wide open.
 - **`authenticate_with` can't see your app's controller.** Avo's `ApplicationController` does not inherit from the app's `ApplicationController`, so app helper methods/concerns are unavailable inside the block — write the logic inline, or extend Avo's controller via **avo-controllers**.
-- **Rails 8 scaffold is custom auth.** It needs all four steps (current user via `Current.user`, `sign_out_path_name = :session_path`, ejecting the controller to `include Authentication` + `prepend_before_action :require_authentication`, and skipping XHR and frame requests when the scaffold stores the URL for after sign-in). Steps 1–2 without step 3 leave the admin unguarded.
+- **Rails 8 scaffold is custom auth.** It needs every step (current user via `Current.user`, ejecting the controller to `include Authentication` + `prepend_before_action :require_authentication`, and skipping XHR and frame requests when the scaffold stores the URL for after sign-in). Step 1 without step 3 leaves the admin unguarded.
 - **Roles are minimal by design.** `is_admin?` / `is_developer?` gate only the `/status` page and developer backtraces — they are **not** resource-level authorization. Don't reach for them to hide records or actions; that's policies.
 - **A role method Avo cannot call is a silent downgrade.** `Avo::Current.user_is_admin?` / `user_is_developer?` return `false` unless `current_user` responds to the configured method. `config.is_admin_method = :staff` where the model defines `staff?` raises nothing; every user just stops being an admin and the Status page stays hidden. Confirm the predicate exists on the user model before setting it.
 - **"Avo user" in the widget** means the user object responds to none of `name` / `email` / `email_address`. Add one of those methods to the model, not any Avo config.
