@@ -50,6 +50,13 @@ module Generators
       }.freeze
 
       namespace "avo:resource"
+      desc <<~DESC
+        Description:
+            Generate an Avo resource in app/avo/resources and its controller.
+
+        Docs:
+            https://docs.avohq.io/4.0/resources.html
+      DESC
 
       class_option "model-class",
         desc: "The name of the model.",
