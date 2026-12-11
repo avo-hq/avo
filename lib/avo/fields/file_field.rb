@@ -23,7 +23,11 @@ module Avo
 
       # The form draws no upload input when the upload policy refuses, so a save does not attach a file either
       def updatable
-        super && resource.authorization.authorize_action("upload_#{id}?", record: record, raise_exception: false)
+        super && upload_authorized?(record)
+      end
+
+      def upload_authorized?(record)
+        resource.authorization.authorize_action("upload_#{id}?", record: record, raise_exception: false)
       end
 
       def path
