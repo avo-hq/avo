@@ -20,6 +20,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 - Resources guide: https://docs.avohq.io/4.0/resources.md — API reference: https://docs.avohq.io/4.0/resources-api.md
 - Cover & avatar: https://docs.avohq.io/4.0/cover-and-avatar.md
 - Discreet information: https://docs.avohq.io/4.0/discreet-information.md
+- Callouts: https://docs.avohq.io/4.0/callouts.md (API reference: https://docs.avohq.io/4.0/callouts-api.md)
 - Array resource: https://docs.avohq.io/4.0/array-resource.md
 - Single Table Inheritance (guide): https://docs.avohq.io/4.0/guides/single-table-inheritance.md
 - Custom errors / validation display: https://docs.avohq.io/4.0/custom-errors.md
@@ -136,6 +137,28 @@ class Avo::Resources::Post < Avo::BaseResource
   ]
 end
 ```
+
+Show a notice above the records (a migration in progress, a record that needs attention, a link to billing) with `self.callouts`. Each Hash takes `type` (`:info` default, `:success`, `:warning`, `:error`), `title`, `body`, `icon` (`false` drops it), `url`, `target`, `visible` and `component`; every value except `component` can be a block that gets `record`, `resource` and `view`:
+
+```ruby
+class Avo::Resources::Project < Avo::BaseResource
+  self.callouts = [
+    {
+      type: :warning,
+      title: "This project has no owner",
+      body: -> { tag.span("Assign one before #{record.started_at.to_date}.") },
+      visible: -> { view.show? && record.user.blank? },
+      url: -> { avo.edit_resources_project_path(record) }
+    }
+  ]
+end
+```
+
+They render on Index, Show, New and Edit, never in association or array panels or in a form opened in a modal. `record` is `nil` on Index, so guard blocks with `view` or `record&.`. An unknown `type` raises.
+
+- `title` and `body` are text unless the value is a safe string. Build markup with `tag`, `safe_join` or `render`, never `.html_safe` on a string that interpolates record data.
+- With a `url` the whole callout is one link, so keep links out of its `body`. A `url` string links only when it is a path or an `http`, `https`, `mailto` or `tel` URL. Anything else, such as a `javascript:` value from a record column, renders the callout without the link.
+- `component:` swaps the built-in `Avo::CalloutComponent` for your own (class or name). It is called with `type:`, `title:`, `body:`, `icon:`, `url:`, `target:` and `resource:`, and later versions may add keywords, so subclass `Avo::CalloutComponent` or accept `**options`.
 
 ### 4. Tune index performance and behavior
 
@@ -290,6 +313,7 @@ For STI, send index clicks to the child record with `self.link_to_child_resource
 | `self.color` | Tint for that icon (palette name) | `self.color = :purple` |
 | `self.avatar` / `self.cover` | Small photo / banner | `self.cover = { source: :cover_photo, size: :md }` |
 | `self.discreet_information` | Metadata by the title | `self.discreet_information = :timestamps` |
+| `self.callouts` | Notices above the records | `self.callouts = [{ type: :info, title: "Synced nightly" }]` |
 | `self.model_class` | Model when not inferable / secondary resource | `self.model_class = "Delayed::Job"` |
 | `self.includes` / `self.attachments` | Eager-load on Index (N+1) | `self.includes = [:user, :tags]` |
 | `self.default_sort_column` / `_direction` | Index sort | `self.default_sort_column = :position` |
