@@ -8,6 +8,7 @@ module Avo
       association_name = BaseResource.valid_attachment_name(@record, params[:attachment_key])
 
       if association_name
+        return render_upload_unauthorized if disabled_on_edit_form?(association_name, upload: true)
         return render_upload_unauthorized unless authorized_to_upload(association_name)
 
         blob = ActiveStorage::Blob.create_and_upload! io: params[:file].to_io, filename: params[:filename]
@@ -29,7 +30,7 @@ module Avo
     def destroy
       if attachment_name.blank?
         flash[:error] = t("avo.failed_to_find_attachment")
-      elsif !authorized_to(:delete)
+      elsif disabled_on_edit_form?(attachment_name, upload: false) || !authorized_to(:delete)
         flash[:notice] = t("avo.not_authorized")
       else
         attachment = attachment_to_destroy
@@ -84,6 +85,21 @@ module Avo
         record: @record,
         name: attachment_name
       )
+    end
+
+    # An upload or a delete changes the record as its Edit form does, so a field that form disables keeps its files.
+    # The request's own fields decide first: the editors that upload to the attachment, or the file fields on a delete.
+    def disabled_on_edit_form?(name, upload:)
+      fields = @resource.class.new(record: @record, view: "edit", user: _current_user, params:).detect_fields.get_fields
+      editors = fields.select { |field| field.try(:attachment_key).to_s == name }
+      file_fields = fields.select { |field| file_field?(field) && field.attribute_id.to_s == name }
+
+      owners = upload ? [editors, file_fields] : [file_fields, editors]
+      owners.find(&:any?)&.all?(&:is_disabled?)
+    end
+
+    def file_field?(field)
+      field.is_a?(Avo::Fields::FileField) || field.is_a?(Avo::Fields::FilesField)
     end
 
     def authorized_to(action)

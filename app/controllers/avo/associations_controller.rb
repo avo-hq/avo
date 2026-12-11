@@ -243,15 +243,17 @@ module Avo
     end
 
     def additional_params
-      @additional_params ||= params[:fields].slice(*@attach_fields&.map(&:id))
+      @additional_params ||= params[:fields].slice(*Array(@attach_fields).reject(&:is_disabled?).map(&:id))
     end
 
     def set_attach_fields
       @attach_fields = if @field.attach_fields.present?
+        # The attach form's view and resource, so a `disabled:` block reads the same `view` and `resource` on the save
         Avo::FieldsExecutionContext.new(target: @field.attach_fields)
           .detect_fields
           .items_holder
           .items
+          .each { |field| field.hydrate(resource: @related_resource, view: @view) }
       end
     end
 
