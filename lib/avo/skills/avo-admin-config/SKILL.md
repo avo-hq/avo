@@ -62,8 +62,8 @@ config.currency = "USD"                          # stored for your own code; no 
 config.date_format = "dd.LL.yyyy"               # Luxon display format for every `date` field on Index/Show (default "yyyy-LL-dd"); a field's own `format:` wins
 config.date_time_format = "dd.LL.yyyy HH:mm"    # same for `date_time` fields (default "yyyy-LL-dd TT")
 config.time_format = "HH:mm"                    # same for `time` fields (default "TT"); `time` never reads date_time_format. Forms keep each field's flatpickr `picker_format`
-config.locale   = "en-US"                        # force Avo's UI locale (default: I18n.default_locale)
-config.locale_selector = [:en, :ro]             # profile-menu language picker, stored per user (default: true; false hides it)
+config.locale   = :de                            # force Avo's UI locale (default: I18n.default_locale). Not validated: one missing from I18n.available_locales raises I18n::InvalidLocale on every Avo page
+config.locale_selector = [:en, :ro]             # top-navbar language picker, stored in a per-browser cookie (default: true; false hides it)
 config.model_attribute_translations = false     # field labels stop falling back to the model's activerecord.attributes / attributes keys (default: true)
 ```
 

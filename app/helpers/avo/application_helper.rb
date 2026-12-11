@@ -69,9 +69,14 @@ module Avo
       nil
     end
 
+    # Rails raises for a row whose class the app has removed, where a deleted record is only nil.
+    def media_library_record(attachment) = (attachment.record if attachment.record_type.safe_constantize)
+
     # `Post "Hello world"`, or `Post #12` like the Attached to list when the record is gone or has no resource.
     def media_library_record_label(attachment)
-      record = attachment.record
+      return "a record you can't open" unless Avo::MediaLibrary::Access.allows?(attachment, :show)
+
+      record = media_library_record(attachment)
       resource_class = record && Avo.resource_manager.get_resource_by_model_class(record.class)
       return "#{attachment.record_type} ##{attachment.record_id}" if resource_class.nil?
 
@@ -348,16 +353,19 @@ module Avo
       "container-#{Avo.configuration.container_width.fetch(@view&.to_sym, :lg)}"
     end
 
+    # A return path is already a string, so nothing packs it and nothing is rebuilt from a link that comes back.
+    RETURN_TO_SERIALIZER = ActiveSupport::MessageEncryptor::NullSerializer
+
     # encode & encrypt params
     def e(value)
-      encrypted = Avo::Services::EncryptionService.encrypt(message: value, purpose: :return_to, serializer: Marshal)
+      encrypted = Avo::Services::EncryptionService.encrypt(message: value, purpose: :return_to, serializer: RETURN_TO_SERIALIZER)
       Base64.urlsafe_encode64(encrypted, padding: false)
     end
 
     # decrypt & decode params
     def d(value)
       decoded = Base64.urlsafe_decode64(value.to_s)
-      Avo::Services::EncryptionService.decrypt(message: decoded, purpose: :return_to, serializer: Marshal)
+      Avo::Services::EncryptionService.decrypt(message: decoded, purpose: :return_to, serializer: RETURN_TO_SERIALIZER)
     rescue
       nil
     end

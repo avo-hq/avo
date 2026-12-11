@@ -437,7 +437,7 @@ module Avo
       # Close the modal if the user wants to add just one record, otherwise
       # reload it so the options reflect the record that was just attached
       turbo_streams << if params[:button] == "attach_another"
-        turbo_stream.turbo_frame_reload(Avo::MODAL_FRAME_ID)
+        turbo_stream.avo_turbo_frame_reload(Avo::MODAL_FRAME_ID)
       else
         turbo_stream.avo_close_modal
       end
@@ -557,6 +557,11 @@ module Avo
       else
         positive_integer_or(params[:per_page], default_per_page)
       end
+    end
+
+    # BaseController's choose_layout shadows the frame-aware one, and the browser discards a layout around a frame.
+    def choose_layout
+      turbo_frame_request? ? "avo/blank" : super
     end
   end
 end

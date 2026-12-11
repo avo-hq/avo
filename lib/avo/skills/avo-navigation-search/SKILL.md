@@ -81,7 +81,7 @@ Search is configured **once per resource** via `self.search`, and that one `quer
 # app/avo/resources/user.rb
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false) }
+    query: -> { query.ransack(first_name_i_cont: q, last_name_i_cont: q, m: "or").result(distinct: false) }
   }
 end
 ```
@@ -89,12 +89,13 @@ end
 - `q` — the stripped search string. (`params[:q]` for the raw value.)
 - `query` — the base scope **with authorization scopes already applied**; always search off it.
 - Avo recommends [ransack](https://github.com/activerecord-hackery/ransack) but it isn't mandatory — the proc can run any query. If using ransack, add `gem "ransack"`.
+- The examples match text with `_i_cont`, for PostgreSQL. Since ransack 6.0, `_cont` there is a case-sensitive `LIKE`, so "open" does not find "OpenAI". On SQLite, write `_cont` instead: its `LIKE` already ignores ASCII case, and `_i_cont` wraps the column in `LOWER()`, which leaves accented capitals alone, so values holding one stop matching. MySQL ignores case with either under its default collations.
 
 ### Search by email / across fields, and through associations
 
 ```ruby
 # Widen the fields searched:
-query.ransack(first_name_cont: q, last_name_cont: q, email_cont: q, m: "or").result(distinct: false)
+query.ransack(first_name_i_cont: q, last_name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false)
 ```
 
 To match on an associated model's columns, join it and prefix the ransack keys with the association name (assuming `Application belongs_to :client`):
@@ -105,9 +106,9 @@ class Avo::Resources::Application < Avo::BaseResource
     query: -> {
       query.joins(:client).ransack(
         id_eq: q,
-        name_cont: q,
-        client_email_cont: q,
-        client_phone_number_cont: q,
+        name_i_cont: q,
+        client_email_i_cont: q,
+        client_phone_number_i_cont: q,
         m: "or"
       ).result(distinct: false)
     }
@@ -122,19 +123,19 @@ One proc can branch on `search_type` to run a wider search in the global palette
 ```ruby
 self.search = {
   query: -> {
-    case search_type
+    case (search_type if defined?(search_type))
     when :global       # navbar Cmd+K — widest, includes email
-      query.ransack(first_name_cont: q, last_name_cont: q, email_cont: q, m: "or").result(distinct: false)
+      query.ransack(first_name_i_cont: q, last_name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false)
     when :association  # picker — tightest
-      query.ransack(first_name_cont: q).result(distinct: false)
-    else               # :resource — the Index search bar
-      query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false)
+      query.ransack(first_name_i_cont: q).result(distinct: false)
+    else               # :resource, :kanban, or no search_type
+      query.ransack(first_name_i_cont: q, last_name_i_cont: q, m: "or").result(distinct: false)
     end
   }
 }
 ```
 
-`search_type` is `:resource`, `:global`, or `:association`. It is **injected only by the paid search layer** (`avo-advanced_search`) — on a Community-only install the local is undefined and referencing it raises. The kanban card picker doesn't inject it (or a `q` local) either. Guard with `defined?(search_type)` when a Community install or the kanban picker might hit the proc; the kanban picker reads the term from `params[:q]`.
+`search_type` is `:resource`, `:global`, or `:association` from the paid search layer (`avo-advanced_search`), and `:kanban` from the kanban board's card picker (`avo-kanban`, which also injects `q`). Nothing else injects it: Avo's own search on a Community-only install, the AI assistant (avo-ai) and the MCP server run the proc without it, and referencing it there raises. Guard with `defined?(search_type)` whenever one of those might hit the proc.
 
 ### Authorize search
 
@@ -156,7 +157,7 @@ Avo caps each resource's results at `config.search_results_count` (default `8`) 
 
 ```ruby
 config.search_results_count = 16   # global, in the initializer
-# or per resource: query.ransack(name_cont: q).result(distinct: false).limit(current_user.admin? ? 30 : 10)
+# or per resource: query.ransack(name_i_cont: q).result(distinct: false).limit(current_user.admin? ? 30 : 10)
 ```
 
 ### Global search (Cmd+K palette)
@@ -171,13 +172,13 @@ So branch on `search_type` and return the Array only where it's rendered, keepin
 
 ```ruby
 query: -> {
-  case search_type
+  case (search_type if defined?(search_type))
   when :global, :association
     [
       { _id: 1, _label: "Record One", _url: "https://example.com/1", _description: "…", _avatar: "https://…", _avatar_type: :rounded }
     ].first(20)   # array results are NOT auto-capped — cap yourself
   else # the resource index and the kanban card picker — these require a relation
-    query.ransack(name_cont: params[:q], m: "or").result(distinct: false)
+    query.ransack(name_i_cont: params[:q], m: "or").result(distinct: false)
   end
 }
 ```
@@ -262,7 +263,7 @@ Jump-to-menu-item shortcuts go through the menu `hotkey:` option, or `self.hotke
 - **`profile_menu` and `header_menu` render only `link_to`.** `resource`, `dashboard`, `action`, etc. are silently ignored there. The profile menu adds sign-out for you.
 - **`icon:` isn't universal.** It works on `section` and individual items, **not** on `group` or on sub-items nested inside a `resource` or `link_to` block. (`link_to` takes a block for sub-items too, not just `resource` — the parent link stays clickable and Avo forces it active while a child is.)
 - **Ransack v4+ needs an allowlist.** Add `ransackable_attributes` (and often `ransackable_associations`) to any model you search, or the query raises.
-- **`search_type` is undefined on Community-only installs and in the kanban picker.** It's injected by the paid search layer for the index/global/association surfaces only. Guard with `defined?(search_type)`; the kanban picker reads `params[:q]` and detects the board via `params[:for_kanban_board]`.
+- **`search_type` is undefined on Community-only installs and for avo-ai and the MCP server.** Only avo-advanced_search (index/global/association) and avo-kanban (`:kanban`) inject it. Guard with `defined?(search_type) && search_type == :global`; detect the kanban picker the same way with `:kanban`, since `params[:for_kanban_board]` is no longer set.
 - **Custom array-result providers aren't auto-capped.** `config.search_results_count` only applies to relations without their own `.limit()` — cap arrays yourself with `.first(N)`.
 - **`.limit()` in your `query:` proc always wins** over `config.search_results_count`.
 - **`search_on_type` can't be a lambda.** Any Proc is truthy, so it behaves as `true`; use a plain boolean. (`enabled` and `navigation_section` do accept lambdas.)

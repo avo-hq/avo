@@ -240,7 +240,8 @@ RSpec.describe "Actions", type: :system do
 
       click_on "Actions"
       click_on "Export CSV"
-      find('[data-modal-target="modal"]').trigger("click")
+      expect(page).to have_css(".modal:popover-open")
+      page.driver.browser.mouse.click(x: 5, y: 5)
 
       expect(page).not_to have_selector '[data-controller="modal"]'
     end
@@ -252,7 +253,8 @@ RSpec.describe "Actions", type: :system do
 
       click_on "Actions"
       click_on "Export CSV"
-      find('[data-modal-target="modal"]').trigger("click")
+      expect(page).to have_css(".modal:popover-open")
+      page.driver.browser.mouse.click(x: 5, y: 5)
 
       expect(page).to have_selector '[data-controller~="modal"]'
 
@@ -825,5 +827,236 @@ RSpec.describe "Actions", type: :system do
     open_panel_action(action_name: "Show view")
 
     expect(page).to have_css("input[name='fields[probe_focus]']:focus")
+  end
+
+  it "opens a date picker with a click and closes it on Escape before the modal" do
+    create :review
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_date, as: :date
+    end
+
+    visit "/admin/resources/reviews"
+    open_panel_action(action_name: "Show view")
+    find("[data-field-id='probe_date'] input[type='text']").click
+    expect(page).to have_css(".flatpickr-calendar.open")
+
+    type :escape
+
+    expect(page).to have_no_css(".flatpickr-calendar.open")
+    expect(page).to have_css(".modal:popover-open")
+
+    type :escape
+
+    expect(page).to have_no_css(".modal:popover-open")
+  end
+
+  it "closes an allow-input picker's calendar on Escape before the modal, and lets an inline picker's Escape close it" do
+    create :review
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_typed_date, as: :date, picker_options: {allowInput: true}
+      action.field :probe_inline_date, as: :date, picker_options: {inline: true}
+    end
+
+    visit "/admin/resources/reviews"
+    open_panel_action(action_name: "Show view")
+    find("[data-field-id='probe_typed_date'] input[type='text']").click
+    expect(page).to have_css(".flatpickr-calendar.open:not(.inline)")
+
+    type :escape
+
+    expect(page).to have_no_css(".flatpickr-calendar.open:not(.inline)")
+    expect(page).to have_css(".modal:popover-open")
+
+    find("[data-field-id='probe_inline_date'] input[type='text']").click
+    type :escape
+
+    expect(page).to have_no_css(".modal:popover-open")
+  end
+
+  # An action's form has no record, so the editor has to take the field's value instead of reading it off one (AVO-2035).
+  it "shows a markdown field's default and sends what was typed to the action" do
+    create :review
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_markdown, as: :markdown, default: "Default notes"
+    end
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:handle) do |action, fields:, **|
+      action.succeed "probe_markdown=#{fields[:probe_markdown]}"
+    end
+
+    visit "/admin/resources/reviews"
+    open_panel_action(action_name: "Show view")
+
+    expect(page).to have_field("fields[probe_markdown]", with: "Default notes")
+
+    fill_in "fields[probe_markdown]", with: "Typed notes"
+    run_action
+
+    expect(page).to have_text "probe_markdown=Typed notes"
+  end
+
+  # avo-hq/avo#2670
+  describe "required fields" do
+    before do
+      create :review
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_text, as: :text, required: true
+        action.field :probe_choice, as: :select, options: {"First" => "first", "Second" => "second"}, include_blank: true, required: -> { view.new? }
+        action.field :probe_agree, as: :boolean, required: true
+        action.field :probe_optional, as: :text
+      end
+    end
+
+    it "keeps the modal open, and the action from running, until they're filled in" do
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+
+      expect(page).to have_selector "[role='dialog']"
+      expect(page).to have_text "Probe text can't be blank"
+      expect(page).to have_text "Probe choice can't be blank"
+      expect(page).to have_text "Probe agree can't be blank"
+      expect(page).not_to have_text "Probe optional can't be blank"
+      expect(page).to have_css("input[name='fields[probe_text]'][aria-invalid='true']:focus")
+      expect(page).not_to have_text "probe_hidden="
+
+      # Each error goes away as soon as its field is filled in.
+      fill_in "fields_probe_text", with: "Something"
+      expect(page).not_to have_text "Probe text can't be blank"
+      expect(page).to have_no_css("input[name='fields[probe_text]'][aria-invalid]")
+      select "Second", from: "fields_probe_choice"
+      expect(page).not_to have_text "Probe choice can't be blank"
+      expect(page).to have_text "Probe agree can't be blank"
+
+      check "fields_probe_agree"
+      run_action
+
+      expect(page).to have_text "view=index resource.view=index probe_hidden="
+    end
+
+    it "frames the empty editors with the error style the inputs get" do
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_text, as: :text, required: true
+        action.field :probe_trix, as: :trix, required: true
+        action.field :probe_tiptap, as: :tiptap, required: true
+        action.field :probe_code, as: :code, required: true
+        action.field :probe_easy_mde, as: :easy_mde, required: true
+      end
+
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+      expect(page).to have_text "Probe easy mde can't be blank"
+
+      frames = {
+        input: "input[name='fields[probe_text]']",
+        trix: "[data-field-id='probe_trix'] .card",
+        tiptap: "[data-field-id='probe_tiptap'] .tiptap__field",
+        code: "[data-field-id='probe_code'] .CodeMirror",
+        easy_mde: "[data-field-id='probe_easy_mde'] .EasyMDEContainer"
+      }
+      shadows = frames.transform_values do |selector|
+        page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).boxShadow")
+      end
+
+      expect(shadows[:input]).not_to eq "none"
+      expect(shadows).to eq frames.keys.index_with(shadows[:input])
+    end
+
+    it "reads the code and rich text editors as the user types" do
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_code, as: :code, required: true
+        action.field :probe_tiptap, as: :tiptap, required: true
+        action.field :probe_trix, as: :trix, required: true
+        # Nobody can fill it in, so it must not hold back Run.
+        action.field :probe_locked, as: :code, required: true, readonly: true
+      end
+
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+
+      # Typed in and cleared again, the editor is still empty.
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click
+      type "x", :backspace
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+
+      expect(page).to have_text "Probe code can't be blank"
+      expect(page).to have_text "Probe tiptap can't be blank"
+      expect(page).to have_text "Probe trix can't be blank"
+
+      within("[data-field-id='probe_code'] .CodeMirror") do
+        current_scope.click
+        type "x = 1"
+      end
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click
+      type "T"
+      find("[data-field-id='probe_trix'] trix-editor").click
+      type "T"
+
+      expect(page).not_to have_text "can't be blank"
+      run_action
+
+      expect(page).to have_text "view=index resource.view=index probe_hidden="
+    end
+
+    it "counts rich text holding only whitespace, and key_value rows without a key, as empty" do
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :probe_key_value, as: :key_value, required: true
+        action.field :probe_tiptap, as: :tiptap, required: true
+        action.field :probe_trix, as: :trix, required: true
+      end
+
+      visit "/admin/resources/reviews"
+      open_panel_action(action_name: "Show view")
+
+      find("[data-field-id='probe_tiptap'] .ProseMirror").click
+      type "   "
+      find("[data-field-id='probe_trix'] trix-editor").click
+      type "   "
+      within("[role='dialog']") { find("[data-target='submit_action']").click }
+
+      expect(page).to have_text "Probe tiptap can't be blank"
+      expect(page).to have_text "Probe trix can't be blank"
+      expect(page).to have_text "Probe key value can't be blank"
+      expect(page).to have_css("[data-field-id='probe_key_value'] [data-button='add-row']:focus")
+
+      find("[data-field-id='probe_key_value'] [data-button='add-row']").click
+      find("[data-field-id='probe_key_value'] .key-value-input-value").fill_in with: "a value"
+      expect(page).to have_text "Probe key value can't be blank"
+
+      find("[data-field-id='probe_key_value'] .key-value-input-key").fill_in with: "a key"
+      expect(page).not_to have_text "Probe key value can't be blank"
+    end
+
+    it "doesn't require a field because the model validates the attribute it's named after" do
+      review = create :review
+      allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+        action.field :body, as: :text
+      end
+
+      visit "/admin/resources/reviews/#{review.to_param}"
+      open_panel_action(action_name: "Show view")
+      fill_in "fields_body", with: ""
+      run_action
+
+      expect(page).to have_text "view=show resource.view=show probe_hidden="
+    end
+
+    context "without the confirmation modal" do
+      around do |example|
+        original = Avo::Actions::Test::ShowView.confirmation
+        Avo::Actions::Test::ShowView.confirmation = false
+        example.run
+        Avo::Actions::Test::ShowView.confirmation = original
+      end
+
+      it "runs the action, as there's no form to fill in" do
+        visit "/admin/resources/reviews"
+        within(first(".header__controls")) { click_on "Actions" }
+        click_on "Show view"
+
+        expect(page).to have_text "view=index resource.view=index probe_hidden="
+      end
+    end
   end
 end

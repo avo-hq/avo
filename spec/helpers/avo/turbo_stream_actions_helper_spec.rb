@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Avo::TurboStreamActionsHelper, type: :helper do
   let(:turbo_stream) do
-    Turbo::Streams::TagBuilder.new(self)
+    Turbo::Streams::TagBuilder.new(helper)
   end
 
   before do
@@ -84,6 +84,29 @@ RSpec.describe Avo::TurboStreamActionsHelper, type: :helper do
       it { is_expected.to have_css('turbo-stream[action="update-belongs-to"][data-relation-name="user"]') }
       it { is_expected.not_to have_css("turbo-stream[data-target-name]") }
       it { is_expected.not_to have_css("turbo-stream[data-frame-id]") }
+    end
+  end
+
+  # avo-hq/avo#5098
+  describe "the turbo_power stream actions" do
+    def stream_attributes(html)
+      Nokogiri::HTML.fragment(html).at_css("turbo-stream").to_h
+    end
+
+    {
+      redirect_to: [["/admin/resources/posts"], {turbo_frame: "frame", status: 303}],
+      turbo_frame_set_src: [["frame", "/admin/resources/posts"], {}],
+      turbo_frame_reload: [["frame"], {}],
+      add_css_class: [["body", "index-missing-resources"], {}],
+      remove_css_class: [["body", "index-missing-resources"], {}],
+      set_value: [["#entry_body", ""], {}]
+    }.each do |name, (args, kwargs)|
+      it "avo_#{name} writes turbo_power's tag even when the app redefines #{name}" do
+        expected = stream_attributes(turbo_stream.public_send(name, *args, **kwargs))
+        allow(turbo_stream).to receive(name).and_return("")
+
+        expect(stream_attributes(turbo_stream.public_send(:"avo_#{name}", *args, **kwargs))).to eq expected
+      end
     end
   end
 end

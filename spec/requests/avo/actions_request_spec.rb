@@ -127,6 +127,35 @@ RSpec.describe "Actions", type: :request do
     end
   end
 
+  # avo-hq/avo#5098
+  describe "when the app defines its own turbo_stream.redirect_to" do
+    before do
+      allow_any_instance_of(Turbo::Streams::TagBuilder).to receive(:redirect_to) do |builder, url, **|
+        builder.turbo_stream_action_tag(:redirect_to, target: url)
+      end
+    end
+
+    def redirect_url
+      Nokogiri::HTML(response.body).at_css("turbo-stream[action='redirect_to']")["url"]
+    end
+
+    it "reloads the page the action was run from" do
+      post "/admin/resources/users/actions",
+        params: {action_id: "Avo::Actions::ShowRequestPath", fields: {avo_resource_ids: ""}},
+        headers: {"Accept" => "text/vnd.turbo-stream.html", "Referer" => "http://www.example.com/admin/resources/users"}
+
+      expect(redirect_url).to eq "http://www.example.com/admin/resources/users"
+    end
+
+    it "redirects to the path the action asks for" do
+      post "/admin/resources/users/actions",
+        params: {action_id: "Avo::Actions::Test::NoConfirmationPostsRedirect", fields: {avo_resource_ids: ""}},
+        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+
+      expect(redirect_url).to eq "/admin/resources/posts"
+    end
+  end
+
   # The resource must be one whose `find_record` actually raises on a missing
   # id. `Avo::Resources::User` uses FriendlyId, whose array branch is
   # `where(slug: ids)` and quietly returns fewer rows, so it can never
@@ -371,6 +400,19 @@ RSpec.describe "Actions", type: :request do
 
       expect(response.body.scan(/<input[^>]*autofocus[^>]*>/)).to contain_exactly(a_string_including('name="fields[probe_focus]"'))
     end
+  end
+
+  # avo-hq/avo#2670
+  it "writes a required field's error in the app's locale" do
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_text, as: :text, required: true
+    end
+    allow(Avo.configuration).to receive(:default_locale).and_return(:ro)
+
+    get "/admin/resources/reviews/actions", params: {action_id: "Avo::Actions::Test::ShowView", resource_view: "index"}
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include "Probe text nu poate fi gol"
   end
 
   # avo-hq/avo#3165

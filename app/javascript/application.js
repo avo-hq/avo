@@ -71,9 +71,25 @@ function initTippy() {
 
 window.initTippy = initTippy
 
+// A hovered tooltip whose trigger a stream takes out never gets its mouseleave, so it would stay on screen. A morph
+// keeps the elements it matches, and their tooltips with them.
+function destroyTooltipsRemovedBy(stream) {
+  if (!['replace', 'update', 'remove'].includes(stream.action) || stream.getAttribute('method') === 'morph') return
+
+  stream.targetElements.forEach((target) => {
+    const triggers = [...target.querySelectorAll('[has-data-tippy]')]
+    // `update` swaps the target's children and keeps the target.
+    if (stream.action !== 'update') triggers.push(target)
+    // eslint-disable-next-line no-underscore-dangle
+    triggers.forEach((trigger) => trigger._tippy?.destroy())
+  })
+}
+
 ActiveStorage.start()
 
-document.addEventListener('turbo:before-stream-render', () => {
+document.addEventListener('turbo:before-stream-render', (event) => {
+  destroyTooltipsRemovedBy(event.target)
+
   // We're using the timeout feature so we can fake the `turbo:after-stream-render` event
   setTimeout(() => {
     initTippy()
@@ -85,6 +101,13 @@ document.addEventListener('turbo:frame-render', (e) => {
 })
 
 document.addEventListener('turbo:load', () => {
+  // Turbo replaces head metadata but preserves the active scheme on <html>.
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]')
+  if (schemeMeta) {
+    const scheme = ['light', 'dark'].find((value) => document.documentElement.classList.contains(`scheme-${value}`))
+    schemeMeta.content = scheme || 'light dark'
+  }
+
   // Badge visibility preference is restored pre-paint on <html> in
   // _color_theme_override.html.erb; the class persists across Turbo navigations.
   if (window.Avo?.configuration?.hotkeys?.enabled !== false) installHotkeys()
@@ -143,6 +166,8 @@ document.addEventListener('turbo:before-cache', () => {
 
 // Watch for live changes when the user has "auto" as the default setting.
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+  if (!document.documentElement.classList.contains('scheme-auto')) return
+
   const method = event.matches ? 'add' : 'remove'
 
   document.documentElement.classList[method]('dark')

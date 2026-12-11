@@ -385,7 +385,7 @@ export default class extends Controller {
   <input
     class="${this.options.inputClasses} key-value__input key-value-input-${id}"
     data-action="input->key-value#${id}FieldUpdated${suggestionsAttributes ? ' focus->key-value#showSuggestions keydown->key-value#suggestionsKeydown blur->key-value#hideSuggestions' : ''}"${suggestionsAttributes}
-    placeholder="${this.options[`${id}_label`]}"
+    placeholder="${this.escapeAttribute(this.options[`${id}_label`])}"
     data-index="${index}"
     ${this[`${id}InputDisabled`] ? "disabled='disabled'" : ''}
     value="${this.escapeAttribute(inputValue)}"
@@ -407,7 +407,7 @@ export default class extends Controller {
       href="javascript:void(0);"
       data-key-value-index-param="${index}"
       data-action="click->key-value#deleteRow"
-      title="${this.options.delete_text}"
+      title="${this.escapeAttribute(this.options.delete_text)}"
       data-tippy="tooltip"
       data-button="delete-row"
       ${this.options.disable_deleting_rows ? "disabled='disabled'" : ''}
@@ -422,7 +422,7 @@ export default class extends Controller {
       href="javascript:void(0);"
       data-key-value-index-param="${index}"
       data-control="dnd-handle"
-      title="${this.options.reorder_text}"
+      title="${this.escapeAttribute(this.options.reorder_text)}"
       data-tippy="tooltip"
       tabindex="-1"
       class="key-value__action-button key-value__action-button--drag ${this.options.disable_deleting_rows ? 'cursor-not-allowed' : ''}"
