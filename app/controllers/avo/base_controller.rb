@@ -644,11 +644,18 @@ module Avo
 
     def set_pagination_params
       @index_params[:page] = params[:page] || 1
+      @index_params[:per_page] = per_page_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
 
       # If the request includes the 'per_page' parameter, save its value to the cookies
-      cookies[:per_page] = params[:per_page] if params[:per_page].present?
+      cookies[:per_page] = @index_params[:per_page] if params[:per_page].present?
+    end
 
-      @index_params[:per_page] = cookies[:per_page] || Avo.configuration.per_page
+    # The picker's largest option is the ceiling, because a larger per_page loads a whole table in one request.
+    def per_page_or(value, fallback)
+      largest = [*Avo.configuration.per_page_steps, Avo.configuration.per_page, fallback].map(&:to_i).max
+      value = value.to_s.to_i
+
+      value.positive? ? [value, largest].min : fallback
     end
 
     # The parent a record is created through. `via_resource_class` names its resource exactly, while
