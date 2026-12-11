@@ -7,12 +7,10 @@ RSpec.describe "Resource callouts", type: :request do
   before { login_as admin_user }
 
   around do |example|
-    project_callouts = Avo::Resources::Project.callouts
-    comment_callouts = Avo::Resources::Comment.callouts
+    declared = [Avo::Resources::Project, Avo::Resources::Comment, Avo::Resources::Attendee].index_with(&:callouts)
     example.run
   ensure
-    Avo::Resources::Project.callouts = project_callouts
-    Avo::Resources::Comment.callouts = comment_callouts
+    declared.each { |resource, callouts| resource.callouts = callouts }
   end
 
   def callouts
@@ -54,10 +52,13 @@ RSpec.describe "Resource callouts", type: :request do
         icon: -> { "tabler/outline/flag" },
         url: -> { main_app.root_path(project: record.id) },
         target: -> { :_blank }
-      }
+      },
+      {body: -> { render Avo::DiscreetInformationComponent.new(text: record.name) }}
     ]
 
     get "/admin/resources/projects/#{project.to_param}"
+
+    expect(callouts.last.at_css(".callout__body .discreet-information").text.strip).to eq("Review launch")
 
     callout = callouts.first
     expect(callout.name).to eq("a")
@@ -66,6 +67,21 @@ RSpec.describe "Resource callouts", type: :request do
     expect(callout["target"]).to eq("_blank")
     expect(callout.at_css(".callout__title").text).to eq("Avo::Resources::Project on show")
     expect(callout.at_css(".callout__body strong").text).to eq("Review launch")
+  end
+
+  it "links only to a path or to an http, https, mailto or tel url" do
+    project.update!(name: "javascript:alert(1)")
+    refused = ["javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "data:text/html,<script>alert(1)</script>"]
+    linked = ["/billing?plan=pro:yearly", "https://example.com/billing", "mailto:billing@example.com"]
+    Avo::Resources::Project.callouts = [
+      {title: "From the record", url: -> { record.name }},
+      *(refused + linked).map { |url| {title: "Website", url:} }
+    ]
+
+    get "/admin/resources/projects/#{project.to_param}"
+
+    expect(callouts.size).to eq(8)
+    expect(callouts.select { |callout| callout.name == "a" }.pluck("href")).to eq(linked)
   end
 
   it "escapes bodies that aren't marked as safe" do
@@ -98,14 +114,12 @@ RSpec.describe "Resource callouts", type: :request do
       {title: -> { "#{view}: #{record.errors[:name].join}" }, visible: -> { view.form? }}
     ]
 
-    post "/admin/resources/projects", params: {project: {name: ""}}
+    post "/admin/resources/projects", params: {project: {name: ""}}, as: :turbo_stream
 
-    expect(response).to have_http_status(422)
     expect(callouts.first.text).to include("new: can't be blank")
 
-    put "/admin/resources/projects/#{project.to_param}", params: {project: {name: ""}}
+    put "/admin/resources/projects/#{project.to_param}", params: {project: {name: ""}}, as: :turbo_stream
 
-    expect(response).to have_http_status(422)
     expect(callouts.first.text).to include("edit: can't be blank")
   end
 
@@ -125,14 +139,21 @@ RSpec.describe "Resource callouts", type: :request do
     expect(callouts.first.text).to eq("success: Done / Review launch / Review launch")
   end
 
-  it "keeps the resource's callouts off its association panels" do
+  it "keeps the resource's callouts off association and array panels" do
     Avo::Resources::Comment.callouts = [{title: "Comment callout"}]
+    Avo::Resources::Attendee.callouts = [{title: "Attendee callout"}]
     post_record = create :post
+    course = create :course
 
     get "/admin/resources/posts/#{post_record.to_param}/comments?turbo_frame=has_many_field_show_comments"
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include("Comment callout")
+
+    get "/admin/resources/courses/#{course.to_param}/attendees?turbo_frame=has_many_field_show_attendees&view=show"
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("Attendee callout")
 
     get "/admin/resources/comments"
 

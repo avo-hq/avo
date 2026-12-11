@@ -153,7 +153,11 @@ class Avo::Resources::Project < Avo::BaseResource
 end
 ```
 
-They render on Index, Show, New and Edit, never in association panels or in a form opened in a modal. `record` is `nil` on Index, so guard blocks with `view` or `record&.`. Strings are escaped unless they're `html_safe`. `component:` swaps the built-in `Avo::CalloutComponent` for your own (class or name); it gets the resolved options plus `resource:`. An unknown `type` raises.
+They render on Index, Show, New and Edit, never in association or array panels or in a form opened in a modal. `record` is `nil` on Index, so guard blocks with `view` or `record&.`. An unknown `type` raises.
+
+- `title` and `body` are text unless the value is a safe string. Build markup with `tag`, `safe_join` or `render`, never `.html_safe` on a string that interpolates record data.
+- With a `url` the whole callout is one link, so keep links out of its `body`. A `url` string links only when it is a path or an `http`, `https`, `mailto` or `tel` URL. Anything else, such as a `javascript:` value from a record column, renders the callout without the link.
+- `component:` swaps the built-in `Avo::CalloutComponent` for your own (class or name). It is called with `type:`, `title:`, `body:`, `icon:`, `url:`, `target:` and `resource:`, and later versions may add keywords, so subclass `Avo::CalloutComponent` or accept `**options`.
 
 ### 4. Tune index performance and behavior
 

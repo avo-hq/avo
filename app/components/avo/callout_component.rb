@@ -23,7 +23,6 @@ class Avo::CalloutComponent < Avo::BaseComponent
     @title.present? || @body.present?
   end
 
-  # `icon: false` drops the icon; no icon picks the one that matches the type.
   def icon
     return if @icon == false
 
