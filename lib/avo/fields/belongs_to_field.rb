@@ -83,6 +83,7 @@ module Avo
       attr_reader :polymorphic_help
       attr_reader :link_to_record
       attr_reader :link_to_child_resource
+      attr_reader :link_on_index
 
       def initialize(id, **args, &block)
         super
@@ -99,6 +100,7 @@ module Avo
         @can_create = args[:can_create].nil? || args[:can_create]
         @link_to_record = args[:link_to_record].present? ? args[:link_to_record] : false
         @link_to_child_resource = args[:link_to_child_resource]
+        add_boolean_prop args, :link_on_index, true
       end
 
       def default_placeholder

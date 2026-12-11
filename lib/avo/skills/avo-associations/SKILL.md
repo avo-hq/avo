@@ -127,6 +127,7 @@ Most options are shared across the association fields; a handful are type-specif
 | `can_create` | `true`/`false` — show/hide the "create new" link on the form. Overridden by the target resource's `create?` policy (see [Gotchas](#gotchas)). |
 | `allow_via_detaching` | Keeps the field editable when you reached the record *through* that association (which otherwise disables it). |
 | `link_to_record` | `true` makes the Index cell link to the current row's record instead of the associated one. |
+| `link_on_index` | `false` renders the Index cell as plain text with no link (default `true`). Show links are unaffected. |
 
 ### `:through` associations and `attach_fields`
 
