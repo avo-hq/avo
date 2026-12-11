@@ -19,6 +19,38 @@ RSpec.describe "Writing form params", type: :request do
     expect(comment.reload.body).to eq "SHOUTING"
   end
 
+  it "writes a param through the field the form shows, when a panel the form hides declares it too" do
+    Avo::Resources::Comment.with_temporary_items do
+      card only_on: :forms do
+        field :body, as: :textarea, update_using: -> { value.upcase }
+      end
+      panel only_on: :show do
+        field :body, as: :textarea
+      end
+    end
+    comment = create :comment
+
+    put "/admin/resources/comments/#{comment.to_param}", params: {comment: {body: "shouting"}}
+
+    expect(comment.reload.body).to eq "SHOUTING"
+  end
+
+  it "writes the fields the form shows when the request's resource leaves out a field the form showed" do
+    Avo::Resources::Comment.with_temporary_items do
+      field :posted_at, as: :date_time, default: -> { Time.current }
+      field :user, as: :belongs_to
+      field :body, as: :textarea
+    end
+    # A per-record field policy: the New form's default shows the field, the request's bare record does not
+    allow_any_instance_of(Avo::Resources::Comment).to receive(:get_field_definitions).and_wrap_original do |original, **options|
+      original.call(**options).reject { |field| field.id == :user && original.receiver.record&.posted_at.blank? }
+    end
+
+    post "/admin/resources/comments", params: {comment: {body: "typed", posted_at: "2026-01-01 10:00:00"}}
+
+    expect(Comment.last.body).to eq "typed"
+  end
+
   it "keeps a polymorphic belongs_to's type when only its id is sent" do
     comment = create :comment, commentable: create(:project)
     other_project = create :project

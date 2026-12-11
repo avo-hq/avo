@@ -328,24 +328,36 @@ module Avo
     end
 
     def permitted_params
-      form = saved_form
-      hidden = form.fields_hidden_on_form
-      # Only an Edit form's proof names a record: a create given `?id=`, or a New form refreshing at `/new`, has none
-      rendered = form.rendered_params(params[:avo_rendered_fields], (params[:id] if @view.edit?))
-
-      form.get_field_definitions
-        .select { |field| field.updatable && (hidden.exclude?(field) || rendered.include?(field.to_permitted_param.to_s)) }
+      saved_form_fields
         .map(&:to_permitted_param)
         .concat(extra_params)
-        .push(@resource.safe_call(:nested_params))
+        .push(saved_form.safe_call(:nested_params))
         .uniq
+    end
+
+    # The fields the saved form shows, as the request's resource declares them, so the save writes a param through the
+    # declaration the form showed. The k-th declaration of an id on one resource is the k-th on the other.
+    def saved_form_fields
+      @saved_form_fields ||= begin
+        hidden = saved_form.fields_hidden_on_form
+        # Only an Edit form's proof names a record: a create given `?id=`, or a New form refreshing at `/new`, has none
+        rendered = saved_form.rendered_params(params[:avo_rendered_fields], (params[:id] if @view.edit?))
+
+        declared = saved_form.get_field_definitions.group_by(&:id)
+        @resource.get_field_definitions.select do |field|
+          shown = declared[field.id]&.shift
+          shown&.updatable && (hidden.exclude?(shown) || rendered.include?(shown.to_permitted_param.to_s))
+        end
+      end
     end
 
     # The resource as the form being saved showed it: a copy on that form's view, read before the record is filled.
     # A create has no form record to read, so it gets a new one with the New form's default values.
     def saved_form
-      record = @view.new? ? @resource.new_record : @record
-      @resource.dup.tap { |form| form.view = @view }.detect_fields.hydrate(record: record)
+      @saved_form ||= begin
+        record = @view.new? ? @resource.new_record : @record
+        @resource.dup.tap { |form| form.view = @view }.detect_fields.hydrate(record: record)
+      end
     end
 
     def extra_params
