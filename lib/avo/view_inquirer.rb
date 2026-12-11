@@ -4,6 +4,7 @@ module Avo
   class ViewInquirer < ActiveSupport::StringInquirer
     DISPLAY_VIEWS = %w[index show].freeze unless defined? DISPLAY_VIEWS
     FORM_VIEWS = %w[new edit create update].freeze unless defined? FORM_VIEWS
+    SUBMITTED_FORMS = {"create" => "new", "update" => "edit"}.freeze unless defined? SUBMITTED_FORMS
 
     def initialize(view)
       super(view.to_s)
@@ -18,6 +19,11 @@ module Avo
 
     def form?
       @form
+    end
+
+    # A create saves the New form and an update the Edit form, so what a form declares can be read on its save
+    def submitted_form
+      SUBMITTED_FORMS.key?(to_s) ? self.class.new(SUBMITTED_FORMS[to_s]) : self
     end
 
     # To avoid breaking changes we allow the comparison with symbols

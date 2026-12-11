@@ -127,6 +127,12 @@ module Avo
 
     private
 
+    # A panel sits on its parent's show or edit page, and the parent may declare it for that page only. No other view
+    # is read from the request: `new` would fill the parent's default values, and an attach saves them.
+    def resource_view
+      params[:view].presence_in(%w[show edit]) || action_name
+    end
+
     def set_reflection
       @reflection = @record.class.try(:reflect_on_association, association_from_params)
 

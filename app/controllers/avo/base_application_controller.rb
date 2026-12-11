@@ -95,9 +95,17 @@ module Avo
     def set_resource
       raise Avo::ResourceNotFoundError.new(resource_name) if resource.nil?
 
-      @resource = resource.new(view: params[:view].presence || action_name.to_s, user: _current_user, params: params)
+      @resource = resource.new(view: resource_view, user: _current_user, params: params)
 
       set_authorization
+    end
+
+    # The view param names the page a panel sits in. A save has no such page, and reading the param there would let
+    # the request pick the view that `fields` and each field's options are read with.
+    def resource_view
+      return action_name if action_name.in?(%w[create update])
+
+      params[:view].presence || action_name
     end
 
     def detect_fields
