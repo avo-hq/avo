@@ -97,6 +97,63 @@ RSpec.describe "Attachments", type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
+  describe "an upload for a field the Edit form disables" do
+    before { sign_in admin_user }
+
+    after { Avo::Resources::Post.restore_items_from_backup }
+
+    def upload_as(attachment_key)
+      upload = build_upload(content: "new", original_filename: "new.txt", content_type: "text/plain")
+
+      post "/admin/avo_api/resources/posts/#{post_record.to_param}/attachments",
+        params: {file: upload, filename: "new.txt", attachment_key:},
+        headers: {"ACCEPT" => "application/json"}
+    end
+
+    it "is refused on a file field, under the attachment the field writes" do
+      Avo::Resources::Post.with_temporary_items { field :hero, as: :file, for_attribute: :cover, disabled: -> { view.edit? } }
+
+      upload_as "cover"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(post_record.reload.cover).not_to be_attached
+    end
+
+    it "is refused on a file field that shares its id with a field of another type" do
+      Avo::Resources::Post.with_temporary_items do
+        field :cover, as: :file, disabled: true
+        field :cover, as: :external_image
+      end
+
+      upload_as "cover"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(post_record.reload.cover).not_to be_attached
+    end
+
+    it "is refused on the attachments of a Trix field" do
+      Avo::Resources::Post.with_temporary_items { field :body, as: :trix, attachment_key: :attachments, disabled: true }
+
+      upload_as "attachments"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(post_record.reload.attachments).not_to be_attached
+    end
+
+    it "is accepted through an enabled Trix field, whatever other fields over its attachments are disabled" do
+      Avo::Resources::Post.with_temporary_items do
+        field :body, as: :trix, attachment_key: :attachments
+        field :name, as: :trix, attachment_key: :attachments, disabled: true
+        field :attachments, as: :files, disabled: true
+      end
+
+      upload_as "attachments"
+
+      expect(response).to have_http_status(:ok)
+      expect(post_record.reload.attachments).to be_attached
+    end
+  end
+
   describe "Trix uploads into Action Text" do
     before { sign_in admin_user }
 
@@ -218,6 +275,43 @@ RSpec.describe "Attachments", type: :request do
       }.to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true).to(false)
 
       expect(post_record.reload.cover).not_to be_attached
+    end
+
+    it "destroys nothing for a field the Edit form disables, whatever a Trix field uploads to it" do
+      Avo::Resources::Post.with_temporary_items do
+        field :body, as: :trix, attachment_key: :attachments
+        field :attachments, as: :files, disabled: true
+      end
+      mine = attach(post_record, :attachments, "mine")
+
+      expect {
+        destroy_attachment(post_record, "attachments", mine.id)
+      }.not_to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true)
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "destroys nothing for the attachments of a Trix field the Edit form disables" do
+      Avo::Resources::Post.with_temporary_items { field :body, as: :trix, attachment_key: :attachments, disabled: true }
+      mine = attach(post_record, :attachments, "mine")
+
+      expect {
+        destroy_attachment(post_record, "attachments", mine.id)
+      }.not_to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true)
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "offers no delete link on the Show page for a field the Edit form disables" do
+      Avo::Resources::Post.with_temporary_items { field :cover, as: :file, disabled: -> { view.edit? } }
+      mine = attach(post_record, :cover, "mine")
+
+      get "/admin/resources/posts/#{post_record.to_param}"
+
+      expect(response.body).to include("mine.txt")
+      expect(response.body).not_to include("active_storage_attachments/cover/#{mine.id}")
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
     end
 
     it "does not destroy the attachment when the delete policy denies it" do

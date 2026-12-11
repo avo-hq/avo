@@ -351,7 +351,11 @@ module Avo
     end
 
     def additional_params
-      @additional_params ||= params[:fields].slice(*@resource.fields_by_param(Array(@attach_fields)).compact.keys)
+      @additional_params ||= begin
+        enabled_fields = Array(@attach_fields).reject(&:is_disabled?)
+
+        params[:fields].slice(*@resource.fields_by_param(enabled_fields).compact.keys)
+      end
     end
 
     def set_attach_fields
@@ -359,11 +363,12 @@ module Avo
         # Attach fields describe the join record, so a belongs_to among them finds its association there
         join_record = @reflection.through_reflection&.klass&.new
 
+        # The attach form's view and resource, so a `disabled:` block reads the same `view` and `resource` on the save
         Avo::FieldsExecutionContext.new(target: @field.attach_fields)
           .detect_fields
           .items_holder
           .items
-          .each { |field| field.hydrate(record: join_record) }
+          .each { |field| field.hydrate(record: join_record, resource: @related_resource, view: @view) }
       end
     end
 

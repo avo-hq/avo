@@ -143,7 +143,7 @@ field :members,
   }
 ```
 
-The extra fields render inside the attach modal and their values persist on the join row. `attach_fields` **only persists on a `:through` association** — a plain `has_many` / `has_one` / HABTM has no join record to write to, so it's a no-op there. It works the same way on `has_one :through` (Avo 4.0.25+). If the through model is polymorphic, add the type as a hidden field: `field :membership_type, as: :hidden, default: "TheType"`.
+The extra fields render inside the attach modal and their values persist on the join row. A `disabled:` attach field is shown and not saved (avo 4.5.13+). `attach_fields` **only persists on a `:through` association** — a plain `has_many` / `has_one` / HABTM has no join record to write to, so it's a no-op there. It works the same way on `has_one :through` (Avo 4.0.25+). If the through model is polymorphic, add the type as a hidden field: `field :membership_type, as: :hidden, default: "TheType"`.
 
 Attach and detach always go through the association itself, so a **scope on the through association is respected**: attaching stamps the scope's attributes on the new join record, and detaching destroys only the join record that association points at, leaving other rows linking the same two records alone.
 

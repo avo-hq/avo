@@ -126,6 +126,42 @@ RSpec.describe "Writing form params", type: :request do
     end
   end
 
+  it "skips an attach field the attach form disables" do
+    Avo::Resources::Team.with_temporary_items do
+      field :team_members, as: :has_many, through: :memberships, attach_fields: -> {
+        field :level, as: :text, disabled: -> { view.new? && resource.present? }
+      }
+    end
+    team = create :team
+    member = create :user
+
+    get "/admin/resources/teams/#{team.to_param}/team_members/new"
+    expect(Capybara.string(response.body)).to have_field("fields[level]", disabled: true)
+
+    post "/admin/resources/teams/#{team.to_param}/team_members", params: {fields: {related_id: member.to_param, level: "admin"}, view: "show"}, as: :turbo_stream
+
+    expect(team.memberships.sole).to have_attributes(user: member, level: nil)
+  ensure
+    Avo::Resources::Team.restore_items_from_backup
+  end
+
+  it "saves an attach field the attach form shows, whatever its visible: block answers" do
+    Avo::Resources::Team.with_temporary_items do
+      field :team_members, as: :has_many, through: :memberships, attach_fields: -> { field :level, as: :text, visible: -> { false } }
+    end
+    team = create :team
+    member = create :user
+
+    get "/admin/resources/teams/#{team.to_param}/team_members/new"
+    expect(Capybara.string(response.body)).to have_field("fields[level]")
+
+    post "/admin/resources/teams/#{team.to_param}/team_members", params: {fields: {related_id: member.to_param, level: "admin"}, view: "show"}, as: :turbo_stream
+
+    expect(team.memberships.sole).to have_attributes(user: member, level: "admin")
+  ensure
+    Avo::Resources::Team.restore_items_from_backup
+  end
+
   it "attaches a record through a panel the parent declares for the page the request names" do
     Avo::Resources::User.with_temporary_items do
       field :posts, as: :has_many if view.show?

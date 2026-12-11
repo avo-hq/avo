@@ -418,8 +418,8 @@ module Avo
       end
 
       def detect_fields
-        self.items_holder = Avo::Resources::Items::Holder.new(parent: self)
         request_view = @view
+        self.items_holder = Avo::Resources::Items::Holder.new(parent: self)
 
         # A save declares the fields of the form it submits, so `disabled: view.edit?` in `fields` holds on the update
         @view = @view&.submitted_form
