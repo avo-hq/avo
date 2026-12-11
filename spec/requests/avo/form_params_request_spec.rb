@@ -93,11 +93,11 @@ RSpec.describe "Writing form params", type: :request do
     member = create :user
 
     get "/admin/resources/teams/#{team.to_param}/team_members/new"
-    expect(Capybara.string(response.body)).to have_field("fields[level]", disabled: true)
+    expect(Capybara.string(response.body)).to have_css("input[name='fields[level]'][disabled]")
 
     post "/admin/resources/teams/#{team.to_param}/team_members", params: {fields: {related_id: member.to_param, level: "admin"}, view: "show"}, as: :turbo_stream
 
-    expect(team.memberships.sole).to have_attributes(user: member, level: nil)
+    expect(team.memberships.to_a).to contain_exactly(have_attributes(user: member, level: nil))
   ensure
     Avo::Resources::Team.restore_items_from_backup
   end
@@ -114,7 +114,7 @@ RSpec.describe "Writing form params", type: :request do
 
     post "/admin/resources/teams/#{team.to_param}/team_members", params: {fields: {related_id: member.to_param, level: "admin"}, view: "show"}, as: :turbo_stream
 
-    expect(team.memberships.sole).to have_attributes(user: member, level: "admin")
+    expect(team.memberships.to_a).to contain_exactly(have_attributes(user: member, level: "admin"))
   ensure
     Avo::Resources::Team.restore_items_from_backup
   end
