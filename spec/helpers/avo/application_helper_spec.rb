@@ -477,4 +477,13 @@ RSpec.describe Avo::ApplicationHelper do
       expect(helper.d(Base64.urlsafe_encode64(packed_object, padding: false))).not_to be_a Pathname
     end
   end
+
+  describe "#avo_edit_field" do
+    it "draws a field on a form when the page's resource was built without a view" do
+      helper.instance_variable_set(:@resource, Avo::Resources::Comment.new(record: Comment.new))
+      form = ActionView::Helpers::FormBuilder.new("comment", Comment.new, helper, {})
+
+      expect(helper.send(:avo_edit_field, :body, as: :textarea, form:)).to include("comment[body]")
+    end
+  end
 end

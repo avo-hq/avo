@@ -229,7 +229,7 @@ end
 - **Computed block fields** show only on Index/Show and can't be `sortable: true`.
 - **`visible:` lambdas see `resource.record == nil` on create** — always safe-navigate (`resource.record&.foo`).
 - **`select` takes exactly one of `options:`, `grouped_options:`, or `enum:`** — never combine them.
-- **Fields an external tool submits must still be declared** on the form views. If a resource tool renders the input, keep the field with `hide_on: :forms` so Avo can parse and save the value.
+- **Fields an external tool submits must still be declared.** If a resource tool renders the input, keep the field with `hide_on: :forms` and draw the input with `avo_edit_field`, so Avo can parse and save the value. A save skips a field its form hides unless the tool drew it that way; a hand-written input for it (`form.text_field`) needs `self.extra_params`.
 - **`badge` vs `status`:** `badge` maps arbitrary values to colored pills (`options:`); `status` is a live indicator with `success_when:`/`loading_when:`/`failed_when:` arrays (everything else → neutral).
 
 ## Report
