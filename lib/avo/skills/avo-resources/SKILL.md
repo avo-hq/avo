@@ -40,7 +40,7 @@ For an existing model, generate the resource directly. **This also auto-generate
 bin/rails generate avo:resource post
 ```
 
-That writes `app/avo/resources/post.rb` and `app/controllers/avo/posts_controller.rb`. If the model already has columns and associations, matching `field` lines are filled in automatically.
+That writes `app/avo/resources/post.rb` and `app/controllers/avo/posts_controller.rb`. If the model already has columns and associations, matching `field` lines are filled in automatically. The resource also carries a commented `self.external_link = -> { main_app.<model>_path(record) }`: uncomment and adjust it rather than adding a second one.
 
 Other generation modes:
 
