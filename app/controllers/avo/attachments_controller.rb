@@ -8,7 +8,7 @@ module Avo
       association_name = BaseResource.valid_attachment_name(@record, params[:attachment_key]) if @record.present?
 
       if association_name
-        return render_upload_unauthorized if disabled_on_edit_form?(association_name, upload: true)
+        return render_upload_unauthorized if upload_refused?(association_name)
         return render_upload_unauthorized unless authorized_to_upload(association_name)
 
         blob = ActiveStorage::Blob.create_and_upload! io: params[:file].to_io, filename: params[:filename]
@@ -32,7 +32,7 @@ module Avo
     def destroy
       if attachment_name.blank?
         flash[:error] = t("avo.failed_to_find_attachment")
-      elsif disabled_on_edit_form?(attachment_name, upload: false) || !authorized_to(:delete)
+      elsif delete_refused?(attachment_name) || !authorized_to(:delete)
         flash[:notice] = t("avo.not_authorized")
       else
         attachment = attachment_to_destroy
@@ -89,15 +89,32 @@ module Avo
       )
     end
 
-    # An upload or a delete changes the record as its Edit form does, so a field that form disables keeps its files.
-    # The request's own fields decide first: the editors that upload to the attachment, or the file fields on a delete.
-    def disabled_on_edit_form?(name, upload:)
-      fields = @resource.class.new(record: @record, view: "edit", user: _current_user, params:).detect_fields.get_fields
+    # An upload changes the record as its Edit form does, so it needs a field that form shows and leaves enabled.
+    # The editors that upload to the attachment decide first, then the file fields that write it.
+    def upload_refused?(name)
+      fields = fields_shown_on(:edit)
       editors = fields.select { |field| field.try(:attachment_key).to_s == name }
-      file_fields = fields.select { |field| file_field?(field) && field.attribute_id.to_s == name }
+      owners = editors.presence || fields.select { |field| file_field?(field) && field.attribute_id.to_s == name }
 
-      owners = upload ? [editors, file_fields] : [file_fields, editors]
-      owners.find(&:any?)&.all?(&:is_disabled?)
+      owners.all?(&:is_disabled?)
+    end
+
+    # A delete comes from a file field's button on the Show page or the Edit form, which `can_delete_file?` shows only
+    # while the Edit form leaves the field enabled. With no such button on either page, nothing offered the delete.
+    def delete_refused?(name)
+      [:show, :edit].none? do |view|
+        fields_shown_on(view).any? do |field|
+          file_field?(field) && field.attribute_id.to_s == name && !field.dup.hydrate(view: :edit).is_disabled?
+        end
+      end
+    end
+
+    # Judged by the walker a save uses to tell which fields its form showed, so both agree on what a page hides
+    def fields_shown_on(view)
+      page = @resource.class.new(record: @record, view:, user: _current_user, params:).detect_fields
+      hidden = page.fields_hidden_on_form
+
+      page.get_field_definitions.select { |field| field.visible? && hidden.exclude?(field) }
     end
 
     def file_field?(field)
