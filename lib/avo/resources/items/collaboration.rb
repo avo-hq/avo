@@ -10,6 +10,9 @@ class Avo::Resources::Items::Collaboration
       instance_variable_set(:"@#{key}", value)
     end
 
+    # The timeline renders only for a saved record, so on the new record form it would leave an empty sidebar column.
+    @show_on_new = false
+
     post_initialize if respond_to?(:post_initialize)
   end
 end
