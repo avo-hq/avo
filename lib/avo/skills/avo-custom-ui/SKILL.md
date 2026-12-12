@@ -323,7 +323,7 @@ bin/rails generate avo:eject --field-components text --view edit
 bin/rails generate avo:eject --controller application_controller
 ```
 
-Prepared-template symbols: `:logo`, `:header`, `:pre_head`, `:head`, `:scripts`, `:sidebar_extra`, `:profile_menu_extra`, plus the override files `:avo_overrides_css`, `:avo_overrides_js`, `:asset_overrides`.
+Prepared-template symbols: `:logo`, `:header`, `:pre_head`, `:head`, `:scripts`, `:sidebar_extra`, `:profile_menu_extra`, `:footer` (the Avo link, copyright, and version below the main content), plus the override files `:avo_overrides_css`, `:avo_overrides_js`, `:asset_overrides`.
 
 **Scope to avoid replacing a component everywhere.** By default an ejected `Avo::Views` / `Avo::Fields` component replaces the original across the whole app. Add `--scope` to nest your copy in its own namespace, then wire it in only where wanted via `self.components` (resource) or the `components:` field option:
 
