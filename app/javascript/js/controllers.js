@@ -2,6 +2,7 @@ import { application } from './application'
 
 import ActionController from './controllers/action_controller'
 import ActionsPickerController from './controllers/actions_picker_controller'
+import AssociationPreviewController from './controllers/association_preview_controller'
 import AttachmentsController from './controllers/attachments_controller'
 import BackToTopController from './controllers/back_to_top_controller'
 import BelongsToFieldController from './controllers/fields/belongs_to_field_controller'
@@ -79,6 +80,7 @@ import TrixFieldController from './controllers/fields/trix_field_controller'
 import UnsavedChangesController from './controllers/unsaved_changes_controller'
 
 application.register('action', ActionController)
+application.register('association-preview', AssociationPreviewController)
 application.register('confirm-dialog', ConfirmDialogController)
 application.register('actions-picker', ActionsPickerController)
 application.register('attachments', AttachmentsController)

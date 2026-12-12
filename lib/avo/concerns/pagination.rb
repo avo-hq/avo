@@ -28,6 +28,13 @@ module Avo
           extra_pagy_params[:keep_filters_panel_open] = "0"
         end
 
+        # Keep an expanded index preview (association_preview) stripped down
+        # when paging through it instead of falling back to the full panel.
+        if params[:association_preview].present?
+          extra_pagy_params[:association_preview] = "true"
+          extra_pagy_params[:view_type] = "table"
+        end
+
         data_turbo_frame = "data-turbo-frame=\"#{CGI.escapeHTML(params[:turbo_frame]) if params[:turbo_frame]}\""
 
         # Perform pagination and fallback to first page on Pagy::RangeError.

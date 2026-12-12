@@ -1,0 +1,20 @@
+<%= index_field_wrapper(**field_wrapper_args, dash_if_blank: false) do %>
+  <% if preview_on_index? %>
+    <button
+      type="button"
+      class="inline-flex cursor-pointer items-center gap-1 text-primary-500 hover:underline"
+      data-controller="association-preview"
+      data-association-preview-target="button"
+      data-association-preview-url-value="<%= @field.preview_frame_url %>"
+      data-association-preview-frame-value="<%= @field.preview_turbo_frame %>"
+      data-action="association-preview#toggle"
+      aria-expanded="false"
+      aria-controls="<%= @field.preview_turbo_frame %>_row"
+      title="<%= @field.plural_name %>">
+      <span><%= @field.preview_count %></span>
+      <%= helpers.svg "tabler/outline/chevron-down", class: "size-4 transition-transform", data: {"association-preview-target": "icon"} %>
+    </button>
+  <% else %>
+    <span class="tabular-nums"><%= preview_count %></span>
+  <% end %>
+<% end %>

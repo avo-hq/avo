@@ -1,6 +1,22 @@
 <% turbo_frame = params[:turbo_frame] unless @index_view_frame.present? && params[:turbo_frame] == @index_view_frame %>
 
 <%= render Avo::TurboFrameWrapperComponent.new(turbo_frame) do %>
+  <% if params[:association_preview].present? %>
+    <%# Expanded has_many preview on an index: records and pagination only, %>
+    <%# no panel header, search, filters, view toggle, or page actions. %>
+    <%= render Avo::ResourceListingComponent.new(
+        resource: @resource,
+        resources: @resources,
+        pagy: @pagy,
+        reflection: @reflection,
+        turbo_frame: params[:turbo_frame],
+        parent_record: @parent_record,
+        parent_resource: @parent_resource,
+        query: @query,
+        actions: [],
+        index_params: @index_params
+      ) %>
+  <% else %>
   <%= render @component.new(
       resource: @resource,
       resources: @resources,
@@ -17,4 +33,5 @@
       query: @query,
       scopes: @scopes
     ) %>
+  <% end %>
 <% end %>

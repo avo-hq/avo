@@ -22,6 +22,9 @@ module Avo
       @parent_resource, @parent_record = @resource, @record
       @resource = @related_resource
 
+      # Index previews (expanded has_many rows) only ever render the table.
+      params[:view_type] = "table" if params[:association_preview].present?
+
       super
     end
 

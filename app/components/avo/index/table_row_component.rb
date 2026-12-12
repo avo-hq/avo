@@ -31,6 +31,23 @@ class Avo::Index::TableRowComponent < Avo::BaseComponent
     Avo.configuration.click_row_to_view_record && can_view?
   end
 
+  # Fields opted into the index preview render an extra row under this one,
+  # holding the (still unfetched) Turbo Frame the count button loads into.
+  def preview_fields
+    @fields.select { |field| field.respond_to?(:preview_on_index?) && field.preview_on_index? && field.preview_count.positive? }
+  rescue
+    []
+  end
+
+  def preview_row_colspan
+    columns = Array(@header_fields).size
+    columns += 1 if @resource.record_selector
+    columns += 1 if @resource.render_row_controls_on_the_left?
+    columns += 1 if @resource.render_row_controls_on_the_right?
+
+    columns
+  end
+
   # The render context for `row_options` blocks. Derived from `@reflection`
   # rather than passed as a prop, matching the precedent in
   # `Avo::Views::ResourceIndexComponent` and `Avo::ResourceComponent`.

@@ -115,6 +115,7 @@ Most options are shared across the association fields; a handful are type-specif
 | `per_page` | Records per page for this association frame (`has_many`, HABTM, `through:`), e.g. `per_page: 24`. Overrides `config.via_per_page`; a `?per_page=` pick or a session-persisted value still wins, capped at the largest page size the picker offers. |
 | `refresh_on_destroy` | `true` reloads the whole parent page after a record is deleted from the association table, instead of only the frame. Use it when parent fields depend on the associated records (a counter, a total). (`has_many`, HABTM, `through:`) |
 | `hide_search_input` / `hide_filter_button` | Hide the search box / filters button on the association table. |
+| `preview_on_index` | Shows the association count on the index (table view only) as a toggle. Clicking it expands a row under the record with a Turbo Frame holding the association table and pagination only (no search, filters, or page actions), fetched on demand. Also accepted as `expandable_on_index`. (`has_many`, HABTM) |
 | `link_to_child_resource` | STI: link rows to the child resource instead of the parent (see [Gotchas](#gotchas)). |
 | `for_attribute` | Point a differently-named field at the same association (declare it twice with different scopes/names). |
 

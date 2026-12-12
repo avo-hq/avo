@@ -36,3 +36,12 @@
     </td>
   <% end %>
 <% end %>
+<% preview_fields.each do |field| %>
+  <tr id="<%= field.preview_turbo_frame %>_row" class="hidden">
+    <td colspan="<%= preview_row_colspan %>">
+      <%= turbo_frame_tag field.preview_turbo_frame, target: :_top, class: "block" do %>
+        <%= render(Avo::LoadingComponent.new(title: field.plural_name)) %>
+      <% end %>
+    </td>
+  </tr>
+<% end %>
