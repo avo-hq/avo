@@ -97,7 +97,7 @@ RSpec.describe "Attachments", type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
-  describe "an upload for a field the Edit form disables" do
+  describe "an upload for a field the Edit form disables or hides" do
     before { sign_in admin_user }
 
     after { Avo::Resources::Post.restore_items_from_backup }
@@ -138,6 +138,24 @@ RSpec.describe "Attachments", type: :request do
 
       expect(response).to have_http_status(:forbidden)
       expect(post_record.reload.attachments).not_to be_attached
+    end
+
+    it "is refused on a file field the Edit form does not show, hidden on its own or with its panel" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover_photo, as: :file, only_on: :show
+        panel "Never shown", visible: -> { false } do
+          field :audio, as: :file
+        end
+      end
+
+      upload_as "cover_photo"
+      expect(response).to have_http_status(:forbidden)
+      upload_as "audio"
+      expect(response).to have_http_status(:forbidden)
+
+      expect(post_record.reload.cover_photo).not_to be_attached
+      expect(post_record.audio).not_to be_attached
     end
 
     it "is accepted through an enabled Trix field, whatever other fields over its attachments are disabled" do
@@ -263,6 +281,49 @@ RSpec.describe "Attachments", type: :request do
 
       expect(response.body).to include("mine.txt")
       expect(response.body).not_to include("active_storage_attachments/cover_photo/#{mine.id}")
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "destroys a file through the delete button of whichever page shows its field" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover_photo, as: :file, only_on: :show
+        field :audio, as: :file, only_on: :edit
+      end
+      cover_photo = attach(post_record, :cover_photo, "cover_photo")
+      audio = attach(post_record, :audio, "audio")
+
+      get "/admin/resources/posts/#{post_record.to_param}"
+      expect(response.body).to include("active_storage_attachments/cover_photo/#{cover_photo.id}")
+      get "/admin/resources/posts/#{post_record.to_param}/edit"
+      expect(response.body).to include("active_storage_attachments/audio/#{audio.id}")
+
+      destroy_attachment(post_record, "cover_photo", cover_photo.id)
+      destroy_attachment(post_record, "audio", audio.id)
+
+      expect(post_record.reload.cover_photo).not_to be_attached
+      expect(post_record.audio).not_to be_attached
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "destroys nothing for a file field no page shows, hidden on its own or with its panel" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover_photo, as: :file, hide_on: [:show, :edit]
+        panel "Never shown", visible: -> { false } do
+          field :audio, as: :file
+        end
+      end
+      cover_photo = attach(post_record, :cover_photo, "cover_photo")
+      audio = attach(post_record, :audio, "audio")
+
+      destroy_attachment(post_record, "cover_photo", cover_photo.id)
+      destroy_attachment(post_record, "audio", audio.id)
+
+      expect(post_record.reload.cover_photo).to be_attached
+      expect(post_record.audio).to be_attached
     ensure
       Avo::Resources::Post.restore_items_from_backup
     end
