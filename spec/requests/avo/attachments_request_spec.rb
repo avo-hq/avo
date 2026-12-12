@@ -345,10 +345,10 @@ RSpec.describe "Attachments", type: :request do
       Avo::Resources::Post.restore_items_from_backup
     end
 
-    it "destroys a file through the delete button of whichever page shows its field" do
+    it "destroys a file through the delete button of whichever page shows its field, under the attachment it writes" do
       Avo::Resources::Post.with_temporary_items do
         field :name
-        field :cover, as: :file, only_on: :show
+        field :hero, as: :file, for_attribute: :cover, only_on: :show
         field :audio, as: :file, only_on: :edit
       end
       cover = attach(post_record, :cover, "cover")

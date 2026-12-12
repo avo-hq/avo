@@ -10,6 +10,6 @@ class Avo::Fields::Common::Files::ControlsComponent < Avo::BaseComponent
   prop :resource
 
   def destroy_path
-    Avo::Services::URIService.parse(@resource.record_path).append_paths("active_storage_attachments", id, @file.id).to_s
+    Avo::Services::URIService.parse(@resource.record_path).append_paths("active_storage_attachments", @field.attribute_id, @file.id).to_s
   end
 end
