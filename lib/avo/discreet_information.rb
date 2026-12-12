@@ -94,7 +94,7 @@ class Avo::DiscreetInformation
     {
       title: Avo::ExecutionContext.new(target: item[:title], **args).handle,
       icon: Avo::ExecutionContext.new(target: item[:icon], **args).handle,
-      url: Avo::ExecutionContext.new(target: item[:url], **args).handle,
+      url: Avo::Services::URIService.linkable(Avo::ExecutionContext.new(target: item[:url], **args).handle),
       target: Avo::ExecutionContext.new(target: item[:target], **args).handle,
       data: Avo::ExecutionContext.new(target: item[:data], **args).handle,
       text: Avo::ExecutionContext.new(target: item[:text], **args).handle,

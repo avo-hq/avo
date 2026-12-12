@@ -112,7 +112,7 @@ Most options are shared across the association fields; a handful are type-specif
 | `nested` | Create/edit the related record inline in the parent form. **Requires the `avo-nested` gem.** `nested: true` = `{ on: :forms }`; `limit:` caps rows on `has_many`/HABTM. |
 | `attach_using` | `:checkbox_list` renders the attach modal as a multi-select checkbox list instead of a single-select dropdown (`has_many`, HABTM). |
 | `discreet_pagination` | Hides pagination chrome when there's only one page. |
-| `per_page` | Records per page for this association frame (`has_many`, HABTM, `through:`), e.g. `per_page: 24`. Overrides `config.via_per_page`; a `?per_page=` pick or a session-persisted value still wins. |
+| `per_page` | Records per page for this association frame (`has_many`, HABTM, `through:`), e.g. `per_page: 24`. Overrides `config.via_per_page`; a `?per_page=` pick or a session-persisted value still wins, capped at the largest page size the picker offers. |
 | `refresh_on_destroy` | `true` reloads the whole parent page after a record is deleted from the association table, instead of only the frame. Use it when parent fields depend on the associated records (a counter, a total). (`has_many`, HABTM, `through:`) |
 | `hide_search_input` / `hide_filter_button` | Hide the search box / filters button on the association table. |
 | `link_to_child_resource` | STI: link rows to the child resource instead of the parent (see [Gotchas](#gotchas)). |
@@ -127,6 +127,7 @@ Most options are shared across the association fields; a handful are type-specif
 | `can_create` | `true`/`false` — show/hide the "create new" link on the form. Overridden by the target resource's `create?` policy (see [Gotchas](#gotchas)). |
 | `allow_via_detaching` | Keeps the field editable when you reached the record *through* that association (which otherwise disables it). |
 | `link_to_record` | `true` makes the Index cell link to the current row's record instead of the associated one. |
+| `link_on_index` | `false` renders the Index cell as plain text with no link (default `true`). Show links are unaffected. |
 
 ### `:through` associations and `attach_fields`
 
@@ -142,7 +143,7 @@ field :members,
   }
 ```
 
-The extra fields render inside the attach modal and their values persist on the join row. `attach_fields` **only persists on a `:through` association** — a plain `has_many` / `has_one` / HABTM has no join record to write to, so it's a no-op there. It works the same way on `has_one :through` (Avo 4.0.25+). If the through model is polymorphic, add the type as a hidden field: `field :membership_type, as: :hidden, default: "TheType"`.
+The extra fields render inside the attach modal and their values persist on the join row. A `disabled:` attach field is shown and not saved (avo 4.5.13+). `attach_fields` **only persists on a `:through` association** — a plain `has_many` / `has_one` / HABTM has no join record to write to, so it's a no-op there. It works the same way on `has_one :through` (Avo 4.0.25+). If the through model is polymorphic, add the type as a hidden field: `field :membership_type, as: :hidden, default: "TheType"`.
 
 Attach and detach always go through the association itself, so a **scope on the through association is respected**: attaching stamps the scope's attributes on the new join record, and detaching destroys only the join record that association points at, leaving other rows linking the same two records alone.
 

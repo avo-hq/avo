@@ -103,6 +103,20 @@ module Avo
         end
       end
 
+      # Asked on a copy of the resource, because a container remembers what it showed
+      def fields_hidden_on_form(hidden: false)
+        items.compact.flat_map do |item|
+          if item.is_field?
+            (hidden || !item.visible_in_view?(view:)) ? [item] : []
+          elsif item.respond_to?(:fields_hidden_on_form)
+            hydrate_item item
+            item.fields_hidden_on_form(hidden: hidden || !shown_on_form?(item))
+          else
+            []
+          end
+        end
+      end
+
       def get_preview_fields
         get_field_definitions.select do |field|
           field.visible_in_view?(view: :preview)
@@ -303,6 +317,11 @@ module Avo
           .select do |item|
             !item.is_a?(Avo::Resources::Items::Sidebar)
           end.compact
+      end
+
+      # A panel renders its sidebar whatever the sidebar's own options say, so a sidebar is not among the visible items
+      def shown_on_form?(item)
+        item.is_sidebar? || visible_items.include?(item)
       end
 
       def set_target_to_top(fields)

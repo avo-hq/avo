@@ -6,7 +6,13 @@ module Generators
       source_root File.expand_path("templates", __dir__)
 
       namespace "avo:field"
-      desc "Add a custom Avo field to your project."
+      desc <<~DESC
+        Description:
+            Add a custom Avo field to your project.
+
+        Docs:
+            https://docs.avohq.io/4.0/custom-fields.html
+      DESC
 
       class_option "field-template", type: :string, required: false
 

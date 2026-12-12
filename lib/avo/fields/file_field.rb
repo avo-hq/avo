@@ -22,6 +22,15 @@ module Avo
         @key = args[:key]
       end
 
+      # The form draws no upload input when the upload policy refuses, so a save does not attach a file either
+      def updatable
+        super && upload_authorized?(record)
+      end
+
+      def upload_authorized?(record)
+        resource.authorization.authorize_action("upload_#{id}?", record:, raise_exception: false)
+      end
+
       # Images open in an in-page lightbox on the Show view unless the field opts
       # out with `lightbox: false`. Forms keep their thumbnails plain.
       def lightbox?

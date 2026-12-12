@@ -39,7 +39,7 @@ RSpec.describe "Resource callouts", type: :request do
       expect(callouts.first["class"]).to include("callout--warning")
       expect(callouts.first.at_css(".callout__title").text).to eq("Heads up")
       expect(callouts.first.at_css(".callout__body").text).to eq("Projects sync every night.")
-      expect(callouts.first.at_css(".callout__body").ancestors("form")).to be_empty
+      expect(Nokogiri::HTML(response.body).at_css("main .callouts, main .panel, main form")["class"]).to eq("callouts")
     end
   end
 
@@ -137,6 +137,26 @@ RSpec.describe "Resource callouts", type: :request do
 
     expect(callouts.first["class"]).to eq("callout project-callout")
     expect(callouts.first.text).to eq("success: Done / Review launch / Review launch")
+  end
+
+  it "hands a component that is not a callout the resolved options as keywords" do
+    stub_const("PlainNoticeComponent", Class.new(ViewComponent::Base) do
+      def initialize(title:, **options)
+        @title = title
+        @options = options
+      end
+
+      def call
+        tag.div(@title, class: "plain-notice", data: {options: @options.keys.sort.join(" ")})
+      end
+    end)
+    Avo::Resources::Project.callouts = [{title: "Plain", component: "PlainNoticeComponent"}]
+
+    get "/admin/resources/projects"
+
+    notice = Nokogiri::HTML(response.body).at_css(".callouts > .plain-notice")
+    expect(notice.text).to eq("Plain")
+    expect(notice["data-options"]).to eq("body icon resource target type url")
   end
 
   it "keeps the resource's callouts off association and array panels" do

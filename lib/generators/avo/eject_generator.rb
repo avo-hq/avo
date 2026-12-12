@@ -3,6 +3,40 @@ require_relative "base_generator"
 module Generators
   module Avo
     class EjectGenerator < BaseGenerator
+      EXAMPLES = <<~EXAMPLES
+        Partials:
+          bin/rails generate avo:eject --partial :logo
+          bin/rails generate avo:eject --partial app/views/layouts/avo/application.html.erb
+          bin/rails generate avo:eject --partial :avo_overrides_css   # app/assets/stylesheets/avo-overrides.css
+          bin/rails generate avo:eject --partial :avo_overrides_js    # app/assets/javascripts/avo-overrides.js
+          bin/rails generate avo:eject --partial :asset_overrides     # both of the above
+
+        Components:
+          bin/rails generate avo:eject --component Avo::Index::TableRowComponent
+          bin/rails generate avo:eject --component avo/index/table_row_component
+          bin/rails generate avo:eject --component Avo::Views::ResourceIndexComponent --scope users
+
+        Field components:
+          bin/rails generate avo:eject --field-components trix
+          bin/rails generate avo:eject --field-components trix --scope users
+          bin/rails generate avo:eject --field-components text --scope users --view edit
+
+        Controllers:
+          bin/rails generate avo:eject --controller application_controller
+      EXAMPLES
+
+      DOCS_URL = "https://docs.avohq.io/4.0/eject-views.html"
+
+      desc <<~DESC
+        Description:
+            Copy an Avo partial, component, or controller into your app so you can customize it.
+
+        Examples:
+        #{EXAMPLES.indent(4)}
+        Docs:
+            #{DOCS_URL}
+      DESC
+
       class_option :partial,
         desc: "The partial to eject. Example: ':logo', 'app/views/layouts/avo/application.html.erb'",
         type: :string,
@@ -64,20 +98,7 @@ module Generators
         elsif options["field-components"].present?
           eject_field_components
         else
-          say "Please specify a partial or a component to eject.\n" \
-              "Examples: rails g avo:eject --partial :logo\n" \
-              "          rails g avo:eject --partial app/views/layouts/avo/application.html.erb\n" \
-              "          rails g avo:eject --partial :avo_overrides_css   # app/assets/stylesheets/avo-overrides.css\n" \
-              "          rails g avo:eject --partial :avo_overrides_js    # app/assets/javascripts/avo-overrides.js\n" \
-              "          rails g avo:eject --partial :asset_overrides     # both of the above\n" \
-              "          rails g avo:eject --component Avo::Index::TableRowComponent\n" \
-              "          rails g avo:eject --component avo/index/table_row_component\n" \
-              "          rails g avo:eject --controller application_controller\n" \
-              "          rails g avo:eject --field-components trix\n" \
-              "          rails g avo:eject --field-components trix --scope users\n" \
-              "          rails g avo:eject --field-components text --scope users --view edit\n" \
-              "          rails g avo:eject --component Avo::Views::ResourceIndexComponent --scope users\n" \
-              "          rails g avo:eject --component avo/views/resource_index_component --scope users", :yellow
+          say "Please specify a partial, component, field components, or controller to eject.\n\n#{EXAMPLES}\nDocs: #{DOCS_URL}", :yellow
         end
       end
 
