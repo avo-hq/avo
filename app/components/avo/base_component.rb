@@ -92,13 +92,6 @@ class Avo::BaseComponent < ViewComponent::Base
     nil
   end
 
-  # Get the resource for the resource using the klass attribute so we get the namespace too
-  def reflection_parent_resource
-    Avo.resource_manager.get_resource_by_model_class(@reflection.active_record.to_s)
-  rescue
-    nil
-  end
-
   def parent_or_child_resource
     return @resource unless link_to_child_resource_is_enabled?
     return @resource if @resource.record.class.base_class == @resource.record.class
