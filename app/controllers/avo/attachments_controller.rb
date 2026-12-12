@@ -99,14 +99,15 @@ module Avo
       owners.all?(&:is_disabled?)
     end
 
-    # A delete comes from a file field's button on the Show page or the Edit form, which `can_delete_file?` shows only
-    # while the Edit form leaves the field enabled. With no such button on either page, nothing offered the delete.
+    # A delete comes from a file field's button on the Show page or the Edit form, drawn while the Edit form leaves
+    # that field enabled. A field the Edit form disables keeps its files, even if the Show page declares it again.
     def delete_refused?(name)
-      [:show, :edit].none? do |view|
-        fields_shown_on(view).any? do |field|
-          file_field?(field) && field.attribute_id.to_s == name && !field.dup.hydrate(view: :edit).is_disabled?
-        end
+      on_edit, on_show = [:edit, :show].map do |view|
+        fields_shown_on(view).select { |field| file_field?(field) && field.attribute_id.to_s == name }
       end
+      return true if on_edit.any? && on_edit.all?(&:is_disabled?)
+
+      (on_show + on_edit).all? { |field| field.dup.hydrate(view: :edit).is_disabled? }
     end
 
     # Judged by the walker a save uses to tell which fields its form showed, so both agree on what a page hides

@@ -295,6 +295,19 @@ RSpec.describe "Attachments", type: :request do
       expect(post_record.reload.cover).not_to be_attached
     end
 
+    it "destroys nothing for a field the Edit form disables, though the Show page declares it again" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover, as: :file, only_on: :show
+        field :cover, as: :file, only_on: :edit, disabled: true
+      end
+      mine = attach(post_record, :cover, "mine")
+
+      destroy_attachment(post_record, "cover", mine.id)
+
+      expect(post_record.reload.cover).to be_attached
+    end
+
     it "destroys nothing for a field the Edit form disables, whatever a Trix field uploads to it" do
       Avo::Resources::Post.with_temporary_items do
         field :body, as: :trix, attachment_key: :attachments
