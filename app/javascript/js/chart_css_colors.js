@@ -7,11 +7,21 @@ const cssColor = (index) => getComputedStyle(document.documentElement).getProper
 // A pie colors per slice (an array); a line, bar or area colors per series, by dataset index. Chartkick fills bars and
 // areas with the series color at an alpha, so a theme color keeps that alpha.
 const COLOR_KEYS = ['backgroundColor', 'borderColor', 'pointBackgroundColor', 'pointHoverBackgroundColor']
+// A canvas context serializes rgb(), short hex and named colors as #rrggbb.
+const context = document.createElement('canvas').getContext('2d')
+const toHex = (color) => {
+  context.fillStyle = color
+
+  return context.fillStyle
+}
 const recolor = (original, slot) => {
-  const color = cssColor(slot)
+  const cssValue = cssColor(slot)
   const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(original)?.[1]
-  if (!color) return original
-  if (!alpha || !/^#[0-9a-f]{6}$/i.test(color)) return color
+  if (!cssValue) return original
+  const color = toHex(cssValue)
+  if (!alpha) return color
+  // Wide-gamut colors (oklch, lab) come back as written, so add the alpha in their own slash syntax.
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return color.includes('/') ? color : color.replace(/\)$/, ` / ${alpha})`)
 
   return color + Math.round(alpha * 255).toString(16).padStart(2, '0')
 }

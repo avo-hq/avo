@@ -52,7 +52,7 @@ RSpec.describe "Themes", type: :system do
 
     expect(page.evaluate_script(first_slice)).to eq Avo.configuration.appearance.chart_colors.first
     page.execute_script("document.documentElement.classList.add('avo-theme-midnight')")
-    expect(page.evaluate_script(first_slice)).to eq token("--chart-color-1", selector: "html")
+    expect(page.evaluate_script(first_slice)).to eq token("--chart-color-1", selector: "html").downcase
   end
 
   it "recolors each line chart series, stroke included, from the theme's --chart-color-* variables" do
@@ -65,7 +65,20 @@ RSpec.describe "Themes", type: :system do
 
     expect(page.evaluate_script(strokes)).to eq ["#111111", "#222222"]
     page.execute_script("document.documentElement.classList.add('avo-theme-midnight')")
-    expect(page.evaluate_script(strokes)).to eq [token("--chart-color-1", selector: "html"), token("--chart-color-2", selector: "html")]
+    expect(page.evaluate_script(strokes)).to eq [token("--chart-color-1", selector: "html").downcase, token("--chart-color-2", selector: "html").downcase]
+  end
+
+  it "keeps an area chart's translucent fill when the theme color is not a six-digit hex" do
+    page.execute_script(<<~JS)
+      document.documentElement.style.setProperty("--chart-color-1", "rgb(10, 200, 30)")
+      document.documentElement.style.setProperty("--chart-color-2", "oklch(70% 0.1 200)")
+      const el = Object.assign(document.createElement("div"), {id: "area-chart", style: "height: 200px"})
+      document.body.append(el)
+      new Chartkick.AreaChart("area-chart", [{name: "a", data: [[1, 1], [2, 2]]}, {name: "b", data: [[1, 2], [2, 1]]}])
+    JS
+    fills = "Chartkick.charts['area-chart'].getChartObject().data.datasets.map((dataset) => dataset.backgroundColor)"
+
+    expect(page.evaluate_script(fills)).to eq ["#0ac81e80", "oklch(0.7 0.1 200 / 0.5)"]
   end
 
   it "applies a theme, forces its scheme, and remembers the pick" do
