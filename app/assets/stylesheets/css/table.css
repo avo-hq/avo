@@ -39,9 +39,19 @@
     }
   }
 
+  /* :where keeps zebra at one class so the hover, selected and ghost rules below still win on even rows. */
+  &:where(:nth-child(even)) {
+    background: var(--color-row-bg-even, var(--color-row-bg));
+  }
+
   &:hover {
     background: var(--color-row-bg-hover);
   }
+}
+
+/* The separators between rows only; the first row's top border and the side borders frame the table. */
+.table-row + .table-row > td {
+  border-top-color: var(--color-row-border, var(--color-tertiary));
 }
 
 .shift-pressed {
@@ -79,4 +89,10 @@ table[role="grid"] {
 .card:has(table[role="grid"]:focus-visible) {
   outline: var(--focus-outline);
   outline-offset: var(--focus-outline-offset);
+}
+
+/* Tracking lives here, not in the markup, so a theme's --label-letter-spacing can override it. */
+.table-header__label {
+  letter-spacing: var(--label-letter-spacing, -0.025em);
+  text-transform: var(--label-text-transform, none);
 }

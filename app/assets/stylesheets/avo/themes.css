@@ -1,0 +1,1099 @@
+/* Avo's built-in themes. One class-scoped block per theme, inside @layer base
+   so a configured brand (also @layer base, rendered earlier) loses to a picked
+   theme and, for the one theme that leaves them open (Paper), a user's
+   neutral/accent pick (@layer components) still wins on top.
+
+   Each theme is drawn for one scheme and Avo forces that scheme on <html>
+   while it is active, so no block here has a .dark twin. Every block sets
+   its own foundations (background, primary, ...) rather than leaning on the
+   :root/.dark derivations, because the picker's preview tile carries the
+   theme class on a page that may be in the other scheme.
+
+   Four of the light themes keep a light navbar. The dark navbar is Paper's
+   choice, not a rule: a theme sets --color-navbar-background and the
+   --color-navbar-content/-control-* tokens to whatever reads well.
+
+   See lib/avo/builtin_themes.rb for the classes and NOTICE for palette
+   attributions. Paper has no block: the defaults in css/variables.css are
+   Paper. */
+
+/* One request for every theme's fonts: browsers fetch a font file only when text uses that family. */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&family=Redaction+50&family=Brygada+1918:wght@500..600&family=Public+Sans:wght@400..700&family=Manrope:wght@400..700&family=Unbounded:wght@500..700&family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=Nunito+Sans:wght@400..700&family=Archivo:wght@400..700&family=Schibsted+Grotesk:wght@400..700&family=Petrona:wght@500..700&family=Hanken+Grotesk:wght@400..700&family=Besley:wght@400..700&family=Albert+Sans:wght@400..700&family=Syne:wght@600..700&family=Host+Grotesk:wght@400..700&family=Fira+Code:wght@500..700&family=Fira+Sans:wght@400;500;600;700&family=Sora:wght@600..700&family=Red+Hat+Text:wght@400..700&family=JetBrains+Mono:wght@500..700&family=Onest:wght@400..700&family=Spline+Sans+Mono:wght@500..600&family=Atkinson+Hyperlegible+Next:wght@400..700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Chivo+Mono:wght@500..600&family=Chivo:wght@400..700&family=Overpass+Mono:wght@500..700&family=Karla:wght@400..700&family=Hubot+Sans:wght@500..700&family=Mona+Sans:wght@400..700&family=Martian+Mono:wght@500..600&family=Golos+Text:wght@400..700&family=Fredoka:wght@500..600&family=Rubik:wght@400..700&family=Quicksand:wght@600..700&family=Mulish:wght@400..700&family=M+PLUS+1+Code:wght@500..600&family=M+PLUS+1:wght@400..700&family=Chakra+Petch:wght@500;700&family=Wix+Madefor+Text:wght@400..700&display=swap");
+
+@layer base {
+  /* Redaction 50. Ink on faintly warm file paper under a black redaction bar; links in blue-black ink
+     rather than stock blue. Archivo, a grotesque with lining figures, keeps small text and tables crisp. */
+  .avo-theme-redaction {
+    --font-heading: "Redaction 50", Georgia, serif;
+    --font-sans: Archivo, ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: oklch(99.7% 0.003 85);
+    --color-avo-neutral-50: oklch(98.4% 0.006 85);
+    --color-avo-neutral-100: oklch(97.1% 0.007 85);
+    --color-avo-neutral-200: oklch(92.6% 0.008 85);
+    --color-avo-neutral-300: oklch(75.7% 0.006 85);
+    --color-avo-neutral-400: oklch(62.7% 0.005 85);
+    --color-avo-neutral-500: oklch(52.5% 0.004 85);
+    --color-avo-neutral-600: oklch(47.8% 0 89.88);
+    --color-avo-neutral-700: oklch(42.8% 0 89.88);
+    --color-avo-neutral-800: oklch(36% 0 89.88);
+    --color-avo-neutral-900: oklch(26% 0 89.88);
+    --color-avo-neutral-950: oklch(19% 0 89.88);
+    --color-brand-neutral-400: oklch(62.7% 0.005 85);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-white);
+    --color-accent: oklch(21% 0 89.88);
+    --color-accent-content: oklch(19% 0 89.88);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(21% 0 89.88);
+    --color-info: oklch(52% 0.12 262);
+    --color-info-content: oklch(42% 0.1 264);
+    --color-navbar-background: oklch(17% 0 89.88);
+    --color-navbar-content: oklch(84% 0.006 85);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(23% 0 89.88);
+    --color-navbar-control-background-hover: oklch(28% 0 89.88);
+    --color-navbar-control-border: oklch(33% 0 89.88);
+    --color-navbar-control-content: oklch(97% 0.006 85);
+    --color-navbar-control-muted: oklch(74% 0.006 85);
+    --color-navbar-active-background: oklch(36% 0 89.88);
+    --color-navbar-active-content: var(--color-white);
+    /* The stock blue is the one color on a black-and-paper page; the mark goes paper-white like the bar's ink. */
+    --color-navbar-logo: oklch(97% 0.006 85);
+    /* The black bar runs on down the sidebar, framing the page in one L; the sidebar reads in the navbar's ink. */
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-border);
+    --sidebar-icon-tint-lift: 30%;
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
+  }
+
+  /* A magazine page: Didone headlines over Schibsted Grotesk, a newsroom grotesque with tabular figures.
+     Playfair defaults to old-style figures, so lining ones keep ids and dates in titles level. */
+  .avo-theme-playfair_display {
+    --font-heading: "Playfair Display", Georgia, serif;
+    --font-description: var(--font-heading);
+    --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: lining-nums;
+    --color-avo-neutral-25: oklch(99.71% 0 89.88);
+    --color-avo-neutral-50: oklch(98.51% 0 89.88);
+    --color-avo-neutral-100: oklch(97.31% 0 89.88);
+    --color-avo-neutral-200: oklch(92.8% 0 89.88);
+    --color-avo-neutral-300: oklch(75.72% 0 89.88);
+    --color-avo-neutral-400: oklch(62.68% 0 89.88);
+    --color-avo-neutral-500: oklch(53.48% 0 89.88);
+    --color-avo-neutral-600: oklch(47.84% 0 89.88);
+    --color-avo-neutral-700: oklch(42.76% 0 89.88);
+    --color-avo-neutral-800: oklch(39.04% 0 89.88);
+    --color-avo-neutral-900: oklch(27.68% 0 89.88);
+    --color-avo-neutral-950: oklch(20.46% 0 89.88);
+    --color-brand-neutral-400: var(--color-avo-neutral-400);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-white);
+    --color-navbar-background: var(--color-avo-neutral-900);
+    /* A masthead in white, as a magazine prints it; the stock blue was the only color in the bar. */
+    --color-navbar-logo: var(--color-white);
+    --color-accent: var(--color-avo-neutral-800);
+    --color-accent-content: var(--color-avo-neutral-950);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: var(--color-accent);
+    --color-info: oklch(55% 0.1 245);
+    --color-info-content: oklch(45% 0.09 248);
+    --color-navbar-control-muted: oklch(78% 0 89.88);
+  }
+
+  /* Coastal. Light, with a sand navbar: content and controls take the theme's own ink.
+     The lightest steps carry less chroma than the rest, so the sidebar reads as sand rather than peach. */
+  .avo-theme-coastal {
+    --color-avo-neutral-25: oklch(99.7% 0.008 82);
+    --color-avo-neutral-50: oklch(98.5% 0.012 82);
+    --color-avo-neutral-100: oklch(97.3% 0.014 82);
+    --color-avo-neutral-200: oklch(92.8% 0.016 82);
+    --color-avo-neutral-300: oklch(75.7% 0.018 80);
+    --color-avo-neutral-400: oklch(62.7% 0.018 80);
+    --color-avo-neutral-500: oklch(51% 0.018 80);
+    --color-avo-neutral-600: oklch(47.8% 0.04 225);
+    --color-avo-neutral-700: oklch(42.8% 0.04 225);
+    --color-avo-neutral-800: oklch(39.0% 0.04 225);
+    --color-avo-neutral-900: oklch(27.7% 0.04 225);
+    --color-avo-neutral-950: oklch(20.5% 0.04 225);
+    --color-brand-neutral-400: oklch(62.7% 0.018 80);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-white);
+    --color-accent: oklch(53% 0.1 195);
+    --color-accent-content: oklch(45% 0.09 200);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(53% 0.1 195);
+    --color-navbar-background: var(--color-avo-neutral-200);
+    --color-navbar-content: var(--color-avo-neutral-700);
+    --color-navbar-content-hover: var(--color-avo-neutral-950);
+    --color-navbar-control-background: var(--color-avo-neutral-50);
+    --color-navbar-control-background-hover: var(--color-avo-neutral-100);
+    --color-navbar-control-border: var(--color-avo-neutral-300);
+    --color-navbar-control-content: var(--color-avo-neutral-950);
+    --color-navbar-control-muted: var(--color-avo-neutral-500);
+    --color-navbar-active-background: var(--color-avo-neutral-300);
+    --color-navbar-active-content: var(--color-avo-neutral-950);
+    /* Sea-glass teal on sand: the stock blue was a second, unrelated accent. */
+    --color-navbar-logo: var(--color-accent);
+    --color-info: oklch(57% 0.12 228);
+    --color-info-content: oklch(50% 0.12 230);
+    /* Brygada 1918, a revived 1918 print serif, gives headings a weathered voice with lining figures; Public Sans keeps
+       small UI text open. */
+    --font-heading: "Brygada 1918", Georgia, serif;
+    --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Rose. Light, blush surfaces under a deep wine navbar. Petrona, a warm text serif, gives headings a florist's
+     voice; Hanken Grotesk keeps small UI text open and its figures lining for tables. */
+  .avo-theme-rose {
+    --font-heading: Petrona, Georgia, serif;
+    --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: oklch(99.7% 0.014 355);
+    --color-avo-neutral-50: oklch(98.5% 0.014 355);
+    --color-avo-neutral-100: oklch(97.3% 0.014 355);
+    --color-avo-neutral-200: oklch(92.8% 0.014 355);
+    --color-avo-neutral-300: oklch(75.7% 0.014 355);
+    --color-avo-neutral-400: oklch(62.7% 0.014 355);
+    --color-avo-neutral-500: oklch(50.5% 0.014 355);
+    --color-avo-neutral-600: oklch(47.8% 0.03 350);
+    --color-avo-neutral-700: oklch(42.8% 0.03 350);
+    --color-avo-neutral-800: oklch(39.0% 0.03 350);
+    --color-avo-neutral-900: oklch(27.7% 0.03 350);
+    --color-avo-neutral-950: oklch(20.5% 0.03 350);
+    --color-brand-neutral-400: oklch(62.7% 0.014 355);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-white);
+    /* Hue 5 sits pinker than the danger red, so an accent button and Delete stay apart side by side. */
+    --color-accent: oklch(56% 0.2 5);
+    --color-accent-content: oklch(48% 0.19 5);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(56% 0.2 5);
+    --color-info: oklch(58% 0.12 295);
+    --color-info-content: oklch(47% 0.13 295);
+    --color-navbar-background: oklch(29% 0.075 0);
+    --color-navbar-content: oklch(86% 0.035 355);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(35% 0.075 0);
+    --color-navbar-control-background-hover: oklch(40% 0.08 0);
+    --color-navbar-control-border: oklch(44% 0.075 0);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(80% 0.04 355);
+    --color-navbar-active-background: oklch(42% 0.09 5);
+    --color-navbar-active-content: var(--color-white);
+    /* Blush on wine instead of the stock blue, which fought the navbar. */
+    --color-navbar-logo: oklch(86% 0.06 355);
+  }
+
+  /* Sunset. Light, a dusk-violet navbar over blush paper, a magenta accent and an amber glow at the foot of the page.
+     Besley, a warm Clarendon serif, gives headings a late-afternoon voice; Albert Sans keeps small text crisp. */
+  .avo-theme-sunset {
+    --color-avo-neutral-25: oklch(99.7% 0.006 340);
+    --color-avo-neutral-50: oklch(98.6% 0.01 335);
+    --color-avo-neutral-100: oklch(97.2% 0.013 330);
+    --color-avo-neutral-200: oklch(92.8% 0.016 325);
+    --color-avo-neutral-300: oklch(75.7% 0.02 320);
+    --color-avo-neutral-400: oklch(62.7% 0.025 315);
+    --color-avo-neutral-500: oklch(51% 0.03 312);
+    --color-avo-neutral-600: oklch(46% 0.055 305);
+    --color-avo-neutral-700: oklch(42% 0.055 305);
+    --color-avo-neutral-800: oklch(37% 0.055 305);
+    --color-avo-neutral-900: oklch(27.7% 0.055 305);
+    --color-avo-neutral-950: oklch(20.5% 0.055 305);
+    --color-brand-neutral-400: oklch(62.7% 0.025 315);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-white);
+    --color-accent: oklch(57% 0.22 352);
+    --color-accent-content: oklch(50% 0.21 352);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(57% 0.22 352);
+    /* Links read info-content: a dusk violet that sits beside the magenta instead of stock blue. */
+    --color-info: oklch(60% 0.15 292);
+    --color-info-content: oklch(48% 0.17 292);
+    --color-success-content: oklch(49% 0.12 155);
+    --color-warning: oklch(72% 0.17 55);
+    --color-warning-content: oklch(53% 0.15 48);
+    --color-navbar-background: oklch(27% 0.09 305);
+    --color-navbar-content: oklch(87% 0.04 320);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(33% 0.095 305);
+    --color-navbar-control-background-hover: oklch(37% 0.1 307);
+    --color-navbar-control-border: oklch(52% 0.1 312);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(84% 0.045 320);
+    --color-navbar-active-background: oklch(45% 0.15 340);
+    --color-navbar-active-content: var(--color-white);
+    /* The mark takes the amber of the horizon glow; the stock blue fought the dusk violet. */
+    --color-navbar-logo: oklch(80% 0.12 55);
+    /* The dusk sky runs on down the sidebar, framing the page. Chips take the control hover; the border would glare. */
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-background-hover);
+    --sidebar-icon-tint-lift: 30%;
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
+    /* A low horizon glow; at the top it would show as a band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-warning) 9%, transparent), transparent 16rem);
+    --font-heading: Besley, Georgia, serif;
+    --font-sans: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Avocado. Light, a skin-green navbar over buttery flesh; the dark steps turn pit-brown so text reads warm.
+     Bricolage Grotesque gives headings a friendly voice; Nunito Sans keeps small text open and figures lining. */
+  .avo-theme-avocado {
+    --color-avo-neutral-25: oklch(99.6% 0.012 108);
+    --color-avo-neutral-50: oklch(98% 0.022 110);
+    --color-avo-neutral-100: oklch(96.3% 0.028 112);
+    --color-avo-neutral-200: oklch(92% 0.034 115);
+    --color-avo-neutral-300: oklch(76% 0.03 105);
+    --color-avo-neutral-400: oklch(63% 0.03 85);
+    --color-avo-neutral-500: oklch(50% 0.05 62);
+    --color-avo-neutral-600: oklch(45% 0.055 58);
+    --color-avo-neutral-700: oklch(40% 0.058 55);
+    --color-avo-neutral-800: oklch(35% 0.055 52);
+    --color-avo-neutral-900: oklch(27% 0.04 50);
+    --color-avo-neutral-950: oklch(21% 0.035 50);
+    --color-brand-neutral-400: oklch(63% 0.03 85);
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-avo-neutral-25);
+    --color-accent: oklch(49% 0.13 140);
+    --color-accent-content: oklch(44% 0.12 142);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(49% 0.13 140);
+    --color-navbar-background: oklch(31% 0.07 148);
+    --color-navbar-content: oklch(90% 0.05 115);
+    --color-navbar-content-hover: oklch(98% 0.03 110);
+    --color-navbar-control-background: oklch(36% 0.07 148);
+    --color-navbar-control-background-hover: oklch(40% 0.075 148);
+    --color-navbar-control-border: oklch(44% 0.07 145);
+    --color-navbar-control-content: oklch(97% 0.02 110);
+    --color-navbar-control-muted: oklch(82% 0.05 120);
+    --color-navbar-active-background: oklch(88% 0.11 118);
+    --color-navbar-active-content: oklch(25% 0.04 55);
+    /* The mark is the flesh on the skin, the same yellow-green as the active navbar item. */
+    --color-navbar-logo: var(--color-navbar-active-background);
+    /* The skin wraps the flesh: the navbar runs on down the sidebar, and the sidebar reads in the navbar's ink. */
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-border);
+    --sidebar-icon-tint-lift: 30%;
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
+    --color-success: oklch(52% 0.13 155);
+    --color-success-content: oklch(45% 0.12 155);
+    --color-info: oklch(54% 0.09 200);
+    --color-info-content: oklch(47% 0.085 205);
+    --color-warning: oklch(70% 0.14 70);
+    --color-warning-content: oklch(50% 0.11 60);
+    --color-danger: oklch(56% 0.19 28);
+    --color-danger-content: oklch(49% 0.17 28);
+    --focus-outline-color: oklch(58% 0.14 138);
+    --font-heading: "Bricolage Grotesque", "Nunito Sans", ui-sans-serif, sans-serif;
+    --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+
+  /* Midnight. Dark, an ink-blue night with an indigo accent; links and focus glow periwinkle, not stock blue.
+     Syne's wide, sharp capitals give headings a late-hour voice; Host Grotesk keeps small text open, digits tabular. */
+  .avo-theme-midnight {
+    --color-avo-neutral-25: oklch(99.7% 0.01 265);
+    --color-avo-neutral-50: oklch(98.5% 0.01 265);
+    --color-avo-neutral-100: oklch(97.3% 0.01 265);
+    --color-avo-neutral-200: oklch(92.8% 0.01 265);
+    --color-avo-neutral-300: oklch(75.7% 0.01 265);
+    --color-avo-neutral-400: oklch(62.7% 0.01 265);
+    --color-avo-neutral-500: oklch(53.5% 0.01 265);
+    --color-avo-neutral-600: oklch(51% 0.05 268);
+    --color-avo-neutral-700: oklch(44% 0.05 267);
+    --color-avo-neutral-800: oklch(34% 0.05 266);
+    --color-avo-neutral-900: oklch(25.5% 0.05 265);
+    --color-avo-neutral-950: oklch(18.5% 0.05 265);
+    --color-brand-neutral-400: oklch(62.7% 0.01 265);
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: var(--color-white);
+    --color-content-secondary: oklch(83% 0.025 268);
+    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-accent: oklch(75% 0.14 275);
+    --color-accent-content: oklch(81% 0.11 275);
+    --color-accent-foreground: oklch(17% 0.05 270);
+    --color-brand-accent: oklch(75% 0.14 275);
+    --color-info: oklch(72% 0.13 265);
+    --color-info-content: oklch(80% 0.1 272);
+    --color-danger-content: oklch(72% 0.16 22);
+    --color-navbar-background: oklch(14% 0.04 265);
+    --color-navbar-content: oklch(84% 0.03 270);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(22% 0.05 268);
+    --color-navbar-control-background-hover: oklch(26% 0.055 270);
+    --color-navbar-control-border: oklch(42% 0.07 272);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(80% 0.04 270);
+    --color-navbar-active-background: oklch(30% 0.08 275);
+    --color-navbar-active-content: var(--color-white);
+    /* Indigo light low on the horizon; at the top it would show as a band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 6%, transparent), transparent 18rem);
+    --font-heading: Syne, "Host Grotesk", ui-sans-serif, sans-serif;
+    --font-sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --chart-color-1: #95A5FF;
+    --chart-color-2: #5CD0EA;
+    --chart-color-3: #F0BA59;
+    --chart-color-4: #F2798F;
+    --chart-color-5: #69D6AA;
+    --chart-color-6: #A87EEB;
+    --chart-color-7: #95A5FF;
+    --chart-color-8: #5CD0EA;
+    --chart-color-9: #F0BA59;
+    --chart-color-10: #F2798F;
+  }
+
+  /* Neon Shore. Dark, a plum navbar over palm-night violets. Pink is the one accent; teal and orange stay signals.
+     Unbounded's wide letters carry the neon-sign voice in headings; Manrope keeps small text open and its figures lining. */
+  .avo-theme-neon_shore {
+    --color-avo-neutral-25: oklch(98.5% 0.008 320);
+    --color-avo-neutral-50: oklch(96.5% 0.012 318);
+    --color-avo-neutral-100: oklch(93% 0.016 315);
+    --color-avo-neutral-200: oklch(87% 0.022 312);
+    --color-avo-neutral-300: oklch(78% 0.032 308);
+    --color-avo-neutral-400: oklch(66% 0.042 304);
+    --color-avo-neutral-500: oklch(55% 0.05 300);
+    --color-avo-neutral-600: oklch(44% 0.06 298);
+    --color-avo-neutral-700: oklch(36% 0.065 296);
+    --color-avo-neutral-800: oklch(29% 0.065 294);
+    --color-avo-neutral-900: oklch(22% 0.06 292);
+    --color-avo-neutral-950: oklch(17% 0.055 290);
+    --color-brand-neutral-400: oklch(66% 0.042 304);
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: oklch(96% 0.015 330);
+    --color-content-secondary: oklch(78% 0.045 310);
+    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-accent: oklch(74% 0.17 5);
+    --color-accent-content: oklch(80% 0.13 15);
+    --color-accent-foreground: oklch(20% 0.06 300);
+    --color-brand-accent: oklch(74% 0.17 5);
+    --color-navbar-background: oklch(22% 0.1 340);
+    --color-navbar-content: oklch(88% 0.04 340);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(28% 0.09 335);
+    --color-navbar-control-background-hover: oklch(32% 0.1 338);
+    --color-navbar-control-border: oklch(36% 0.1 340);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(80% 0.05 340);
+    --color-navbar-active-background: oklch(36% 0.12 345);
+    --color-navbar-active-content: var(--color-white);
+    /* The mark glows in the neon pink accent rather than the stock blue. */
+    --color-navbar-logo: var(--color-accent);
+    --color-success: oklch(78% 0.13 180);
+    --color-success-content: oklch(82% 0.11 180);
+    --color-info: oklch(78% 0.11 215);
+    --color-info-content: oklch(82% 0.09 210);
+    --color-warning: oklch(80% 0.15 65);
+    --color-warning-content: oklch(80% 0.15 55);
+    --color-danger: oklch(70% 0.19 25);
+    --color-danger-content: oklch(75% 0.16 25);
+    --focus-outline-color: oklch(80% 0.12 190);
+    /* A sunset under the sidebar's horizon, so the glow stays in view on every page; the content area stays flat for data. */
+    --sidebar-background-image: linear-gradient(to top, color-mix(in oklab, oklch(72% 0.17 45) 22%, transparent), color-mix(in oklab, var(--color-accent) 12%, transparent) 7rem, transparent 20rem);
+    --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
+    --font-heading: Unbounded, Manrope, ui-sans-serif, sans-serif;
+  }
+
+  /* Monokai. Dark. The classic 2006 values. Pink text and muted text are tinted toward the palette's foreground
+     so they pass AA on the charcoal surfaces; fills keep the published hexes. */
+  .avo-theme-monokai {
+    --color-avo-neutral-25: #FCFCFA;
+    --color-avo-neutral-50: #F7F7F3;
+    --color-avo-neutral-100: #EEEEE7;
+    --color-avo-neutral-200: #DDDDD2;
+    --color-avo-neutral-300: #B8B8A6;
+    --color-avo-neutral-400: #8F8F7E;
+    --color-avo-neutral-500: #75715E;
+    --color-avo-neutral-600: #5F5C4C;
+    --color-avo-neutral-700: #49483E;
+    --color-avo-neutral-800: #3E3D32;
+    --color-avo-neutral-900: #272822;
+    --color-avo-neutral-950: #1E1F1C;
+    --color-brand-neutral-400: #8F8F7E;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: #F8F8F2;
+    --color-content-secondary: color-mix(in oklab, #F8F8F2 55%, #75715E);
+    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-accent: #F92672;
+    --color-accent-content: color-mix(in oklab, #F92672 75%, #F8F8F2);
+    /* White on the published pink is 3.8:1; a deeper step of the charcoal ground reads 4.8:1. */
+    --color-accent-foreground: #141512;
+    --color-brand-accent: #F92672;
+    --color-navbar-background: #1E1F1C;
+    --color-navbar-content: var(--color-content-secondary);
+    --color-navbar-content-hover: #F8F8F2;
+    --color-navbar-control-background: #272822;
+    --color-navbar-control-background-hover: #3E3D32;
+    --color-navbar-control-border: #75715E;
+    --color-navbar-control-content: #F8F8F2;
+    --color-navbar-control-muted: var(--color-content-secondary);
+    --color-navbar-active-background: #3E3D32;
+    --color-navbar-active-content: #F8F8F2;
+    /* The stock blue is off-palette; the mark takes the accent. */
+    --color-navbar-logo: var(--color-accent);
+    --color-success: #A6E22E;
+    --color-success-content: #A6E22E;
+    --color-info: #66D9EF;
+    --color-info-content: #66D9EF;
+    --color-warning: #E6DB74;
+    --color-warning-content: #FD971F;
+    --color-danger: #F92672;
+    --color-danger-content: color-mix(in oklab, #F92672 75%, #F8F8F2);
+    /* Fira Code gives headings the editor's voice; Fira Sans keeps small text and table figures clear. */
+    --font-heading: "Fira Code", "Fira Sans", ui-monospace, monospace;
+    --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+    --chart-color-1: #F92672;
+    --chart-color-2: #66D9EF;
+    --chart-color-3: #A6E22E;
+    --chart-color-4: #FD971F;
+    --chart-color-5: #AE81FF;
+    --chart-color-6: #E6DB74;
+    --chart-color-7: #F92672;
+    --chart-color-8: #66D9EF;
+    --chart-color-9: #A6E22E;
+    --chart-color-10: #FD971F;
+  }
+
+  /* Dracula. Dark. Muted text is comment blended toward foreground: comment alone is 3.4:1 on the ground.
+     Sora's wide geometry gives headings a code-editor edge; Red Hat Text keeps small text and table figures clear. */
+  .avo-theme-dracula {
+    --color-avo-neutral-25: #FCFCFD;
+    --color-avo-neutral-50: #F7F7FA;
+    --color-avo-neutral-100: #EFEFF4;
+    --color-avo-neutral-200: #DEDFE8;
+    --color-avo-neutral-300: #B7B9CB;
+    --color-avo-neutral-400: #8E92AD;
+    --color-avo-neutral-500: #6272A4;
+    --color-avo-neutral-600: #565C7E;
+    --color-avo-neutral-700: #4A4E69;
+    --color-avo-neutral-800: #44475A;
+    --color-avo-neutral-900: #282A36;
+    --color-avo-neutral-950: #21222C;
+    --color-brand-neutral-400: #8E92AD;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: #F8F8F2;
+    --color-content-secondary: color-mix(in srgb, #6272A4, #F8F8F2 60%);
+    --color-sidebar-background: color-mix(in oklab, var(--color-background), black 14%);
+    --color-accent: #BD93F9;
+    --color-accent-content: #FF79C6;
+    --color-accent-foreground: #21222C;
+    --color-brand-accent: #BD93F9;
+    --color-navbar-background: #191A21;
+    --color-navbar-content: var(--color-content-secondary);
+    --color-navbar-content-hover: #F8F8F2;
+    --color-navbar-control-background: #21222C;
+    --color-navbar-control-background-hover: #282A36;
+    --color-navbar-control-border: #44475A;
+    --color-navbar-control-content: #F8F8F2;
+    --color-navbar-control-muted: var(--color-content-secondary);
+    --color-navbar-active-background: #44475A;
+    --color-navbar-active-content: #F8F8F2;
+    /* The stock blue is off-palette; the mark takes the accent. */
+    --color-navbar-logo: var(--color-accent);
+    --color-success: #50FA7B;
+    --color-success-content: #50FA7B;
+    --color-info: #8BE9FD;
+    --color-info-content: #8BE9FD;
+    --color-warning: #F1FA8C;
+    --color-warning-content: #FFB86C;
+    --color-danger: #FF5555;
+    --color-danger-content: #FF5555;
+    --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Nord. Flush: navbar, sidebar and content share nord0, cards sink below it. nord11 and nord12 fail AA as text
+     there, so danger text is nord11 lifted toward snow, warning text is nord13. JetBrains Mono heads, Onest reads. */
+  .avo-theme-nord {
+    --color-avo-neutral-25: #F9FAFC;
+    --color-avo-neutral-50: #ECEFF4;
+    --color-avo-neutral-100: #E5E9F0;
+    --color-avo-neutral-200: #D8DEE9;
+    --color-avo-neutral-300: #B9C2D3;
+    --color-avo-neutral-400: #8F9AAF;
+    --color-avo-neutral-500: #6E7A91;
+    --color-avo-neutral-600: #4C566A;
+    --color-avo-neutral-700: #434C5E;
+    --color-avo-neutral-800: #3B4252;
+    --color-avo-neutral-900: #2E3440;
+    --color-avo-neutral-950: #242933;
+    --color-brand-neutral-400: #8F9AAF;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: #ECEFF4;
+    --color-content-secondary: color-mix(in srgb, #4C566A, #D8DEE9 75%);
+    --color-accent: #88C0D0;
+    --color-accent-content: #8FBCBB;
+    --color-accent-foreground: #2E3440;
+    --color-brand-accent: #88C0D0;
+    --color-navbar-background: var(--color-avo-neutral-900);
+    --color-sidebar-background: var(--color-background);
+    --color-main-content-background: var(--color-background);
+    --color-main-content-border: transparent;
+    --navbar-notch-enabled: false;
+    /* Flush all the way down: rows lose their rules and alternate a step of snow on polar night instead. */
+    --color-row-bg-even: color-mix(in oklab, var(--color-primary), var(--color-content) 3%);
+    --color-row-bg-hover: color-mix(in oklab, var(--color-primary), var(--color-content) 7%);
+    --color-row-border: transparent;
+    --color-success: #A3BE8C;
+    --color-success-content: #A3BE8C;
+    --color-info: #81A1C1;
+    --color-info-content: #88C0D0;
+    --color-warning: #EBCB8B;
+    --color-warning-content: #EBCB8B;
+    --color-danger: #BF616A;
+    --color-danger-content: color-mix(in srgb, #BF616A, #ECEFF4 30%);
+    --font-heading: "JetBrains Mono", ui-monospace, monospace;
+    --font-sans: Onest, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Solarized Light. Muted text, links and the accent use darker shades of the published hues: the originals miss AA
+     on base2/base3 (base01 4.4:1, cyan 2.9:1) and under white (blue 3.7:1). Spline Sans Mono is the editor nod. */
+  .avo-theme-solarized_light {
+    --font-heading: "Spline Sans Mono", ui-monospace, monospace;
+    --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: #FFFCF2;
+    --color-avo-neutral-50: #FDF6E3;
+    --color-avo-neutral-100: #EEE8D5;
+    --color-avo-neutral-200: #E1DAC3;
+    --color-avo-neutral-300: #C4BEA8;
+    --color-avo-neutral-400: #93A1A1;
+    --color-avo-neutral-500: #839496;
+    --color-avo-neutral-600: #657B83;
+    --color-avo-neutral-700: #586E75;
+    --color-avo-neutral-800: #0F4B5A;
+    --color-avo-neutral-900: #073642;
+    --color-avo-neutral-950: #002B36;
+    --color-brand-neutral-400: #93A1A1;
+    --color-background: #EEE8D5;
+    --color-primary: #FDF6E3;
+    --color-secondary: #E8E1CB;
+    --color-tertiary: #DAD3BD;
+    --color-content: #002B36;
+    --color-content-secondary: #52676E;
+    --color-row-bg-hover: #F6EFDC;
+    --color-row-bg-selected: #EEE8D5;
+    --color-accent: #1F75B3;
+    --color-accent-content: #1B6AA1;
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: #268BD2;
+    --focus-outline-color: #268BD2;
+    --color-navbar-background: var(--color-avo-neutral-200);
+    --color-navbar-content: #4A5F66;
+    --color-navbar-content-hover: var(--color-avo-neutral-950);
+    --color-navbar-control-background: var(--color-avo-neutral-50);
+    --color-navbar-control-background-hover: var(--color-avo-neutral-100);
+    --color-navbar-control-border: var(--color-avo-neutral-300);
+    --color-navbar-control-content: var(--color-avo-neutral-950);
+    --color-navbar-control-muted: #52676E;
+    --color-navbar-active-background: var(--color-avo-neutral-300);
+    --color-navbar-active-content: var(--color-avo-neutral-950);
+    --color-success: #859900;
+    --color-success-content: #5F6E00;
+    --color-info: #2AA198;
+    --color-info-content: #186C66;
+    --color-warning: #B58900;
+    --color-warning-content: #7D5E00;
+    --color-danger: #DC322F;
+    --color-danger-content: #BF2B28;
+  }
+
+  /* Solarized Dark. #00212B is the VS Code port's chrome and the ink on the blue accent (4.6:1; white is 3.7:1).
+     Text-role hues mix toward base2 just enough to clear AA on base02. IBM Plex Mono headings are the editor nod. */
+  .avo-theme-solarized_dark {
+    --font-heading: "IBM Plex Mono", ui-monospace, monospace;
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: #FFFCF2;
+    --color-avo-neutral-50: #FDF6E3;
+    --color-avo-neutral-100: #EEE8D5;
+    --color-avo-neutral-200: #E1DAC3;
+    --color-avo-neutral-300: #C4BEA8;
+    --color-avo-neutral-400: #93A1A1;
+    --color-avo-neutral-500: #839496;
+    --color-avo-neutral-600: #657B83;
+    --color-avo-neutral-700: #586E75;
+    --color-avo-neutral-800: color-mix(in oklab, #073642, #586E75 25%);
+    --color-avo-neutral-900: #073642;
+    --color-avo-neutral-950: #002B36;
+    --color-brand-neutral-400: #93A1A1;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-900);
+    --color-tertiary: var(--color-avo-neutral-800);
+    --color-quaternary: var(--color-avo-neutral-700);
+    --color-content: #EEE8D5;
+    --color-content-secondary: #93A1A1;
+    --color-sidebar-background: #00212B;
+    --color-accent: #268BD2;
+    --color-accent-content: color-mix(in oklab, #268BD2, #EEE8D5 20%);
+    --color-accent-foreground: #00212B;
+    --color-brand-accent: #268BD2;
+    --color-navbar-background: #00212B;
+    --color-navbar-content: #93A1A1;
+    --color-navbar-content-hover: #EEE8D5;
+    --color-navbar-control-background: #002B36;
+    --color-navbar-control-background-hover: #073642;
+    --color-navbar-control-border: #586E75;
+    --color-navbar-control-content: #EEE8D5;
+    --color-navbar-control-muted: #93A1A1;
+    --color-navbar-active-background: #073642;
+    --color-navbar-active-content: #EEE8D5;
+    --color-success: #859900;
+    --color-success-content: color-mix(in oklab, #859900, #EEE8D5 15%);
+    --color-info: #2AA198;
+    --color-info-content: color-mix(in oklab, #2AA198, #EEE8D5 15%);
+    --color-warning: #B58900;
+    --color-warning-content: color-mix(in oklab, #B58900, #EEE8D5 15%);
+    --color-danger: #DC322F;
+    --color-danger-content: color-mix(in oklab, #DC322F, #EEE8D5 35%);
+  }
+
+  /* Gruvbox Light. Muted text is fg2 and the accent faded orange: fg4, fg3 and bright orange miss AA on bg0_s/bg2
+     (3.9, 3.8, white on orange 3.9). Green and yellow text are fg0-darkened faded hues; the published ones read 3.9. */
+  .avo-theme-gruvbox_light {
+    --font-heading: "Chivo Mono", ui-monospace, monospace;
+    --font-sans: Chivo, ui-sans-serif, system-ui, sans-serif;
+    --color-avo-neutral-25: #F9F5D7;
+    --color-avo-neutral-50: #FBF1C7;
+    --color-avo-neutral-100: #F2E5BC;
+    --color-avo-neutral-200: #EBDBB2;
+    --color-avo-neutral-300: #D5C4A1;
+    --color-avo-neutral-400: #A89984;
+    --color-avo-neutral-500: #928374;
+    --color-avo-neutral-600: #7C6F64;
+    --color-avo-neutral-700: #665C54;
+    --color-avo-neutral-800: #3C3836;
+    --color-avo-neutral-900: #282828;
+    --color-avo-neutral-950: #1D2021;
+    --color-brand-neutral-400: #A89984;
+    --color-background: #F2E5BC;
+    --color-primary: #FBF1C7;
+    --color-secondary: #EBDBB2;
+    --color-tertiary: #D5C4A1;
+    --color-content: #282828;
+    --color-content-secondary: #504945;
+    --color-accent: #AF3A03;
+    --color-accent-content: #AF3A03;
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: #D65D0E;
+    --color-navbar-background: var(--color-avo-neutral-200);
+    --color-navbar-content: var(--color-avo-neutral-700);
+    --color-navbar-content-hover: var(--color-avo-neutral-950);
+    --color-navbar-control-background: var(--color-avo-neutral-50);
+    --color-navbar-control-background-hover: var(--color-avo-neutral-100);
+    --color-navbar-control-border: var(--color-avo-neutral-300);
+    --color-navbar-control-content: var(--color-avo-neutral-950);
+    --color-navbar-control-muted: var(--color-avo-neutral-700);
+    --color-navbar-active-background: var(--color-avo-neutral-300);
+    --color-navbar-active-content: var(--color-avo-neutral-950);
+    /* The stock blue is off-palette; the mark takes the faded orange accent. */
+    --color-navbar-logo: var(--color-accent);
+    --color-success: #79740E;
+    --color-success-content: #656115;
+    --color-info: #458588;
+    --color-info-content: #076678;
+    --color-warning: #B57614;
+    --color-warning-content: #7D571C;
+    --color-danger: #CC241D;
+    --color-danger-content: #9D0006;
+  }
+
+  /* Gruvbox Dark. Dark. Content sits on bg0_h, where bright red still clears AA; the navbar and sidebar
+     share bg0 so the content panel reads as one inset sheet. */
+  .avo-theme-gruvbox_dark {
+    --color-avo-neutral-25: #FDF9E6;
+    --color-avo-neutral-50: #FBF1C7;
+    --color-avo-neutral-100: #F2E5BC;
+    --color-avo-neutral-200: #EBDBB2;
+    --color-avo-neutral-300: #D5C4A1;
+    --color-avo-neutral-400: #A89984;
+    --color-avo-neutral-500: #928374;
+    --color-avo-neutral-600: #7C6F64;
+    --color-avo-neutral-700: #665C54;
+    --color-avo-neutral-800: #3C3836;
+    --color-avo-neutral-900: #282828;
+    --color-avo-neutral-950: #1D2021;
+    --color-brand-neutral-400: #A89984;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    --color-tertiary: var(--color-avo-neutral-700);
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: #EBDBB2;
+    --color-content-secondary: #A89984;
+    --color-sidebar-background: var(--color-background);
+    --color-accent: #FE8019;
+    --color-accent-content: #FFA24D;
+    --color-accent-foreground: #1D2021;
+    --color-brand-accent: #FE8019;
+    --color-navbar-background: var(--color-background);
+    --color-navbar-content: #D5C4A1;
+    --color-navbar-content-hover: #FBF1C7;
+    --color-navbar-control-background: #32302F;
+    --color-navbar-control-background-hover: #3C3836;
+    --color-navbar-control-border: #504945;
+    --color-navbar-control-content: #EBDBB2;
+    --color-navbar-control-muted: #A89984;
+    --color-navbar-active-background: #3C3836;
+    --color-navbar-active-content: #FBF1C7;
+    /* The stock blue is off-palette; the mark takes the bright orange accent. */
+    --color-navbar-logo: var(--color-accent);
+    --font-heading: "Overpass Mono", ui-monospace, monospace;
+    --font-sans: Karla, ui-sans-serif, system-ui, sans-serif;
+    --color-success: #B8BB26;
+    --color-success-content: #B8BB26;
+    --color-info: #83A598;
+    --color-info-content: #83A598;
+    --color-warning: #FABD2F;
+    --color-warning-content: #FABD2F;
+    --color-danger: #FB4934;
+    --color-danger-content: #FB4934;
+  }
+
+  /* One Light. Light, with a light navbar in the palette's own greys rather than One Dark's slab. */
+  .avo-theme-one_light {
+    --color-avo-neutral-25: #FCFCFC;
+    --color-avo-neutral-50: #FAFAFA;
+    --color-avo-neutral-100: #F0F0F0;
+    --color-avo-neutral-200: #E5E5E6;
+    --color-avo-neutral-300: #C9CBD1;
+    --color-avo-neutral-400: #9DA1AB;
+    --color-avo-neutral-500: #696C77;
+    --color-avo-neutral-600: #5C6370;
+    --color-avo-neutral-700: #4B5263;
+    --color-avo-neutral-800: #3E4451;
+    --color-avo-neutral-900: #282C34;
+    --color-avo-neutral-950: #21252B;
+    --color-brand-neutral-400: #9DA1AB;
+    --color-background: var(--color-avo-neutral-50);
+    --color-primary: var(--color-white);
+    --color-content: #383A42;
+    --color-content-secondary: #696C77;
+    /* The palette blue (#4078F2) gives white text 4.05:1, so buttons get it deepened to pass AA. */
+    --color-accent: #2F63D6;
+    --color-accent-content: #2F63D6;
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: #4078F2;
+    --color-navbar-background: var(--color-avo-neutral-200);
+    --color-navbar-content: var(--color-avo-neutral-700);
+    --color-navbar-content-hover: var(--color-avo-neutral-950);
+    --color-navbar-control-background: var(--color-avo-neutral-50);
+    --color-navbar-control-background-hover: var(--color-white);
+    --color-navbar-control-border: var(--color-avo-neutral-300);
+    --color-navbar-control-content: #383A42;
+    --color-navbar-control-muted: #696C77;
+    --color-navbar-active-background: var(--color-avo-neutral-300);
+    --color-navbar-active-content: var(--color-avo-neutral-950);
+    --color-success: #50A14F;
+    --color-success-content: #3E7B3D;
+    --color-info: #0184BC;
+    --color-info-content: #016A97;
+    --color-warning: #C18401;
+    --color-warning-content: #986801;
+    --color-danger: #E45649;
+    --color-danger-content: #CA1243;
+    --font-heading: "Hubot Sans", "Mona Sans", ui-sans-serif, sans-serif;
+    --font-sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+    /* Mona Sans sets proportional figures by default; table columns of ids and counts need them to line up. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One Dark. Dark. Content sits on the UI's #21252B, where red and muted text still clear AA; raised surfaces
+     step up through the palette's cursor-line, selection and gutter greys. */
+  .avo-theme-one_dark {
+    --color-avo-neutral-25: #FCFCFC;
+    --color-avo-neutral-50: #FAFAFA;
+    --color-avo-neutral-100: #F0F0F0;
+    --color-avo-neutral-200: #E5E5E6;
+    --color-avo-neutral-300: #C9CBD1;
+    --color-avo-neutral-400: #9DA1AB;
+    --color-avo-neutral-500: #696C77;
+    --color-avo-neutral-600: #5C6370;
+    --color-avo-neutral-700: #4B5263;
+    --color-avo-neutral-800: #3E4451;
+    --color-avo-neutral-900: #282C34;
+    --color-avo-neutral-950: #21252B;
+    --color-brand-neutral-400: #9DA1AB;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: #2C323C;
+    --color-tertiary: var(--color-avo-neutral-800);
+    --color-quaternary: var(--color-avo-neutral-700);
+    --color-content: #ABB2BF;
+    --color-content-secondary: #9DA5B4;
+    --color-sidebar-background: var(--color-avo-neutral-950);
+    --color-main-content-border: #181A1F;
+    --color-accent: #61AFEF;
+    --color-accent-content: #61AFEF;
+    --color-accent-foreground: #21252B;
+    --color-brand-accent: #61AFEF;
+    --color-navbar-background: #21252B;
+    --color-navbar-content: #ABB2BF;
+    --color-navbar-content-hover: #D7DAE0;
+    --color-navbar-control-background: #2C323C;
+    --color-navbar-control-background-hover: #3E4451;
+    --color-navbar-control-border: #3E4451;
+    --color-navbar-control-content: #D7DAE0;
+    --color-navbar-control-muted: #9DA5B4;
+    --color-navbar-active-background: #3E4451;
+    --color-navbar-active-content: #D7DAE0;
+    --color-success: #98C379;
+    --color-success-content: #98C379;
+    --color-info: #56B6C2;
+    --color-info-content: #56B6C2;
+    --color-warning: #E5C07B;
+    --color-warning-content: #D19A66;
+    --color-danger: #E06C75;
+    --color-danger-content: #E06C75;
+    --font-heading: "Martian Mono", ui-monospace, monospace;
+    --font-sans: "Golos Text", ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Catppuccin Latte. Light, with a crust-colored navbar, as upstream does it. Fredoka's soft rounded
+     headings carry the pastel mood; Rubik keeps body text and table figures plain and legible. */
+  .avo-theme-catppuccin_latte {
+    --color-avo-neutral-25: #F7F8FB;
+    --color-avo-neutral-50: #EFF1F5;
+    --color-avo-neutral-100: #E6E9EF;
+    --color-avo-neutral-200: #DCE0E8;
+    --color-avo-neutral-300: #BCC0CC;
+    --color-avo-neutral-400: #9CA0B0;
+    --color-avo-neutral-500: #7C7F93;
+    --color-avo-neutral-600: #6C7086;
+    --color-avo-neutral-700: #585B70;
+    --color-avo-neutral-800: #313244;
+    --color-avo-neutral-900: #1E1E2E;
+    --color-avo-neutral-950: #181825;
+    --color-brand-neutral-400: #9CA0B0;
+    --color-background: #E6E9EF;
+    --color-primary: #EFF1F5;
+    --color-secondary: #DCE0E8;
+    --color-tertiary: #CCD0DA;
+    --color-content: #4C4F69;
+    /* Subtext0 (#6C6F85) reads 4.06:1 on the mantle page; Subtext1 is the palette's next step up and passes. */
+    --color-content-secondary: #5C5F77;
+    --color-accent: #8839EF;
+    --color-accent-content: #7226D9;
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: #8839EF;
+    --color-navbar-background: var(--color-avo-neutral-200);
+    --color-navbar-content: #5C5F77;
+    --color-navbar-content-hover: #4C4F69;
+    --color-navbar-control-background: #EFF1F5;
+    --color-navbar-control-background-hover: var(--color-avo-neutral-25);
+    --color-navbar-control-border: #BCC0CC;
+    --color-navbar-control-content: #4C4F69;
+    --color-navbar-control-muted: #5C5F77;
+    --color-navbar-active-background: #CCD0DA;
+    --color-navbar-active-content: #4C4F69;
+    /* The mark takes Mauve, the accent, instead of the stock blue. */
+    --color-navbar-logo: var(--color-accent);
+    --color-success: #40A02B;
+    /* Latte's green, yellow and blue are fills; as text they need deepening (blue toward Text, for calmer links). */
+    --color-success-content: #2D701E;
+    --color-info: #1E66F5;
+    --color-info-content: #2C5FCB;
+    --color-warning: #DF8E1D;
+    --color-warning-content: #8A5812;
+    --color-danger: #D20F39;
+    --color-danger-content: #B00C30;
+    --font-heading: Fredoka, Rubik, ui-sans-serif, sans-serif;
+    --font-sans: Rubik, ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    /* Soft bands of base and mantle instead of ruled lines; hover goes a step past mantle, as far as links keep AA. */
+    --color-row-bg-even: #E6E9EF;
+    --color-row-bg-hover: #E1E4EB;
+    --color-row-border: transparent;
+  }
+
+  /* Catppuccin Mocha. Dark. */
+  .avo-theme-catppuccin_mocha {
+    --color-avo-neutral-25: #F7F8FB;
+    --color-avo-neutral-50: #EFF1F5;
+    --color-avo-neutral-100: #E6E9EF;
+    --color-avo-neutral-200: #DCE0E8;
+    --color-avo-neutral-300: #BCC0CC;
+    --color-avo-neutral-400: #9CA0B0;
+    --color-avo-neutral-500: #7C7F93;
+    --color-avo-neutral-600: #6C7086;
+    --color-avo-neutral-700: #585B70;
+    --color-avo-neutral-800: #313244;
+    --color-avo-neutral-900: #1E1E2E;
+    --color-avo-neutral-950: #181825;
+    --color-brand-neutral-400: #9CA0B0;
+    --color-background: var(--color-avo-neutral-900);
+    --color-primary: var(--color-avo-neutral-950);
+    --color-secondary: var(--color-avo-neutral-800);
+    /* Overlay 0, Catppuccin's inactive border: Surface 2 sat at 2.6:1 on the cards and lost the input edges. */
+    --color-tertiary: #6C7086;
+    --color-quaternary: #7F849C;
+    --color-content: #CDD6F4;
+    --color-content-secondary: #A6ADC8;
+    --color-sidebar-background: #181825;
+    --color-accent: #CBA6F7;
+    --color-accent-content: #CBA6F7;
+    --color-accent-foreground: #181825;
+    --color-brand-accent: #CBA6F7;
+    /* Crust bar with Base controls, so the controls read as part of the bar instead of grey chips. */
+    --color-navbar-background: #11111B;
+    --color-navbar-content: #BAC2DE;
+    --color-navbar-content-hover: #CDD6F4;
+    --color-navbar-control-background: #1E1E2E;
+    --color-navbar-control-background-hover: #313244;
+    --color-navbar-control-border: #313244;
+    --color-navbar-control-content: #CDD6F4;
+    --color-navbar-control-muted: #9399B2;
+    --color-navbar-active-background: #313244;
+    --color-navbar-active-content: #CDD6F4;
+    /* The mark takes Mauve, the accent, instead of the stock blue. */
+    --color-navbar-logo: var(--color-accent);
+    --color-success: #A6E3A1;
+    --color-success-content: #A6E3A1;
+    --color-info: #89B4FA;
+    /* Links use this: Lavender sits beside the Mauve accent, where Sky read as a stray cyan. */
+    --color-info-content: #B4BEFE;
+    --color-warning: #F9E2AF;
+    --color-warning-content: #FAB387;
+    --color-danger: #F38BA8;
+    --color-danger-content: #F38BA8;
+    --font-heading: Quicksand, Mulish, ui-sans-serif, sans-serif;
+    --font-sans: Mulish, ui-sans-serif, system-ui, sans-serif;
+    /* Soft bands of mantle and base instead of ruled lines; hover sits between base and surface0. */
+    --color-row-bg-even: #1E1E2E;
+    --color-row-bg-hover: #282839;
+    --color-row-border: transparent;
+  }
+
+  /* Tokyo Night Day. Light. */
+  .avo-theme-tokyo_night_day {
+    --color-avo-neutral-25: #F4F5F9;
+    --color-avo-neutral-50: #E9EAF0;
+    --color-avo-neutral-100: #E1E2E7;
+    --color-avo-neutral-200: #D0D5E3;
+    --color-avo-neutral-300: #B4BAD0;
+    --color-avo-neutral-400: #8990B3;
+    --color-avo-neutral-500: #6172B0;
+    --color-avo-neutral-600: #565F89;
+    --color-avo-neutral-700: #414868;
+    --color-avo-neutral-800: #292E42;
+    --color-avo-neutral-900: #1A1B26;
+    --color-avo-neutral-950: #16161E;
+    --color-brand-neutral-400: #8990B3;
+    --color-background: #E1E2E7;
+    --color-primary: #E9EAF0;
+    --color-secondary: #D5D8E5;
+    --color-tertiary: #C4C8DA;
+    --color-content: #343B58;
+    /* The palette's own muted blues (#6172B0, #565F89) miss 4.5:1 on the grey-blue surfaces; ink lifts it. */
+    --color-content-secondary: color-mix(in oklab, #565F89 80%, #343B58);
+    /* White on #2E7DE9 is 4:1, so buttons get it shaded toward the night ink; the swatch keeps the pure blue. */
+    --color-accent: color-mix(in oklab, #2E7DE9 80%, #1A1B26);
+    --color-accent-content: color-mix(in oklab, #2E7DE9 65%, #1A1B26);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: #2E7DE9;
+    --color-navbar-background: #1A1B26;
+    --color-navbar-control-muted: #A9B1D6;
+    --color-success: #587539;
+    --color-success-content: #4A622F;
+    --color-info: #007197;
+    --color-info-content: #005E7D;
+    --color-warning: #8C6C3E;
+    --color-warning-content: #745A33;
+    --color-danger: #F52A65;
+    --color-danger-content: #8C4351;
+    --font-heading: "M PLUS 1 Code", ui-monospace, monospace;
+    --font-sans: "M PLUS 1", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Tokyo Night. Dark. Laid out like the editor: bg_dark chrome around a bg editor pane, with the palette's
+     cursorline and selection colors for row hover and selection. Chakra Petch's squared caps read as night signage. */
+  .avo-theme-tokyo_night {
+    --color-avo-neutral-25: #F4F5F9;
+    --color-avo-neutral-50: #E9EAF0;
+    --color-avo-neutral-100: #E1E2E7;
+    --color-avo-neutral-200: #D0D5E3;
+    --color-avo-neutral-300: #B4BAD0;
+    --color-avo-neutral-400: #8990B3;
+    --color-avo-neutral-500: #6172B0;
+    --color-avo-neutral-600: #565F89;
+    --color-avo-neutral-700: #414868;
+    --color-avo-neutral-800: #292E42;
+    --color-avo-neutral-900: #1A1B26;
+    --color-avo-neutral-950: #16161E;
+    --color-brand-neutral-400: #8990B3;
+    --color-background: #16161E;
+    --color-foreground: #C0CAF5;
+    --color-primary: #1A1B26;
+    --color-secondary: var(--color-avo-neutral-800);
+    /* fg_gutter rather than terminal_black, so fg_dark muted text on kbd badges clears 4.5:1 (4.65). */
+    --color-tertiary: #3B4261;
+    --color-quaternary: var(--color-avo-neutral-600);
+    --color-content: #C0CAF5;
+    --color-content-secondary: #A9B1D6;
+    --color-sidebar-background: #16161E;
+    --color-row-bg-hover: #292E42;
+    --color-row-bg-selected: #283457;
+    --color-accent: #7AA2F7;
+    --color-accent-content: #89DDFF;
+    --color-accent-foreground: #16161E;
+    --color-brand-accent: #7AA2F7;
+    /* The navbar defaults read the light end of the neutral ramp; these keep its text and controls on the palette. */
+    --color-navbar-background: #16161E;
+    --color-navbar-content: #A9B1D6;
+    --color-navbar-content-hover: #C0CAF5;
+    --color-navbar-control-background: #1A1B26;
+    --color-navbar-control-background-hover: #292E42;
+    --color-navbar-control-border: #3B4261;
+    --color-navbar-control-content: #C0CAF5;
+    --color-navbar-control-muted: #A9B1D6;
+    --color-navbar-active-background: #292E42;
+    --color-navbar-active-content: #C0CAF5;
+    /* A low blue0 glow at the foot of the page; at the top it would band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, #3D59A1 12%, transparent), transparent 20rem);
+    --color-success: #9ECE6A;
+    --color-success-content: #9ECE6A;
+    --color-info: #7DCFFF;
+    --color-info-content: #7DCFFF;
+    --color-warning: #E0AF68;
+    --color-warning-content: #FF9E64;
+    --color-danger: #F7768E;
+    --color-danger-content: #F7768E;
+    --font-heading: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+  }
+}

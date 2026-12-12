@@ -34,8 +34,9 @@ nl:
       dark_tooltip: Donkermodus
       hide: Verbergen
       light: Licht
+      light_and_dark: Licht en donker
       light_tooltip: Lichtmodus
-      neutrals: Thema
+      neutrals: Neutraal
       neutrals_list:
         brand: Merk
         gray: Grijs
@@ -58,6 +59,8 @@ nl:
       sound_off_tooltip: Geluiden bij uiterlijk dempen
       sound_on: Aan
       sound_on_tooltip: Speel een geluid af wanneer het uiterlijk verandert
+      theme_picker: Thema kiezen
+      themes: Thema's
       title: Uiterlijk
     applied: toegepast
     are_you_sure: Weet u het zeker?

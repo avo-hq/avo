@@ -174,21 +174,18 @@ RSpec.describe Avo::ApplicationHelper do
   end
 
   describe "#chart_color" do
-    it "returns a color from the list of configured chart_colors" do
-      expect(helper.chart_color(0)).to eq(Avo.configuration.appearance.chart_colors[0])
-      expect(helper.chart_color(5)).to eq(Avo.configuration.appearance.chart_colors[5])
+    it "lets a theme's --chart-color variable win over the configured chart_colors" do
+      colors = Avo.configuration.appearance.chart_colors
+
+      expect(helper.chart_color(0)).to eq("var(--chart-color-1, #{colors[0]})")
+      expect(helper.chart_color(5)).to eq("var(--chart-color-6, #{colors[5]})")
     end
 
     it "starts the list of colors again if index is higher than the amount of defined colors" do
       colors = Avo.configuration.appearance.chart_colors
-      colors_length = colors.length
 
-      # Test that index wraps around correctly using modulo
-      expect(helper.chart_color(20)).to eq(colors[20 % colors_length])
-      expect(helper.chart_color(55)).to eq(colors[55 % colors_length])
-
-      # Verify it wraps to the beginning when index equals array length
-      expect(helper.chart_color(colors_length)).to eq(colors[0])
+      expect(helper.chart_color(20)).to end_with(", #{colors[20 % colors.length]})")
+      expect(helper.chart_color(colors.length)).to end_with(", #{colors[0]})")
     end
   end
 

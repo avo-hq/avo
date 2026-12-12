@@ -22,10 +22,12 @@
 
 .header__title {
   @apply flex gap-2 font-medium leading-6 overflow-ellipsis w-full text-xl text-content;
+  font-family: var(--font-heading);
 }
 
 .header__description {
   @apply font-normal text-sm leading-5 w-full text-content-secondary grow;
+  font-family: var(--font-description);
 }
 
 .header__description:empty {

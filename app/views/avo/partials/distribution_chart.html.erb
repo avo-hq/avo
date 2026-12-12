@@ -7,7 +7,7 @@
           <% @values_summary.each_with_index do |(key, value), index| %>
             <li class="grid grid-cols-6 items-center gap-3 text-sm font-semibold text-(--color-content-secondary) uppercase">
               <div class="col-span-5 flex items-center space-x-1 truncate rtl:space-x-reverse">
-                <%= tag.div class: class_names("inline-block size-3 rounded-full", "bg-[#{chart_color(index)}]") %>
+                <%= tag.div class: "inline-block size-3 rounded-full", style: "background-color: #{chart_color(index)}" %>
                 <span><%= key %></span>
               </div>
 
@@ -19,7 +19,7 @@
         </ul>
 
         <div class="col-span-6 col-start-7">
-          <%= pie_chart @values_summary, id: "chart-#{@field_id}", legend: false, height: chart_height, colors: Avo.configuration.appearance.chart_colors %>
+          <%= pie_chart @values_summary, id: "chart-#{@field_id}", legend: false, height: chart_height, colors: (try(:current_appearance) || Avo.configuration.appearance).chart_colors %>
         </div>
       </div>
     <% end %>

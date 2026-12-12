@@ -34,8 +34,9 @@ tr:
       dark_tooltip: Koyu mod
       hide: Gizle
       light: Açık
+      light_and_dark: Açık ve koyu
       light_tooltip: Açık mod
-      neutrals: Tema
+      neutrals: Nötr
       neutrals_list:
         brand: Marka
         gray: Gri
@@ -58,6 +59,8 @@ tr:
       sound_off_tooltip: Görünüm seslerini kıs
       sound_on: Açık
       sound_on_tooltip: Görünüm değiştiğinde ses çal
+      theme_picker: Tema seç
+      themes: Temalar
       title: Görünüm
     applied:
       one: uygulandı

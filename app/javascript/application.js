@@ -2,6 +2,7 @@
 import 'core-js/stable'
 // eslint-disable-next-line import/no-extraneous-dependencies
 import 'chartkick/chart.js/chart.esm'
+import './js/chart_css_colors'
 import Mapkick from 'mapkick'
 import mapboxgl from 'mapbox-gl'
 import 'regenerator-runtime/runtime'

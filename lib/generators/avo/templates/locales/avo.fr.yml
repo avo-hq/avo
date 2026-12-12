@@ -34,8 +34,9 @@ fr:
       dark_tooltip: Mode sombre
       hide: Cacher
       light: Clair
+      light_and_dark: Clair et sombre
       light_tooltip: Mode clair
-      neutrals: Thème
+      neutrals: Neutre
       neutrals_list:
         brand: Marque
         gray: Gris
@@ -58,6 +59,8 @@ fr:
       sound_off_tooltip: Silencieux les sons d'apparence
       sound_on: Activé
       sound_on_tooltip: Jouer un son lors des changements d'apparence
+      theme_picker: Choisir un thème
+      themes: Thèmes
       title: Apparence
     applied:
       one: appliqué
