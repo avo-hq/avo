@@ -23,6 +23,23 @@ RSpec.describe "Writing form params", type: :request do
     expect(comment.reload.body).to eq "SHOUTING"
   end
 
+  it "writes a field in a tab of a tab group declared inside a panel" do
+    Avo::Resources::Comment.with_temporary_items do
+      panel do
+        tabs do
+          tab "Body" do
+            field :body, as: :textarea
+          end
+        end
+      end
+    end
+    comment = create :comment
+
+    put "/admin/resources/comments/#{comment.to_param}", params: {comment: {body: "typed"}}
+
+    expect(comment.reload.body).to eq "typed"
+  end
+
   describe "a field its form disables" do
     # This suite raises on a param strong params refuse. An app drops the param and saves the rest.
     around do |example|
@@ -201,12 +218,20 @@ RSpec.describe "Writing form params", type: :request do
             field :posted_at, as: :date_time
           end
         end
+        panel "Tabs in a panel" do
+          tabs do
+            tab "Never visible either", visible: -> { false } do
+              field :user, as: :belongs_to
+            end
+          end
+        end
       end
       comment = create :comment, body: "kept", posted_at: nil
 
       expect_refused { put "/admin/resources/comments/#{comment.to_param}", params: {comment: {body: "crafted"}} }
       expect_refused { put "/admin/resources/comments/#{comment.to_param}", params: {comment: {posted_at: "2026-01-01 10:00:00"}} }
-      expect(comment.reload).to have_attributes(body: "kept", posted_at: nil)
+      expect_refused { put "/admin/resources/comments/#{comment.to_param}", params: {comment: {user_id: admin_user.to_param}} }
+      expect(comment.reload).to have_attributes(body: "kept", posted_at: nil, user_id: nil)
     end
 
     it "is refused for a field in the sidebar of a panel the form does not render" do

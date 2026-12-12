@@ -97,6 +97,32 @@ RSpec.describe "TabsPanelsAndSidebarVisibility", type: :feature do
     end
   end
 
+  describe "index table" do
+    before do
+      Avo::Resources::Spouse.with_temporary_items do
+        main_panel do
+          field :name, as: :text
+          tabs do
+            tab "Details" do
+              field :inside_tabs, as: :text do
+                "inside tabs"
+              end
+            end
+          end
+        end
+      end
+    end
+
+    it "leaves out a field in tabs declared inside the main panel, as it does for tabs at the root" do
+      create :spouse
+
+      visit "/admin/resources/spouses"
+
+      expect(page).to have_css "th", text: "Name"
+      expect(page).not_to have_css "th", text: "Inside tabs"
+    end
+  end
+
   describe "panels" do
     context "when panel should be visible" do
       let!(:visible_panel_fields_spouse) { create :spouse, name: "RSpec PanelVisibility" }

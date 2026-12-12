@@ -91,7 +91,7 @@ module Avo
             # But when only_root == true we want to extract main_panel items
             # In all other circumstances items will get extracted when checking for `item.is_panel?`
             if item.is_main_panel?
-              fields << extract_fields(item)
+              fields << extract_fields(item, tabs: false)
             end
           else
             # Dive into panels to fetch their fields
@@ -334,22 +334,21 @@ module Avo
         end
       end
 
-      # Extracts fields from a structure
-      # Structures can be panels, rows and sidebars
-      def extract_fields(structure)
+      def extract_fields(structure, tabs: true)
         structure.items.map do |item|
           if item.is_field?
             item
-          elsif extractable_structure?(item)
-            extract_fields(item)
+          elsif extractable_structure?(item, tabs:)
+            extract_fields(item, tabs:)
           end
         end.compact
       end
 
-      # Extractable structures are panels, rows and sidebars
       # Sidebars are only extractable if they are not on the index view
-      def extractable_structure?(structure)
-        structure.is_panel? || structure.is_row? || (structure.is_sidebar? && !view.index?)
+      # The Index table leaves out fields inside tabs, so its root-only walk passes `tabs: false`
+      def extractable_structure?(structure, tabs:)
+        structure.is_panel? || structure.is_row? || (structure.is_sidebar? && !view.index?) ||
+          (tabs && (structure.is_tab_group? || structure.is_tab?))
       end
 
       # Standalone items are fields that don't have their own panel

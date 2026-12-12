@@ -721,7 +721,6 @@ module Avo
       end
     end
 
-    # `only_fields` stops at tabs declared inside a panel or a card, where a has_one panel still shows its button
     def panel_fields(items)
       items.flat_map { |item| item.is_a?(Avo::Fields::FrameBaseField) ? item : panel_fields(Array(item.try(:items))) }
     end
