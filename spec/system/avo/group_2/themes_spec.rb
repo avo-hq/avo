@@ -55,6 +55,19 @@ RSpec.describe "Themes", type: :system do
     expect(page.evaluate_script(first_slice)).to eq token("--chart-color-1", selector: "html")
   end
 
+  it "recolors each line chart series, stroke included, from the theme's --chart-color-* variables" do
+    page.execute_script(<<~JS)
+      const el = Object.assign(document.createElement("div"), {id: "line-chart", style: "height: 200px"})
+      document.body.append(el)
+      new Chartkick.LineChart("line-chart", [{name: "a", data: [[1, 1], [2, 2]]}, {name: "b", data: [[1, 2], [2, 1]]}], {colors: ["#111111", "#222222"]})
+    JS
+    strokes = "Chartkick.charts['line-chart'].getChartObject().data.datasets.map((dataset) => dataset.borderColor)"
+
+    expect(page.evaluate_script(strokes)).to eq ["#111111", "#222222"]
+    page.execute_script("document.documentElement.classList.add('avo-theme-midnight')")
+    expect(page.evaluate_script(strokes)).to eq [token("--chart-color-1", selector: "html"), token("--chart-color-2", selector: "html")]
+  end
+
   it "applies a theme, forces its scheme, and remembers the pick" do
     paper_accent = token("--color-accent")
     page.execute_script("document.documentElement.classList.add('neutral-theme-slate')")
