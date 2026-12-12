@@ -10,12 +10,15 @@ const COLOR_KEYS = ['backgroundColor', 'borderColor', 'pointBackgroundColor', 'p
 // A canvas context serializes rgb(), short hex and named colors as #rrggbb, and ignores a color it cannot parse.
 const context = document.createElement('canvas').getContext('2d')
 const normalize = (color) => {
-  context.fillStyle = '#000000'
-  context.fillStyle = color
-  const parsed = context.fillStyle
-  if (parsed === '#000000' && !CSS.supports('color', color)) return null
+  const parse = (start) => {
+    context.fillStyle = start
+    context.fillStyle = color
+    return context.fillStyle
+  }
+  const parsed = parse('#000000')
 
-  return parsed
+  // Starting from two different colors tells a rejected value apart from a real black.
+  return parsed === parse('#ffffff') ? parsed : null
 }
 const recolor = (original, slot) => {
   const color = cssColor(slot) && normalize(cssColor(slot))
