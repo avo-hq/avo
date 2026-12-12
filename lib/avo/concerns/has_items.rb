@@ -94,9 +94,7 @@ module Avo
         only_fields(only_root:).map do |field|
           # When nested field hydrate the field with the nested resource
           resource = if field.try(:nested_on?, view)
-            Avo.resource_manager.get_resource_by_model_class(model_class.reflections[field.id.to_s].klass)
-              .new(view:, params:)
-              .detect_fields
+            field.nested_resource_class(model_class).new(view:, params:).detect_fields
           else
             self
           end
@@ -343,10 +341,7 @@ module Avo
         the_resource = self.class.ancestors.include?(Avo::Resources::Base) ? self : resource
 
         if view.form? && item.try(:nested_on?, view)
-          nested_resource = Avo.resource_manager
-            .get_resource_by_model_class(the_resource.model_class.reflections[item.id.to_s].klass)
-            .new(view:)
-            .detect_fields
+          nested_resource = item.nested_resource_class(the_resource.model_class).new(view:).detect_fields
         end
 
         item.hydrate(view:, resource: nested_resource || the_resource)

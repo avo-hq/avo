@@ -30,7 +30,7 @@ class Avo::DiscreetInformation
 
   def id_item
     {
-      value: record.id,
+      value: resource.record_param,
       key: "ID",
       as: :key_value
     }
