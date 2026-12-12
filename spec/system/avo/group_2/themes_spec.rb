@@ -72,13 +72,16 @@ RSpec.describe "Themes", type: :system do
     page.execute_script(<<~JS)
       document.documentElement.style.setProperty("--chart-color-1", "rgb(10, 200, 30)")
       document.documentElement.style.setProperty("--chart-color-2", "oklch(70% 0.1 200)")
+      document.documentElement.style.setProperty("--chart-color-3", "rgba(10, 200, 30, 0.2)")
+      document.documentElement.style.setProperty("--chart-color-4", "not-a-color")
       const el = Object.assign(document.createElement("div"), {id: "area-chart", style: "height: 200px"})
       document.body.append(el)
-      new Chartkick.AreaChart("area-chart", [{name: "a", data: [[1, 1], [2, 2]]}, {name: "b", data: [[1, 2], [2, 1]]}])
+      const series = ["a", "b", "c", "d"].map((name) => ({name, data: [[1, 1], [2, 2]]}))
+      new Chartkick.AreaChart("area-chart", series, {colors: ["#111111", "#222222", "#333333", "#444444"]})
     JS
     fills = "Chartkick.charts['area-chart'].getChartObject().data.datasets.map((dataset) => dataset.backgroundColor)"
 
-    expect(page.evaluate_script(fills)).to eq ["#0ac81e80", "oklch(0.7 0.1 200 / 0.5)"]
+    expect(page.evaluate_script(fills)).to eq ["#0ac81e80", "oklch(0.7 0.1 200 / 0.5)", "rgba(10, 200, 30, 0.2)", "rgba(68, 68, 68, 0.5)"]
   end
 
   it "applies a theme, forces its scheme, and remembers the pick" do
