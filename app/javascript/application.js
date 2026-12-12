@@ -72,6 +72,26 @@ function initTippy() {
 
 window.initTippy = initTippy
 
+// Worked-for timer for running updates.
+const updateWorkedTimer = () => {
+  const workedSpan = document.querySelector('.status-page__updates-worked')
+  if (!workedSpan) return
+
+  let workedSeconds = parseInt(workedSpan.dataset.workedInitial) || 0
+  const workedDisplay = workedSpan.querySelector('span')
+
+  workedDisplay.textContent = workedSeconds
+  workedSeconds++
+
+  workedSpan.dataset.workedInitial = workedSeconds
+}
+
+let updateWorkedTimerInterval
+document.addEventListener('turbo:load', () => {
+  if (updateWorkedTimerInterval) clearInterval(updateWorkedTimerInterval)
+  updateWorkedTimerInterval = setInterval(updateWorkedTimer, 1000)
+})
+
 // A hovered tooltip whose trigger a stream takes out never gets its mouseleave, so it would stay on screen. A morph
 // keeps the elements it matches, and their tooltips with them.
 function destroyTooltipsRemovedBy(stream) {

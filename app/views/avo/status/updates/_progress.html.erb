@@ -7,6 +7,7 @@
     <div class="status-page__updates-row" data-controller="poll-frame" data-poll-frame-url-value="<%= avo.updates_progress_path %>">
       <%= render ui.badge(label: "Updating", color: :info, icon: "tabler/outline/loader-2") %>
       <span class="status-page__updates-text">Running <code>bin/rails avo:update</code>...</span>
+      <span class="status-page__updates-worked" data-worked-initial="0">Working for <span>0</span> seconds</span>
     </div>
   <% else %>
     <div class="status-page__updates-row">
