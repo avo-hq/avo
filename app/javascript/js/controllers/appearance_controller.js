@@ -50,6 +50,13 @@ export default class extends Controller {
     this.updateActiveAppearanceThemeOption()
     this.updateAppearanceThemeLabel()
     this.syncPickerVisibility()
+
+    this.onAppearanceThemePicked = (event) => this.syncAppearanceTheme(event.detail.id)
+    window.addEventListener('avo:appearance-theme-picked', this.onAppearanceThemePicked)
+  }
+
+  disconnect() {
+    window.removeEventListener('avo:appearance-theme-picked', this.onAppearanceThemePicked)
   }
 
   readCurrentScheme() {
@@ -213,6 +220,7 @@ export default class extends Controller {
     this.updateAppearanceThemeLabel()
     this.updateActiveThemeOption()
     this.updateActiveAccentOption()
+    window.dispatchEvent(new CustomEvent('avo:appearance-theme-picked', { detail: { id } }))
 
     const persisted = this.persistPreferences('appearanceTheme')
 
@@ -221,6 +229,17 @@ export default class extends Controller {
     if (this.appearanceThemeNeedsVisit(previous) || this.appearanceThemeNeedsVisit(id)) {
       Promise.resolve(persisted).then(() => this.revisit())
     }
+  }
+
+  // The inline layout mounts a second controller (desktop pill + compact panel). Without this it keeps the old theme
+  // and its hover revert would put that theme back.
+  syncAppearanceTheme(id) {
+    if (id === this.currentAppearanceThemeValue) return
+
+    this.currentAppearanceThemeValue = id
+    this.syncPickerVisibility(id)
+    this.updateActiveAppearanceThemeOption()
+    this.updateAppearanceThemeLabel()
   }
 
   // The theme class, plus the three dimensions resolved for that theme: a

@@ -132,6 +132,16 @@ RSpec.describe "Themes", type: :system do
     expect(page).to have_css("html.avo-theme-paper.neutral-theme-slate")
   end
 
+  it "keeps the compact panel in step with a theme picked in the desktop pill" do
+    page.driver.browser.resize(width: 1400, height: 900)
+    visit avo.resources_users_path
+    find(".color-scheme-switcher--inline .color-scheme-switcher__button--theme", match: :first).click
+    find(".color-scheme-switcher--inline [data-appearance-theme='dracula']").click
+
+    expect(page).to have_css("html.avo-theme-dracula")
+    expect(page).to have_css(".color-scheme-switcher--compact .color-scheme-switcher__theme-option--active[data-appearance-theme='dracula']", visible: :all)
+  end
+
   it "lists themes in three groups: both schemes, light, dark" do
     page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
