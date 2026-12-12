@@ -174,21 +174,18 @@ RSpec.describe Avo::ApplicationHelper do
   end
 
   describe "#chart_color" do
-    it "returns a color from the list of configured chart_colors" do
-      expect(helper.chart_color(0)).to eq(Avo.configuration.appearance.chart_colors[0])
-      expect(helper.chart_color(5)).to eq(Avo.configuration.appearance.chart_colors[5])
+    it "lets a theme's --chart-color variable win over the configured chart_colors" do
+      colors = Avo.configuration.appearance.chart_colors
+
+      expect(helper.chart_color(0)).to eq("var(--chart-color-1, #{colors[0]})")
+      expect(helper.chart_color(5)).to eq("var(--chart-color-6, #{colors[5]})")
     end
 
     it "starts the list of colors again if index is higher than the amount of defined colors" do
       colors = Avo.configuration.appearance.chart_colors
-      colors_length = colors.length
 
-      # Test that index wraps around correctly using modulo
-      expect(helper.chart_color(20)).to eq(colors[20 % colors_length])
-      expect(helper.chart_color(55)).to eq(colors[55 % colors_length])
-
-      # Verify it wraps to the beginning when index equals array length
-      expect(helper.chart_color(colors_length)).to eq(colors[0])
+      expect(helper.chart_color(20)).to end_with(", #{colors[20 % colors.length]})")
+      expect(helper.chart_color(colors.length)).to end_with(", #{colors[0]})")
     end
   end
 
@@ -475,6 +472,15 @@ RSpec.describe Avo::ApplicationHelper do
       packed_object = Avo::Services::EncryptionService.encrypt(message: Pathname.new("/admin"), purpose: :return_to, serializer: Marshal)
 
       expect(helper.d(Base64.urlsafe_encode64(packed_object, padding: false))).not_to be_a Pathname
+    end
+  end
+
+  describe "#avo_edit_field" do
+    it "draws a field on a form when the page's resource was built without a view" do
+      helper.instance_variable_set(:@resource, Avo::Resources::Comment.new(record: Comment.new))
+      form = ActionView::Helpers::FormBuilder.new("comment", Comment.new, helper, {})
+
+      expect(helper.send(:avo_edit_field, :body, as: :textarea, form:)).to include("comment[body]")
     end
   end
 end

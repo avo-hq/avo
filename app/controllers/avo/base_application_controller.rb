@@ -98,9 +98,17 @@ module Avo
     def set_resource
       raise Avo::ResourceNotFoundError.new(resource_name) if resource.nil?
 
-      @resource = resource.new(view: params[:view].presence || action_name.to_s, user: _current_user, params: params)
+      @resource = resource.new(view: resource_view, user: _current_user, params: params)
 
       set_authorization
+    end
+
+    # The view param names the page a panel sits in. A form and its save are no such page, and reading the param there
+    # would let the request pick the view that `fields` and each field's options are read with.
+    def resource_view
+      return action_name if action_name.in?(%w[new edit create update])
+
+      params[:view].presence || action_name
     end
 
     def detect_fields
@@ -193,7 +201,7 @@ module Avo
       # We have to skip filling the the record if this is an attach action
       return if is_attach_action?
 
-      @record = @resource.fill_record(@record_to_fill, cast_nullable(model_params), extra_params: extra_params)
+      @record = @resource.fill_record(@record_to_fill, cast_nullable(model_params), extra_params:, fields: saved_form_fields)
       assign_default_value_to_disabled_fields if @view.create?
     rescue Avo::Fields::BelongsToField::TargetNotFound => error
       @record = @record_to_fill

@@ -138,6 +138,8 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+An item's `url` and `self.external_link` link only when the value is a path or an `http`, `https`, `mailto` or `tel` URL. Any other scheme, such as a `javascript:` value stored in a record's column, renders without the link.
+
 Show a notice above the records (a migration in progress, a record that needs attention, a link to billing) with `self.callouts`. Each Hash takes `type` (`:info` default, `:success`, `:warning`, `:error`), `title`, `body`, `icon` (`false` drops it), `url`, `target`, `visible` and `component`; every value except `component` can be a block that gets `record`, `resource` and `view`:
 
 ```ruby

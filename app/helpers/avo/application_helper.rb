@@ -516,7 +516,13 @@ module Avo
       # Add the form record to the field so all fields have access to it.
       field.hydrate(record: form.object) if form.present?
 
-      render field.component_for_view(view).new field: field, form: form, **component_options
+      component = render field.component_for_view(view).new field: field, form: form, **component_options
+      # Only the New or Edit form's own builder: a Show-page tool's form or a nested row must not unlock a field
+      return component unless form && @resource.is_a?(Avo::Resources::Base) && @resource.view&.form? && field.view.form?
+      return component unless form.object_name.to_s == @resource.form_scope && field.updatable
+
+      # Before the field and marked hidden, so a container that separates its children does not count it as one
+      hidden_field_tag("avo_rendered_fields[]", @resource.rendered_field_token(field), id: nil, hidden: true) + component
     end
 
     def avo_show_field(id, type = nil, view: :show, **args, &block)

@@ -23,7 +23,7 @@ module Avo
     def index
       @page_title = @resource.plural_name
 
-      if @reflection.present? && !turbo_frame_request?
+      if @parent_resource.present? && !turbo_frame_request?
         # A good rule of thumb is that the resource name entry (Users) gets just the initials
         # The record name gets initials and avatar
         add_breadcrumb title: @record.class.to_s.pluralize, path: resources_path(resource: @parent_resource), initials: @parent_resource.class.initials, color: @parent_resource.class.color
@@ -328,12 +328,36 @@ module Avo
     end
 
     def permitted_params
-      @resource.get_field_definitions
-        .select(&:updatable)
+      saved_form_fields
         .map(&:to_permitted_param)
         .concat(extra_params)
-        .push(@resource.safe_call(:nested_params))
+        .push(saved_form.safe_call(:nested_params))
         .uniq
+    end
+
+    # The fields the saved form shows, as the request's resource declares them, so the save writes a param through the
+    # declaration the form showed. The k-th declaration of an id on one resource is the k-th on the other.
+    def saved_form_fields
+      @saved_form_fields ||= begin
+        hidden = saved_form.fields_hidden_on_form
+        # Only an Edit form's proof names a record: a create given `?id=`, or a New form refreshing at `/new`, has none
+        rendered = saved_form.rendered_params(params[:avo_rendered_fields], (params[:id] if @view.edit?))
+
+        declared = saved_form.get_field_definitions.group_by(&:id)
+        @resource.get_field_definitions.select do |field|
+          shown = declared[field.id]&.shift
+          shown&.updatable && (hidden.exclude?(shown) || rendered.include?(shown.to_permitted_param.to_s))
+        end
+      end
+    end
+
+    # The resource as the form being saved showed it: a copy on that form's view, read before the record is filled.
+    # A create has no form record to read, so it gets a new one with the New form's default values.
+    def saved_form
+      @saved_form ||= begin
+        record = @view.new? ? @resource.new_record : @record
+        @resource.dup.tap { |form| form.view = @view }.detect_fields.hydrate(record: record)
+      end
     end
 
     def extra_params
@@ -376,7 +400,7 @@ module Avo
 
     def set_index_view_loading
       supports_lazy_loading = @component == Avo::Views::ResourceIndexComponent
-      @index_view_frame = @resource.index_view_frame if @resource.index_view_lazy_loading? && @reflection.blank? && supports_lazy_loading
+      @index_view_frame = @resource.index_view_frame if @resource.index_view_lazy_loading? && @parent_resource.blank? && supports_lazy_loading
       @index_view_loaded = @index_view_frame.blank? ||
         request.headers["Turbo-Frame"] == @index_view_frame ||
         resource_search_request?
@@ -736,16 +760,16 @@ module Avo
 
         # Only a choice goes into the session; a plain visit must not grow the cookie or overwrite one.
         session[page_key] = positive_integer_or(params[:page], 1) if params[:page].present?
-        session[per_page_key] = positive_integer_or(params[:per_page], Avo.configuration.per_page) if params[:per_page].present?
+        session[per_page_key] = per_page_or(params[:per_page], Avo.configuration.per_page) if params[:per_page].present?
 
         @index_params[:page] = positive_integer_or(session[page_key], 1)
-        @index_params[:per_page] = positive_integer_or(session[per_page_key], Avo.configuration.per_page)
+        @index_params[:per_page] = per_page_or(session[per_page_key], Avo.configuration.per_page)
 
         return
       end
 
       @index_params[:page] = positive_integer_or(params[:page], 1)
-      @index_params[:per_page] = positive_integer_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
+      @index_params[:per_page] = per_page_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
 
       # If the request includes the 'per_page' parameter, save its value to the cookies
       cookies[:per_page] = @index_params[:per_page] if params[:per_page].present?
@@ -755,6 +779,14 @@ module Avo
     def positive_integer_or(value, fallback)
       value = value.to_s.to_i
       value.positive? ? value : fallback
+    end
+
+    # The picker's largest option is the ceiling, because a larger per_page loads a whole table in one request.
+    def per_page_or(value, fallback)
+      largest = [*Avo.configuration.per_page_steps, Avo.configuration.per_page, fallback].map(&:to_i).max
+      value = value.to_s.to_i
+
+      value.positive? ? [value, largest].min : fallback
     end
 
     # Spins up the index query unless one is predefined. AssociationsController overrides it to start from the parent record.
