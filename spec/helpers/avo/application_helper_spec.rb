@@ -345,6 +345,14 @@ RSpec.describe Avo::ApplicationHelper do
     end
   end
 
+  describe "#manual_frame_remembered?" do
+    it "treats a cookie holding invalid UTF-8 as not remembered instead of failing the page" do
+      helper.request.env["HTTP_COOKIE"] = "#{helper.manual_frame_cookie_name("/frame")}=%C3%28"
+
+      expect(helper.manual_frame_remembered?("/frame", 5.minutes)).to be(false)
+    end
+  end
+
   describe "#sidebar_width_min / #sidebar_width_max" do
     it "expose the pixel bounds for the JS layer" do
       expect(helper.sidebar_width_min).to eq(200)
