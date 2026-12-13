@@ -58,8 +58,9 @@ RSpec.describe "Themes", type: :request do
       expect(html_classes).to include("avo-theme-paper")
     end
 
-    it "ignores appearance cookies holding invalid UTF-8 instead of failing the page" do
-      get "/admin/resources/users", headers: {"Cookie" => "avo.theme=%C3%28; theme=%C3%28; accent_color=%C3%28; color_scheme=%C3%28"}
+    it "ignores Avo cookies holding invalid UTF-8 instead of failing the page" do
+      broken = %w[avo.theme theme accent_color color_scheme avo.locale avo.sidebar.open avo.sidebar.width]
+      get "/admin/resources/users", headers: {"Cookie" => broken.map { |name| "#{name}=%C3%28" }.join("; ")}
 
       expect(response).to have_http_status(:ok)
       expect(html_classes).to include("avo-theme-paper")

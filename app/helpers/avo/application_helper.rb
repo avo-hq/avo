@@ -470,7 +470,7 @@ module Avo
       @current_theme = if appearance.theme_locked?
         manager.find(appearance.theme) || manager.default
       else
-        picked = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:theme) : appearance_cookie("#{Avo::COOKIES_KEY}.theme")
+        picked = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:theme) : readable_cookie("#{Avo::COOKIES_KEY}.theme")
         picked = picked.to_s
         theme = manager.find(picked) if picked.match?(Avo::BaseTheme::ID_FORMAT) && manager.offered?(picked)
         theme || manager.default
@@ -579,9 +579,8 @@ module Avo
     # The invariant is a TYPE invariant: this returns an Integer or nil, never a
     # String — so there is no injection path even into the carrier's JS.
     def sidebar_width
-      value = cookies["#{Avo::COOKIES_KEY}.sidebar.width"].to_s
-      return nil if value.empty?
-      return nil unless value.valid_encoding?
+      value = readable_cookie("#{Avo::COOKIES_KEY}.sidebar.width")
+      return nil if value.blank?
       return nil if value.bytesize > 4
       return nil unless /\A\d+\z/.match?(value)
 
@@ -609,9 +608,9 @@ module Avo
       picked_scheme
     end
 
-    # Rack hands over a cookie such as `theme=%C3%28` as a String with invalid UTF-8, and blank?/match? raise on
-    # it, a 500 on every Avo page. Anyone who can set a cookie on the domain can send one, as with sidebar_width.
-    def appearance_cookie(name)
+    # Rack hands over a cookie such as `theme=%C3%28` as a String with invalid UTF-8, and blank?/match? raise on it,
+    # a 500 on every Avo page for anyone who can set a cookie on the domain. Read a cookie here before using it.
+    def readable_cookie(name)
       value = cookies[name].to_s
       value if value.valid_encoding?
     end
@@ -620,7 +619,7 @@ module Avo
       appearance = Avo.configuration.appearance
       return appearance.neutral&.to_s || "brand" if appearance.neutral_locked?
 
-      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:neutral) : appearance_cookie(:theme)
+      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:neutral) : readable_cookie(:theme)
       value.presence || appearance.neutral&.to_s || "brand"
     end
 
@@ -628,7 +627,7 @@ module Avo
       appearance = Avo.configuration.appearance
       return appearance.accent&.to_s || "brand" if appearance.accent_locked?
 
-      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:accent) : appearance_cookie(:accent_color)
+      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:accent) : readable_cookie(:accent_color)
       value.presence || appearance.accent&.to_s || "brand"
     end
 
@@ -636,7 +635,7 @@ module Avo
       appearance = Avo.configuration.appearance
       return appearance.scheme.to_s if appearance.scheme_locked?
 
-      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:color_scheme) : appearance_cookie(:color_scheme)
+      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:color_scheme) : readable_cookie(:color_scheme)
       value.presence || appearance.scheme.to_s
     end
   end
