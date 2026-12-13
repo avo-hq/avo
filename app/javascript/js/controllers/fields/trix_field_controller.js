@@ -17,6 +17,7 @@ export default class extends Controller {
     resourceId: String,
     attachmentsDisabled: Boolean,
     attachmentKey: String,
+    uploadToken: String,
     hideAttachmentFilename: Boolean,
     hideAttachmentFilesize: Boolean,
     hideAttachmentUrl: Boolean,
@@ -220,6 +221,7 @@ export default class extends Controller {
       data.append('key', this.createStorageKey(file))
     } else {
       data.append('attachment_key', this.attachmentKeyValue)
+      data.append('upload_token', this.uploadTokenValue)
     }
 
     return data

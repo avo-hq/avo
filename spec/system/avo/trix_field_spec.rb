@@ -126,6 +126,24 @@ RSpec.describe "TrixField", type: :system do
     end
   end
 
+  it "attaches a file dropped into the editor a resource tool draws for a field the form hides" do
+    Avo::Resources::City.with_temporary_items do
+      field :description, as: :trix, attachment_key: :description_file, hide_on: :forms
+      tool Avo::ResourceTools::CityEditor, only_on: :forms
+    end
+    city = create :city
+
+    visit "/admin/resources/cities/#{city.to_param}/edit?show_native_fields=1"
+    page.execute_script(<<~JS)
+      document.querySelector("trix-editor").editor.insertFile(new File(["png"], "photo.png", {type: "image/png"}))
+    JS
+    expect(page).to have_css("trix-editor figure[data-trix-attachment*='href']")
+
+    expect(city.reload.description_file).to be_attached
+  ensure
+    Avo::Resources::City.restore_items_from_backup
+  end
+
   describe "trix field with disabled/readonly set to true" do
     let!(:body) { "This is test content for disabled state" }
     let!(:post) { create :post, body: body }
