@@ -87,9 +87,11 @@ module Avo
       )
     end
 
-    # An upload changes the record as its Edit form does, so it needs a field that form shows and leaves enabled.
-    # The editors that upload to the attachment decide first, then the file fields that write it.
+    # An upload changes the record as its Edit form does, so it needs a field that form shows and leaves enabled, or
+    # the proof an editor drawn elsewhere carries. The editors over the attachment decide first, then its file fields.
     def upload_refused?(name)
+      return false if Avo::Fields::TrixField.valid_upload_token?(params[:upload_token], @resource_name, params[:id], name)
+
       fields = fields_shown_on(:edit)
       editors = fields.select { |field| field.try(:attachment_key).to_s == name }
       owners = editors.presence || fields.select { |field| file_field?(field) && field.attribute_id.to_s == name }

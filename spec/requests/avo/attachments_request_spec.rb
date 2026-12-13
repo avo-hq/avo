@@ -110,6 +110,15 @@ RSpec.describe "Attachments", type: :request do
         headers: {"ACCEPT" => "application/json"}
     end
 
+    # Sends what the editor's script sends, from the values the page drew on the editor
+    def upload_from(editor, record_param: editor["data-trix-field-resource-id-value"],
+      attachment_key: editor["data-trix-field-attachment-key-value"], token: editor["data-trix-field-upload-token-value"])
+      post "/admin/avo_api/resources/#{editor["data-trix-field-resource-name-value"]}/#{record_param}/attachments",
+        params: {file: build_upload(content: "png", original_filename: "photo.png", content_type: "image/png"),
+                 filename: "photo.png", attachment_key:, upload_token: token},
+        headers: {"ACCEPT" => "application/json"}
+    end
+
     it "is refused on a file field, under the attachment the field writes" do
       Avo::Resources::Post.with_temporary_items { field :hero, as: :file, for_attribute: :cover_photo, disabled: -> { view.edit? } }
 
@@ -169,6 +178,33 @@ RSpec.describe "Attachments", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(post_record.reload.attachments).to be_attached
+    end
+
+    it "is accepted from an action's editor with the proof it carries, for that record and attachment only" do
+      Avo::Resources::Post.with_temporary_items { field :body, as: :trix, attachment_key: :attachments, hide_on: :forms }
+      stub_const("Avo::Actions::Test::SendNote", Class.new(Avo::BaseAction) do
+        def fields
+          field :note, as: :trix, attachment_key: :attachments
+        end
+      end)
+      allow_any_instance_of(Avo::Resources::Post).to receive(:actions) { |resource| resource.action Avo::Actions::Test::SendNote }
+      other = Post.create!(name: "Other", body: "Post", user: admin_user)
+
+      get "/admin/resources/posts/#{post_record.to_param}/actions?action_id=Avo::Actions::Test::SendNote"
+      editor = Capybara.string(response.body).find("[data-controller='trix-field']", visible: :all)
+
+      upload_from editor, token: nil
+      expect(response).to have_http_status(:forbidden)
+      upload_from editor, record_param: other.to_param
+      expect(response).to have_http_status(:forbidden)
+      upload_from editor, attachment_key: "cover_photo"
+      expect(response).to have_http_status(:forbidden)
+      upload_from editor
+      expect(response).to have_http_status(:ok)
+
+      expect(post_record.reload.attachments).to be_attached
+      expect(post_record.cover_photo).not_to be_attached
+      expect(other.attachments).not_to be_attached
     end
   end
 
