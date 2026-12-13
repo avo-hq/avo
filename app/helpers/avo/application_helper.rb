@@ -39,7 +39,7 @@ module Avo
       return false if auto_load_for.blank?
 
       name = manual_frame_cookie_name(url)
-      return false if request.cookies[name].blank?
+      return false if readable_cookie(name).blank?
 
       cookies[name] = {value: "1", path: "/", max_age: auto_load_for.to_i, same_site: :lax}
       true
