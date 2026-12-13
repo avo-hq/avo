@@ -66,6 +66,13 @@ RSpec.describe Avo::BuiltinThemes do
         end
       end
 
+      it "requests every font its block names, so the theme never falls back to a system font" do
+        named = block.scan(/--font-[\w-]+: ([^;]+);/).flatten.flat_map { |stack| stack.split(",").map { |family| family.strip.delete('"') } }
+        named -= %w[Georgia serif sans-serif ui-sans-serif system-ui ui-monospace monospace var(--font-heading)]
+
+        expect(theme.fonts.map { |family| family.split(":").first.tr("+", " ") }).to include(*named)
+      end
+
       it "sets the dark surfaces when dark", if: theme.dark? do
         %w[--color-secondary --color-tertiary --color-content --color-content-secondary --color-sidebar-background].each do |name|
           expect(block).to include("#{name}:"), "#{theme.css_class} is dark but does not set #{name}"

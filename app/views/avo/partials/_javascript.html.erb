@@ -48,6 +48,7 @@
     neutrals: <%== json_escape(appearance.neutrals.to_json) %>,
     accents: <%== json_escape(appearance.accents.to_json) %>,
     theme: '<%= try(:current_theme)&.id %>',
+    defaultTheme: '<%= Avo.theme_manager.default&.id %>',
     themeLocked: <%= appearance.theme_locked? %>,
     themes: <%== json_escape(Avo.theme_manager.offered_ids.to_json) %>,
     themesNeedingVisit: <%== json_escape(Avo.theme_manager.offered.select(&:needs_visit?).map(&:id).to_json) %>,

@@ -58,6 +58,13 @@ RSpec.describe "Themes", type: :request do
       expect(html_classes).to include("avo-theme-paper")
     end
 
+    it "ignores appearance cookies holding invalid UTF-8 instead of failing the page" do
+      get "/admin/resources/users", headers: {"Cookie" => "avo.theme=%C3%28; theme=%C3%28; accent_color=%C3%28; color_scheme=%C3%28"}
+
+      expect(response).to have_http_status(:ok)
+      expect(html_classes).to include("avo-theme-paper")
+    end
+
     it "ignores a cookie naming a theme that is installed but not offered" do
       allow(appearance).to receive(:themes).and_return([:paper, :coastal])
       cookies["avo.theme"] = "dracula"
@@ -107,6 +114,25 @@ RSpec.describe "Themes", type: :request do
       expect(built_ins).to be < harbor
       expect(harbor).to be < lagoon
       expect(lagoon).to be < overrides
+    end
+
+    it "requests Google Fonts only for the themes a user can pick, and none when only Paper is offered" do
+      fonts_url = -> { response.body[%r{https://fonts\.googleapis\.com/css2\?[^"]+}] }
+
+      allow(appearance).to receive(:themes).and_return([:paper, :coastal])
+      get "/admin/resources/users"
+      expect(fonts_url.call).to include("Brygada+1918", "Public+Sans")
+      expect(fonts_url.call).not_to include("Redaction")
+
+      allow(appearance).to receive_messages(themes: nil, theme: :dracula, theme_locked?: true)
+      get "/admin/resources/users"
+      expect(fonts_url.call).to include("Sora", "Red+Hat+Text")
+      expect(fonts_url.call).not_to include("Brygada")
+
+      allow(appearance).to receive_messages(themes: [:paper], theme: nil, theme_locked?: false)
+      get "/admin/resources/users"
+      expect(response.body).not_to include("fonts.googleapis.com")
+      expect(Avo::Engine.root.join("app/assets/stylesheets/avo/themes.css").read).not_to include("fonts.googleapis.com")
     end
 
     it "exposes the theme dimension to the JS bridge" do
@@ -186,6 +212,15 @@ RSpec.describe "Themes", type: :request do
       expect(response.body).to match(/data-appearance-target="accentPicker" hidden="hidden"|hidden="hidden" data-appearance-target="accentPicker"/)
       expect(response.body).not_to match(/data-appearance-target="neutralPicker" hidden|hidden="hidden" data-appearance-target="neutralPicker"/)
       expect(response.body).not_to match(/data-appearance-target="schemePicker" hidden|hidden="hidden" data-appearance-target="schemePicker"/)
+    end
+
+    it "renders no empty pill and no picker the theme hides when the theme cannot change" do
+      allow(appearance).to receive_messages(theme: :dracula, theme_locked?: true)
+      get "/admin/resources/users"
+
+      expect(html_classes).to include("avo-theme-dracula")
+      expect(response.body).not_to include("color-scheme-switcher--inline")
+      expect(response.body).not_to include('data-appearance-target="neutralPicker"', 'data-appearance-target="accentPicker"', 'data-appearance-target="schemePicker"')
     end
 
     it "does not render a picker the host locks at all" do

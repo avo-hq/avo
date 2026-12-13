@@ -5,8 +5,7 @@ module Generators
     # Scaffolds a theme: a manifest class plus a stylesheet listing every public
     # token, commented out, so an author (or an agent) uncomments what the look
     # sets. With `--gem` the same theme is laid out as a publishable engine gem
-    # named `avo-<name>_theme` (see docs/plans/2026-09-03-001-feat-themes-plan.md,
-    # "Gem naming").
+    # named `avo-<name>_theme`.
     #
     #   rails g avo:theme coastal
     #   rails g avo:theme midnight --scheme dark

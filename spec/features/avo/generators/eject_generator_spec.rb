@@ -19,6 +19,7 @@ RSpec.feature "eject generator", type: :feature, acquire_lock: :generator do
     FileUtils.rm_f(overrides_path)
     FileUtils.rm_f(overrides_js_path)
     FileUtils.rm_rf(theme_views_path)
+    FileUtils.rm_rf(Rails.root.join("app", "views", "avo", "themes", "harbor"))
   end
 
   it "ejects the Avo overrides stylesheet" do
@@ -73,6 +74,20 @@ RSpec.feature "eject generator", type: :feature, acquire_lock: :generator do
 
       expect(theme_views_path.join("layouts", "avo", "application.html.erb")).to exist
       expect(Rails.root.join("app", "views", "layouts", "avo", "application.html.erb")).not_to exist
+    end
+
+    it "copies a gem theme's own partial into the app, where it wins over the gem's while the theme is active" do
+      eject "--partial", ":footer", "--theme", "harbor"
+
+      copy = Rails.root.join("app", "views", "avo", "themes", "harbor", "avo", "partials", "_footer.html.erb")
+      expect(copy.read).to eq Avo.theme_manager.find(:harbor).views.join("avo", "partials", "_footer.html.erb").read
+      copy.write(copy.read.sub('data-theme-partial="harbor"', 'data-theme-partial="harbor-app"'))
+
+      login_as create(:user, roles: {admin: true}, avo_preferences: {"appearance" => {"theme" => "harbor"}})
+      visit "/admin/resources/users"
+
+      expect(page).to have_css('html.avo-theme-harbor [data-theme-partial="harbor-app"]')
+      expect(page).to have_no_css('[data-theme-partial="harbor"]')
     end
 
     it "refuses to put an asset override into a theme" do

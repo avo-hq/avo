@@ -405,13 +405,9 @@ export default class extends Controller {
     return `${window.Avo?.configuration?.cookies_key || 'avo'}.theme`
   }
 
-  // Mirrors ThemeManager#default: the configured theme, else the first offered one.
+  // ThemeManager#default, from the server. Not `appearance.theme`: that is the theme the page loaded with.
   appearanceDefaultTheme() {
-    // Not `t`: i18n-tasks' scanner reads a bare `t` as a translation call.
-    const configured = this.appearance.theme
-    if (configured != null && configured !== '') return String(configured)
-    const themes = this.appearance.themes || []
-    return themes.length > 0 ? themes[0] : ''
+    return this.appearance.defaultTheme || ''
   }
 
   // Match ApplicationHelper#current_* fallbacks so we only drop cookies when the value

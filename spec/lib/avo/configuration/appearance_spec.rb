@@ -342,8 +342,12 @@ RSpec.describe Avo::Configuration::Appearance, "themes" do
     expect { described_class.new(theme: "coastal") }.to raise_error(ArgumentError, /appearance.theme must be a Symbol/)
   end
 
-  it "accepts :theme in lock and rejects unknown lock names" do
+  it "accepts :theme in lock, and warns about an unknown lock name instead of failing boot" do
     expect(described_class.new(lock: [:theme])).to be_theme_locked
-    expect { described_class.new(lock: [:font]) }.to raise_error(ArgumentError, /appearance.lock accepts/)
+
+    appearance = nil
+    expect { appearance = described_class.new(lock: [:color_scheme, :neutral]) }
+      .to output(/appearance\.lock accepts .*; ignoring \[:color_scheme\]/).to_stderr
+    expect(appearance.lock).to eq([:neutral])
   end
 end

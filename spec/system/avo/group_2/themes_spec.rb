@@ -115,6 +115,25 @@ RSpec.describe "Themes", type: :system do
     expect(token("--color-accent")).to eq(dracula_accent)
   end
 
+  it "keeps the theme the page loaded with when the user tries another and comes back" do
+    allow(Avo.configuration.appearance).to receive_messages(persistence: :cookie, database_persistence?: false)
+    page.driver.browser.resize(width: 900, height: 900)
+    visit avo.resources_users_path
+    open_theme_panel
+    find('[data-appearance-theme="nord"]').click
+    expect(page).to have_css("html.avo-theme-nord")
+
+    visit avo.resources_users_path
+    open_theme_panel
+    find('[data-appearance-theme="dracula"]').click
+    expect(page).to have_css("html.avo-theme-dracula")
+    find('[data-appearance-theme="nord"]').click
+    expect(page).to have_css("html.avo-theme-nord")
+
+    visit avo.resources_users_path
+    expect(page).to have_css("html.avo-theme-nord")
+  end
+
   it "hides the pickers a theme owns without a reload and restores the user's picks on the way back" do
     page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path

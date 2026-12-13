@@ -13,7 +13,12 @@ names are used descriptively, to identify the palette.
 - Catppuccin — the Catppuccin organization, MIT. https://catppuccin.com
 - Tokyo Night — Enrico Kaiser (enkia), MIT. https://github.com/enkia/tokyo-night-vscode-theme
 
-Heading fonts loaded from Google Fonts by the typography themes:
+Fonts. Every built-in theme except Paper sets its own heading and body
+fonts, listed per theme in lib/avo/builtin_themes.rb. Avo does not bundle
+them. While themes are enabled, the browser loads the fonts of the offered
+themes (only the active theme's when the theme is locked) from Google Fonts,
+https://fonts.google.com, under each font's own license as published there.
+Two themes are named after their heading typefaces:
 
 - Redaction 50: Copyright 2019 The Redaction Project Authors, SIL Open Font
   License 1.1. https://github.com/jeremymickel/Redaction
