@@ -131,7 +131,14 @@ module Generators
         def eject(path, dest_path = nil, is_directory: false)
           method = is_directory ? :directory : :copy_file
 
-          send method, ::Avo::Engine.root.join(path), ::Rails.root.join(dest_path || path)
+          send method, source_path(path), ::Rails.root.join(dest_path || path)
+        end
+
+        # Into a theme, the copy starts from what the theme renders now: the theme's own partial when it ships
+        # one (a gem theme's, say), Avo's otherwise. Ejecting then changes nothing until the copy is edited.
+        def source_path(path)
+          themed = ::Avo.theme_manager.find(theme)&.views&.join(path.delete_prefix(VIEWS_ROOT)) if theme.present?
+          themed&.file? ? themed : ::Avo::Engine.root.join(path)
         end
 
         def eject_partial

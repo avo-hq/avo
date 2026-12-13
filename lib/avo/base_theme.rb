@@ -3,7 +3,7 @@ module Avo
   # `.avo-theme-<id>`, optionally a directory of partial overrides, and
   # optionally brand assets that apply while the theme is active. Subclasses
   # live in the host app (`app/avo/themes/`), in a gem, or in core
-  # (`Avo::BuiltinThemes`). See docs/plans/2026-09-03-001-feat-themes-plan.md.
+  # (`Avo::BuiltinThemes`).
   #
   #   class Avo::Themes::Coastal < Avo::BaseTheme
   #     self.title = "Coastal"
@@ -136,7 +136,12 @@ module Avo
         @appearance = value.freeze
       end
 
-      def has_views? = views.present?
+      # The app's own directory comes first, so `avo:eject --theme` overrides a gem or built-in theme's partial too.
+      def view_paths
+        [Rails.root.join("app/views/avo/themes/#{id}"), views].compact.uniq.select(&:directory?)
+      end
+
+      def has_views? = view_paths.any?
 
       # A switch to or from this theme needs a full page render, not a class swap.
       def needs_visit? = has_views? || appearance.present?

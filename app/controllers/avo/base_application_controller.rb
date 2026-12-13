@@ -322,7 +322,7 @@ module Avo
     # The cookie is user-controlled, so it only counts when it names a locale
     # the selector offers. That list is empty when the selector is disabled.
     def locale_selector_cookie
-      value = cookies[Avo::Locales::COOKIE_NAME].to_s
+      value = readable_cookie(Avo::Locales::COOKIE_NAME)
       return if value.blank?
 
       value if Avo.configuration.locale_selector_locales.include?(value)
@@ -361,7 +361,7 @@ module Avo
     end
 
     def set_sidebar_open
-      value = cookies["#{Avo::COOKIES_KEY}.sidebar.open"]
+      value = readable_cookie("#{Avo::COOKIES_KEY}.sidebar.open")
       @sidebar_open = value.blank? || value == "1"
     end
 

@@ -42,6 +42,9 @@
     <%# After the brand override (same @layer base, later source wins, so a picked theme %>
     <%# beats a configured brand) and before avo-overrides (unlayered, the app always wins). %>
     <% if Avo.configuration.appearance.themes_enabled? %>
+      <% if (fonts_url = theme_fonts_url) %>
+        <%= stylesheet_link_tag fonts_url %>
+      <% end %>
       <%= stylesheet_link_tag "avo/themes", "data-turbo-track": "reload", as: "style" %>
       <% Avo.theme_manager.stylesheets.each do |theme_stylesheet| %>
         <%= stylesheet_link_tag theme_stylesheet, "data-turbo-track": "reload", as: "style" %>

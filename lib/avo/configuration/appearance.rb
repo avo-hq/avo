@@ -72,7 +72,7 @@ class Avo::Configuration::Appearance
     @accent_colors = config[:accent_colors]
     @neutrals = Array(config[:neutrals]).map(&:to_s).freeze
     @accents = Array(config[:accents]).map(&:to_s).freeze
-    @lock = Array(config[:lock]).map(&:to_sym).freeze
+    @lock = known_locks(Array(config[:lock]).map(&:to_sym)).freeze
     @theme = config[:theme]
     @themes = config[:themes].nil? ? nil : Array(config[:themes]).map(&:to_sym).freeze
     @themes_enabled = config[:themes_enabled]
@@ -94,7 +94,6 @@ class Avo::Configuration::Appearance
     validate_picker_layout!(@picker_layout)
     validate_selection!("neutral", @neutral)
     validate_theme!(@theme)
-    validate_lock!(@lock)
     validate_selection!("accent", @accent)
     validate_color_palette!("neutral_colors", @neutral_colors, NEUTRAL_SHADES, "shades") if @neutral_colors
     validate_color_palette!("accent_colors", @accent_colors, ACCENT_TOKENS, "tokens") if @accent_colors
@@ -198,11 +197,13 @@ class Avo::Configuration::Appearance
     raise ArgumentError, "appearance.theme must be a Symbol (a theme id), got #{value.class}"
   end
 
-  def validate_lock!(value)
+  # Unknown values were ignored before themes shipped, so a typo such as `:color_scheme` warns instead of
+  # breaking boot.
+  def known_locks(value)
     unknown = value - LOCKABLE
-    return if unknown.empty?
+    warn "[Avo] appearance.lock accepts #{LOCKABLE.inspect}; ignoring #{unknown.inspect}" if unknown.any?
 
-    raise ArgumentError, "appearance.lock accepts #{LOCKABLE.inspect}, got #{unknown.inspect}"
+    value - unknown
   end
 
   def validate_selection!(name, value)
