@@ -28,6 +28,7 @@ class Avo::Fields::TrixField::EditComponent < Avo::Fields::EditComponent
       unique_selector: ".#{@input_id}", # mandatory
       attachments_disabled: @field.attachments_disabled,
       attachment_key: @field.attachment_key,
+      upload_token: upload_token,
       hide_attachment_filename: @field.hide_attachment_filename,
       hide_attachment_filesize: @field.hide_attachment_filesize,
       hide_attachment_url: @field.hide_attachment_url,
@@ -42,5 +43,13 @@ class Avo::Fields::TrixField::EditComponent < Avo::Fields::EditComponent
       action: "insert-attachment->trix-field#insertAttachment",
       **values,
     }
+  end
+
+  private
+
+  def upload_token
+    return if @field.attachments_disabled
+
+    Avo::Fields::TrixField.upload_token(@resource_name, @resource_id, @field.attachment_key)
   end
 end
