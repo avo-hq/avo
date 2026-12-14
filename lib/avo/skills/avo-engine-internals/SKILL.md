@@ -39,6 +39,7 @@ These are cross-cutting: many other Avo features lean on them, but this is where
 - `Avo::ExecutionContext`: https://docs.avohq.io/4.0/execution-context.md
 - Reserved model names & routes: https://docs.avohq.io/4.0/internal-model-names.md
 - `Avo::Services::EncryptionService`: https://docs.avohq.io/4.0/encryption-service.md
+- `EncryptionService` API reference: https://docs.avohq.io/4.0/encryption-service-api.md
 - Docs map (find any other Avo page): https://docs.avohq.io/4.0/docs-map.md
 
 ## When this applies
@@ -52,7 +53,7 @@ Reach for this skill when a symptom or request points at the engine plumbing rat
 | "What variables are available in this block?", "why is `record` nil in my lambda?", "use `record` / `resource` / `view` in a proc" | [`Avo::ExecutionContext`](#avoexecutioncontext) |
 | "Use my app's view helper (`link_to`, a custom formatter) inside an Avo field" | [`ExecutionContext`](#avoexecutioncontext) + [Using your app's helpers](#using-your-apps-helpers-inside-avo) |
 | Model named `resource` / `chart` / `search` / `home` / `attachment` breaks the admin, routing conflicts, `resources :resources` clash | [Reserved names](#reserved-names) |
-| "Encrypt a value to pass through Avo params", "decrypt what select-all sent" | [`EncryptionService`](#encryptionservice) |
+| "Encrypt a value to pass through Avo params", "put a signed token in a URL", "decrypt what select-all sent" | [`EncryptionService`](#encryptionservice) |
 
 ## Path helpers (`main_app` vs `avo`)
 
@@ -221,9 +222,13 @@ Avo::Services::EncryptionService.decrypt(message: token, purpose: :demo, seriali
 ```
 
 - `message:` (required) — the object to encrypt.
-- `purpose:` (required) — any symbol; it **must match** between `encrypt` and `decrypt` or verification fails.
-- Extra kwargs (e.g. `serializer:`) pass straight through to [`ActiveSupport::MessageEncryptor`](https://api.rubyonrails.org/classes/ActiveSupport/MessageEncryptor.html); use `serializer: Marshal` for non-string objects.
-- It derives the key from `Rails.application.secret_key_base`, so a `secret_key_base` must be defined — via `ENV["SECRET_KEY_BASE"]`, `Rails.application.credentials.secret_key_base`, or `Rails.application.secrets.secret_key_base`.
+- `purpose:` (required) — any symbol; it **must match** between `encrypt` and `decrypt`. Avo uses `:select_all`, `:action_arguments` and `:return_to` for its own values: pick different names so a token from one feature can't be fed to another.
+- Extra kwargs pass straight through to [`ActiveSupport::MessageEncryptor`](https://api.rubyonrails.org/classes/ActiveSupport/MessageEncryptor.html), and `decrypt` needs the same ones `encrypt` got:
+  - `serializer: Marshal` for what JSON can't represent (a relation, a model instance). The payload is a snapshot of the object, so renaming the class or changing its attributes breaks older tokens; when an id is enough, encrypt the id.
+  - `url_safe: true` to put the token in a URL — the default output contains `+`, `/` and `=`.
+- `decrypt` returns `nil` when the purpose doesn't match, and raises `ActiveSupport::MessageEncryptor::InvalidMessage` when the value was changed, truncated or made with another key. Handle both.
+- There is no `expires_in` option: put an `expires_at` in the message and check it after decrypting.
+- The key is the first 32 bytes of `Rails.application.secret_key_base` (`tmp/local_secret.txt` in development and test, `ENV["SECRET_KEY_BASE"]` or credentials in production). Rotating it makes every older token, Avo's own included, raise `InvalidMessage`.
 
 ## Gotchas
 
@@ -232,7 +237,7 @@ Avo::Services::EncryptionService.decrypt(message: token, purpose: :demo, seriali
 - **`record` (or any per-block variable) only exists if the call site passed it.** `ExecutionContext` accessors like `context`/`current_user`/`request` default from `Avo::Current`, but `record`/`resource`/`view` are supplied per block. Referencing one where it wasn't passed gives `nil` (or `NameError`) — that's not a bug, it's the wrong block.
 - **`ExecutionContext` runs the target only if it `respond_to?(:call)`.** A non-callable value is returned untouched. If you expected your literal to be "evaluated," it wasn't — wrap it in a lambda.
 - **Delegation is to `view_context`, not `controller`.** Missing methods on an `ExecutionContext` go to `view_context`. To reach controller-level helpers you included in an Avo controller, go through `view_context.controller` explicitly.
-- **`EncryptionService` needs matching `purpose:` and a `secret_key_base`.** A mismatched `purpose:` between encrypt and decrypt fails verification; a missing `secret_key_base` raises. Use `serializer: Marshal` for anything that isn't a plain string.
+- **`EncryptionService` needs the same `purpose:` and options on both sides.** A mismatched `purpose:` makes `decrypt` return `nil` (not raise); a tampered value or a rotated `secret_key_base` raises `InvalidMessage`. A token in a URL needs `url_safe: true` on both calls, and a non-JSON object needs `serializer: Marshal` on both.
 
 ## Report
 
@@ -241,5 +246,5 @@ When done, tell the user:
 - Which primitive you used and where (file + line): a path-helper prefix, an `Avo::Current` read/write, an `ExecutionContext` block, a reserved-name fix, or an `EncryptionService` call.
 - For path helpers: which prefix (`avo.` / `main_app.`) and why that route set.
 - For reserved names: the collision, and whether you renamed the model, used `--model-class`, and/or added `as:` to a route.
-- For `EncryptionService`: the `purpose:` used and whether a `serializer:` was needed — and remind them encrypt/decrypt must share both.
+- For `EncryptionService`: the `purpose:` used and whether `serializer:` or `url_safe:` was needed — and remind them encrypt/decrypt must share all of them.
 - Any follow-up the user still owns: defining `secret_key_base`, wiring tenant scoping (**avo-multitenancy**), or a controller include (**avo-controllers**). Cross-link **avo-multitenancy**, **avo-controllers**, and **avo-custom-ui** when the work spills into their territory.

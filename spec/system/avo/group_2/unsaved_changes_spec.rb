@@ -124,6 +124,19 @@ RSpec.describe "Unsaved changes warning", type: :system do
       expect(page).to have_css("#turbo-confirm[open]", text: warning)
     end
 
+    it "leaves without asking when a tiptap editor saved empty is typed in and cleared" do
+      playground = Playground.create!(name: "Editors", tiptap_content: "<p></p>")
+      edit_playground_path = "/admin/resources/playgrounds/#{playground.id}/edit"
+      visit edit_playground_path
+
+      find("[data-field-id='tiptap_content'] .ProseMirror").click
+      type "x", :backspace
+      click_on "Cancel"
+
+      expect(page).not_to have_current_path(edit_playground_path)
+      expect(page).not_to have_css("#turbo-confirm[open]")
+    end
+
     %w[code_value easy_mde_content].each do |field_id|
       it "asks after typing in the #{field_id} editor" do
         playground = Playground.create!(name: "Editors")
@@ -220,7 +233,7 @@ RSpec.describe "Unsaved changes warning", type: :system do
 
     page.driver.browser.mouse.click(x: 5, y: 5)
     expect(page).not_to have_css("#turbo-confirm[open]")
-    page.driver.wait_for_network_idle
+    page.driver.browser.network.wait_idle
 
     expect(page).to have_current_path(edit_post_path)
     expect(page).to have_field("post_name", with: "Changed name")

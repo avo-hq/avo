@@ -62,8 +62,8 @@ config.currency = "USD"                          # stored for your own code; no 
 config.date_format = "dd.LL.yyyy"               # Luxon display format for every `date` field on Index/Show (default "yyyy-LL-dd"); a field's own `format:` wins
 config.date_time_format = "dd.LL.yyyy HH:mm"    # same for `date_time` fields (default "yyyy-LL-dd TT")
 config.time_format = "HH:mm"                    # same for `time` fields (default "TT"); `time` never reads date_time_format. Forms keep each field's flatpickr `picker_format`
-config.locale   = "en-US"                        # force Avo's UI locale (default: I18n.default_locale)
-config.locale_selector = [:en, :ro]             # profile-menu language picker, stored per user (default: true; false hides it)
+config.locale   = :de                            # force Avo's UI locale (default: I18n.default_locale). Not validated: one missing from I18n.available_locales raises I18n::InvalidLocale on every Avo page
+config.locale_selector = [:en, :ro]             # top-navbar language picker, stored in a per-browser cookie (default: true; false hides it)
 config.model_attribute_translations = false     # field labels stop falling back to the model's activerecord.attributes / attributes keys (default: true)
 ```
 
@@ -73,7 +73,7 @@ config.model_attribute_translations = false     # field labels stop falling back
 
 ```ruby
 config.per_page = 24                             # default page size (default 24)
-config.per_page_steps = [12, 24, 48, 72]         # options in the per-page picker
+config.per_page_steps = [12, 24, 48, 72]         # options in the per-page picker; a `?per_page=` above the largest is capped to it
 config.via_per_page = 8                          # page size inside has_many association tables
 config.default_view_type = :grid                 # :table (default), :grid, :map, or a custom view type
 config.map_view = { styles: :open_free_map }     # map tiles for the map view and the location/area fields

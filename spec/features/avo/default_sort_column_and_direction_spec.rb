@@ -58,6 +58,30 @@ RSpec.describe "DefaultSortColumnAndDirection", type: :feature do
       end
     end
 
+    context "when no field shows the column" do
+      let(:default_sort_direction) { :asc }
+
+      before do
+        {"B" => "Japan", "C" => "Spain", "A" => "USA"}.each { |name, country| create :course, name: name, country: country }
+      end
+
+      context "when it is the default_sort_column" do
+        let(:default_sort_column) { :name }
+
+        it "sorts by it" do
+          visit course_index
+
+          expect(page.all("[data-field-id='country']").map(&:text)).to eq %w[USA Japan Spain]
+        end
+      end
+
+      it "ignores it in the sort_by param" do
+        visit "#{course_index}?sort_by=name&sort_direction=asc"
+
+        expect(page.all("[data-field-id='country']").map(&:text)).to eq %w[Japan Spain USA]
+      end
+    end
+
     context "when default_sort_column is not set" do
       let(:default_sort_column) { nil }
 

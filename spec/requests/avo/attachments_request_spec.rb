@@ -97,6 +97,117 @@ RSpec.describe "Attachments", type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
+  describe "an upload for a field the Edit form disables or hides" do
+    before { sign_in admin_user }
+
+    after { Avo::Resources::Post.restore_items_from_backup }
+
+    def upload_as(attachment_key)
+      upload = build_upload(content: "new", original_filename: "new.txt", content_type: "text/plain")
+
+      post "/admin/avo_api/resources/posts/#{post_record.to_param}/attachments",
+        params: {file: upload, filename: "new.txt", attachment_key:},
+        headers: {"ACCEPT" => "application/json"}
+    end
+
+    # Sends what the editor's script sends, from the values the page drew on the editor
+    def upload_from(editor, record_param: editor["data-trix-field-resource-id-value"],
+      attachment_key: editor["data-trix-field-attachment-key-value"], token: editor["data-trix-field-upload-token-value"])
+      post "/admin/avo_api/resources/#{editor["data-trix-field-resource-name-value"]}/#{record_param}/attachments",
+        params: {file: build_upload(content: "png", original_filename: "photo.png", content_type: "image/png"),
+                 filename: "photo.png", attachment_key:, upload_token: token},
+        headers: {"ACCEPT" => "application/json"}
+    end
+
+    it "is refused on a file field, under the attachment the field writes" do
+      Avo::Resources::Post.with_temporary_items { field :hero, as: :file, for_attribute: :cover, disabled: -> { view.edit? } }
+
+      upload_as "cover"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(post_record.reload.cover).not_to be_attached
+    end
+
+    it "is refused on a file field that shares its id with a field of another type" do
+      Avo::Resources::Post.with_temporary_items do
+        field :cover, as: :file, disabled: true
+        field :cover, as: :external_image
+      end
+
+      upload_as "cover"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(post_record.reload.cover).not_to be_attached
+    end
+
+    it "is refused on the attachments of a Trix field" do
+      Avo::Resources::Post.with_temporary_items { field :body, as: :trix, attachment_key: :attachments, disabled: true }
+
+      upload_as "attachments"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(post_record.reload.attachments).not_to be_attached
+    end
+
+    it "is refused on a file field the Edit form does not show, hidden on its own or with its panel" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover, as: :file, only_on: :show
+        panel title: "Never shown", visible: -> { false } do
+          field :audio, as: :file
+        end
+      end
+
+      upload_as "cover"
+      expect(response).to have_http_status(:forbidden)
+      upload_as "audio"
+      expect(response).to have_http_status(:forbidden)
+
+      expect(post_record.reload.cover).not_to be_attached
+      expect(post_record.audio).not_to be_attached
+    end
+
+    it "is accepted through an enabled Trix field, whatever other fields over its attachments are disabled" do
+      Avo::Resources::Post.with_temporary_items do
+        field :body, as: :trix, attachment_key: :attachments
+        field :name, as: :trix, attachment_key: :attachments, disabled: true
+        field :attachments, as: :files, disabled: true
+      end
+
+      upload_as "attachments"
+
+      expect(response).to have_http_status(:ok)
+      expect(post_record.reload.attachments).to be_attached
+    end
+
+    it "is accepted from an action's editor with the proof it carries, for that record and attachment only" do
+      Avo::Resources::Post.with_temporary_items { field :body, as: :trix, attachment_key: :attachments, hide_on: :forms }
+      stub_const("Avo::Actions::Test::SendNote", Class.new(Avo::BaseAction) do
+        def fields
+          field :note, as: :trix, attachment_key: :attachments
+        end
+      end)
+      allow_any_instance_of(Avo::Resources::Post).to receive(:actions) { |resource| resource.action Avo::Actions::Test::SendNote }
+      other = Post.create!(name: "Other", body: "Post", user: admin_user)
+
+      get "/admin/resources/posts/#{post_record.to_param}/actions?action_id=Avo::Actions::Test::SendNote"
+      editor = Capybara.string(response.body).find("[data-controller='trix-field']", visible: :all)
+
+      upload_from editor, token: nil
+      expect(response).to have_http_status(:forbidden)
+      upload_from editor, record_param: other.to_param
+      expect(response).to have_http_status(:forbidden)
+      upload_from editor, attachment_key: "cover"
+      expect(response).to have_http_status(:forbidden)
+      upload_from editor
+      expect(response).to have_http_status(:ok)
+
+      expect(post_record.reload.attachments).to be_attached
+      expect(post_record.cover).not_to be_attached
+      expect(other.attachments).not_to be_attached
+    end
+  end
+
   describe "Trix uploads into Action Text" do
     before { sign_in admin_user }
 
@@ -218,6 +329,99 @@ RSpec.describe "Attachments", type: :request do
       }.to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true).to(false)
 
       expect(post_record.reload.cover).not_to be_attached
+    end
+
+    it "destroys nothing for a field the Edit form disables, though the Show page declares it again" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover, as: :file, only_on: :show
+        field :cover, as: :file, only_on: :edit, disabled: true
+      end
+      mine = attach(post_record, :cover, "mine")
+
+      destroy_attachment(post_record, "cover", mine.id)
+
+      expect(post_record.reload.cover).to be_attached
+    end
+
+    it "destroys nothing for a field the Edit form disables, whatever a Trix field uploads to it" do
+      Avo::Resources::Post.with_temporary_items do
+        field :body, as: :trix, attachment_key: :attachments
+        field :attachments, as: :files, disabled: true
+      end
+      mine = attach(post_record, :attachments, "mine")
+
+      expect {
+        destroy_attachment(post_record, "attachments", mine.id)
+      }.not_to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true)
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "destroys nothing for the attachments of a Trix field the Edit form disables" do
+      Avo::Resources::Post.with_temporary_items { field :body, as: :trix, attachment_key: :attachments, disabled: true }
+      mine = attach(post_record, :attachments, "mine")
+
+      expect {
+        destroy_attachment(post_record, "attachments", mine.id)
+      }.not_to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true)
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "offers no delete link on the Show page for a field the Edit form disables" do
+      Avo::Resources::Post.with_temporary_items { field :cover, as: :file, disabled: -> { view.edit? } }
+      mine = attach(post_record, :cover, "mine")
+
+      get "/admin/resources/posts/#{post_record.to_param}"
+
+      expect(response.body).to include("mine.txt")
+      expect(response.body).not_to include("active_storage_attachments/cover/#{mine.id}")
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "destroys a file through the delete button of whichever page shows its field, under the attachment it writes" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :hero, as: :file, for_attribute: :cover, only_on: :show
+        field :audio, as: :file, only_on: :edit
+      end
+      cover = attach(post_record, :cover, "cover")
+      audio = attach(post_record, :audio, "audio")
+
+      get "/admin/resources/posts/#{post_record.to_param}"
+      expect(response.body).to include("active_storage_attachments/cover/#{cover.id}")
+      get "/admin/resources/posts/#{post_record.to_param}/edit"
+      expect(response.body).to include("active_storage_attachments/audio/#{audio.id}")
+
+      destroy_attachment(post_record, "cover", cover.id)
+      destroy_attachment(post_record, "audio", audio.id)
+
+      expect(post_record.reload.cover).not_to be_attached
+      expect(post_record.audio).not_to be_attached
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "destroys nothing for a file field no page shows, hidden on its own or with its panel" do
+      Avo::Resources::Post.with_temporary_items do
+        field :name
+        field :cover, as: :file, hide_on: [:show, :edit]
+        panel title: "Never shown", visible: -> { false } do
+          field :audio, as: :file
+        end
+      end
+      cover = attach(post_record, :cover, "cover")
+      audio = attach(post_record, :audio, "audio")
+
+      destroy_attachment(post_record, "cover", cover.id)
+      destroy_attachment(post_record, "audio", audio.id)
+
+      expect(post_record.reload.cover).to be_attached
+      expect(post_record.audio).to be_attached
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
     end
 
     it "does not destroy the attachment when the delete policy denies it" do

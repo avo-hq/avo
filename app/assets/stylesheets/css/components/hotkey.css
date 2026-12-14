@@ -49,7 +49,9 @@
   @apply text-sm;
 }
 
-::highlight(hotkey-search) {
+/* Scoped to the rows that hold the matches. Unscoped, it added about 1 ms of style work to each card move on a large
+   kanban board. */
+.hotkey__action::highlight(hotkey-search) {
   background-color: color-mix(in oklab, var(--color-warning) 40%, transparent);
   color: var(--color-content);
 }

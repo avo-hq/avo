@@ -452,7 +452,7 @@ graph TB
 
 ## Documentation / Operational Notes
 
-- Field documentation lives in the Avo docs site; add a `checkbox_list` page modeled on the existing `select` and `boolean_group` pages. Out of scope for this plan to author the docs prose — flag for follow-up after the field merges.
+- Field documentation lives in the Avo docs site; add a `checkbox_list` page modeled on the existing `select` and `boolean_group` pages. Out of scope for this plan to write the docs page — flag for follow-up after the field merges.
 - No migration. No feature flag. No rollout coordination — additive new field type with no impact on existing resources.
 
 ## Sources & References

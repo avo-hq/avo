@@ -163,6 +163,10 @@ module Avo
           #
           # Propshaft resolves through the load path to begin with, so it was never affected.
           app.config.assets.precompile += %w[avo/application.css]
+
+          # A local theme's stylesheet sits in app/assets/stylesheets/avo/themes/, out of reach of the stock manifest.js
+          # `link_directory ../stylesheets`. Unlisted, the layout's tag for it raises AssetNotPrecompiledError.
+          app.config.assets.precompile += Dir[app.root.join("app/assets/stylesheets/avo/themes/*.css")].map { |path| "avo/themes/#{File.basename(path)}" }
         end
       end
     end

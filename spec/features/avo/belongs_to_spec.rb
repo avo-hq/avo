@@ -34,6 +34,21 @@ RSpec.feature "belongs_to", type: :feature do
       it { is_expected.to have_link user.name, href: %r{\A/admin/resources/comments/#{comment.id}\?return_to=[^&]+\z} }
     end
 
+    describe "with a related user and the link disabled on index" do
+      let!(:post) { create :post, user: admin }
+
+      before do
+        Avo::Resources::Post.with_temporary_items do
+          field :user, as: :belongs_to, link_on_index: false
+        end
+      end
+
+      after { Avo::Resources::Post.restore_items_from_backup }
+
+      it { is_expected.to have_text admin.name }
+      it { is_expected.to have_no_link }
+    end
+
     describe "without a related user" do
       let!(:post) { create :post }
 

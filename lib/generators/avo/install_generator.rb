@@ -6,7 +6,13 @@ module Generators
       source_root File.expand_path("templates", __dir__)
 
       namespace "avo:install"
-      desc "Creates an Avo initializer adds the route to the routes file."
+      desc <<~DESC
+        Description:
+            Create the Avo initializer and mount Avo in your routes file.
+
+        Docs:
+            https://docs.avohq.io/4.0/installation.html
+      DESC
       class_option :path, type: :string, default: "avo"
       class_option :"app-id", type: :string
 

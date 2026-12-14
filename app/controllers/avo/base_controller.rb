@@ -23,7 +23,7 @@ module Avo
     def index
       @page_title = @resource.plural_name
 
-      if @reflection.present? && !turbo_frame_request?
+      if @parent_resource.present? && !turbo_frame_request?
         # A good rule of thumb is that the resource name entry (Users) gets just the initials
         # The record name gets initials and avatar
         add_breadcrumb title: @record.class.to_s.pluralize, path: resources_path(resource: @parent_resource), initials: @parent_resource.class.initials, color: @parent_resource.class.color
@@ -77,9 +77,12 @@ module Avo
                   index_params: @index_params
                 )
               end,
-              # used to show/hide the filters button and bar
-              has_resources ? turbo_stream.remove_css_class("body", "index-missing-resources") : turbo_stream.add_css_class("body", "index-missing-resources")
-            ]
+              # used to show/hide the filters button and bar. The class is the whole page's, so a panel's timed reload
+              # leaves it as the page drew it.
+              unless index_refresh_request? && params[:related_name].present?
+                has_resources ? turbo_stream.avo_remove_css_class("body", "index-missing-resources") : turbo_stream.avo_add_css_class("body", "index-missing-resources")
+              end
+            ].compact
           end
         end
       end
@@ -128,6 +131,9 @@ module Avo
       # This means that the record has been created through another parent record and we need to attach it somehow.
       if params[:via_record_id].present? && params[:via_belongs_to_resource_class].nil?
         @reflection = @record.class.reflect_on_association(params[:via_relation])
+      end
+
+      if @reflection.present? && via_panel_allows_create?
         # Figure out what kind of association does the record have with the parent record
 
         # Fills in the required info for belongs_to and has_many
@@ -136,6 +142,8 @@ module Avo
           @related_record = via_record
 
           @record.send(:"#{@reflection.foreign_key}=", @related_record.id)
+          # The form sends a polymorphic type of its own, which would pair the parent's id with another model
+          @record.send(:"#{@reflection.foreign_type}=", @related_record.class.polymorphic_name) if @reflection.polymorphic?
         end
 
         # For when working with has_one, has_one_through, has_many_through, has_and_belongs_to_many, polymorphic
@@ -150,6 +158,9 @@ module Avo
             @record.send(association_name) << @related_record
           end
         end
+
+        # `create?` was asked before the record had this parent, so a policy that reads it is asked again
+        authorize_base_action
       end
 
       # record gets instantiated and filled in the fill_record method
@@ -317,12 +328,36 @@ module Avo
     end
 
     def permitted_params
-      @resource.get_field_definitions
-        .select(&:updatable)
+      saved_form_fields
         .map(&:to_permitted_param)
         .concat(extra_params)
-        .push(@resource.safe_call(:nested_params))
+        .push(saved_form.safe_call(:nested_params))
         .uniq
+    end
+
+    # The fields the saved form shows, as the request's resource declares them, so the save writes a param through the
+    # declaration the form showed. The k-th declaration of an id on one resource is the k-th on the other.
+    def saved_form_fields
+      @saved_form_fields ||= begin
+        hidden = saved_form.fields_hidden_on_form
+        # Only an Edit form's proof names a record: a create given `?id=`, or a New form refreshing at `/new`, has none
+        rendered = saved_form.rendered_params(params[:avo_rendered_fields], (params[:id] if @view.edit?))
+
+        declared = saved_form.get_field_definitions.group_by(&:id)
+        @resource.get_field_definitions.select do |field|
+          shown = declared[field.id]&.shift
+          shown&.updatable && (hidden.exclude?(shown) || rendered.include?(shown.to_permitted_param.to_s))
+        end
+      end
+    end
+
+    # The resource as the form being saved showed it: a copy on that form's view, read before the record is filled.
+    # A create has no form record to read, so it gets a new one with the New form's default values.
+    def saved_form
+      @saved_form ||= begin
+        record = @view.new? ? @resource.new_record : @record
+        @resource.dup.tap { |form| form.view = @view }.detect_fields.hydrate(record: record)
+      end
     end
 
     def extra_params
@@ -365,7 +400,7 @@ module Avo
 
     def set_index_view_loading
       supports_lazy_loading = @component == Avo::Views::ResourceIndexComponent
-      @index_view_frame = @resource.index_view_frame if @resource.index_view_lazy_loading? && @reflection.blank? && supports_lazy_loading
+      @index_view_frame = @resource.index_view_frame if @resource.index_view_lazy_loading? && @parent_resource.blank? && supports_lazy_loading
       @index_view_loaded = @index_view_frame.blank? ||
         request.headers["Turbo-Frame"] == @index_view_frame ||
         resource_search_request?
@@ -375,6 +410,11 @@ module Avo
 
     def resource_search_request?
       request.headers["X-Search-Request"] == "resource-search-controller"
+    end
+
+    # Sent by `index_refresh_every`'s timed reloads, and read by avo-audit_logging so they aren't logged as visits.
+    def index_refresh_request?
+      request.headers["X-Index-Refresh"].present?
     end
 
     def set_sorting_params
@@ -691,8 +731,8 @@ module Avo
       # Check if the sortable field option is a proc and if there is a need to do a custom sort
       @query = if field.present? && field.sortable.is_a?(Proc)
         Avo::ExecutionContext.new(target: field.sortable, query: @query, direction: sanitized_sort_direction).handle
-      # Sanitize sort_by param by checking if have bounded field.
-      elsif (field.present? || sort_by == :created_at) && sanitized_sort_direction
+      # sort_by can come from the URL, so without a field only created_at and the resource's own default are allowed.
+      elsif (field.present? || [:created_at, @resource.sort_by_param&.to_sym].include?(sort_by)) && sanitized_sort_direction
         @query.order("#{@resource.model_class.table_name}.#{sort_by} #{sanitized_sort_direction}")
       # Transform Model to ActiveRecord::Relation because Avo expects one.
       else
@@ -707,7 +747,7 @@ module Avo
 
     def reload_frame_turbo_streams
       [
-        turbo_stream.turbo_frame_reload(params[:turbo_frame]),
+        turbo_stream.avo_turbo_frame_reload(params[:turbo_frame]),
         turbo_stream.avo_flash_alerts
       ]
     end
@@ -720,16 +760,16 @@ module Avo
 
         # Only a choice goes into the session; a plain visit must not grow the cookie or overwrite one.
         session[page_key] = positive_integer_or(params[:page], 1) if params[:page].present?
-        session[per_page_key] = positive_integer_or(params[:per_page], Avo.configuration.per_page) if params[:per_page].present?
+        session[per_page_key] = per_page_or(params[:per_page], Avo.configuration.per_page) if params[:per_page].present?
 
         @index_params[:page] = positive_integer_or(session[page_key], 1)
-        @index_params[:per_page] = positive_integer_or(session[per_page_key], Avo.configuration.per_page)
+        @index_params[:per_page] = per_page_or(session[per_page_key], Avo.configuration.per_page)
 
         return
       end
 
       @index_params[:page] = positive_integer_or(params[:page], 1)
-      @index_params[:per_page] = positive_integer_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
+      @index_params[:per_page] = per_page_or(params[:per_page].presence || cookies[:per_page], Avo.configuration.per_page)
 
       # If the request includes the 'per_page' parameter, save its value to the cookies
       cookies[:per_page] = @index_params[:per_page] if params[:per_page].present?
@@ -739,6 +779,14 @@ module Avo
     def positive_integer_or(value, fallback)
       value = value.to_s.to_i
       value.positive? ? value : fallback
+    end
+
+    # The picker's largest option is the ceiling, because a larger per_page loads a whole table in one request.
+    def per_page_or(value, fallback)
+      largest = [*Avo.configuration.per_page_steps, Avo.configuration.per_page, fallback].map(&:to_i).max
+      value = value.to_s.to_i
+
+      value.positive? ? [value, largest].min : fallback
     end
 
     # Spins up the index query unless one is predefined. AssociationsController overrides it to start from the parent record.
@@ -780,6 +828,66 @@ module Avo
 
       @via_record = via_resource_class.find_record(params[:via_record_id], params: params)
       @via_resource = via_resource_class.new(record: @via_record)
+    end
+
+    # The `via_*` params are the client's, so they attach the record only when the parent's resource has a panel
+    # that lists this resource over the same association and the user may create from it. Else the form decides.
+    def via_panel_allows_create?
+      return false if via_record.nil?
+
+      # A resource can declare a panel for one view only, and the panel sits on the parent's show or edit page
+      %w[show edit].any? do |view|
+        parent_resource = via_resource_class.new(record: via_record, view:, user: _current_user).detect_fields
+
+        panel_fields(parent_resource.items).any? do |field|
+          # Raw items know neither the parent nor the user that the policy and `visible:` are asked about
+          field.hydrate(resource: parent_resource, user: _current_user, view:, record: via_record)
+
+          parent_reflection = via_record.class.reflect_on_association(field.association_name)
+          next false unless parent_reflection.present? && same_association?(parent_reflection)
+
+          # A has_one panel's link goes to the model's own resource, the others to the resource the panel lists
+          listed_resource = (field.use_resource unless field.is_a?(Avo::Fields::HasOneField)) ||
+            Avo.resource_manager.get_resource_by_model_class(parent_reflection.klass)
+
+          listed_resource == @resource.class && field.authorized? && create_through_authorized?(parent_resource, field)
+        end
+      end
+    end
+
+    def panel_fields(items)
+      items.flat_map { |item| item.is_a?(Avo::Fields::FrameBaseField) ? item : panel_fields(Array(item.try(:items))) }
+    end
+
+    # A panel and the request name one association when both ends share its foreign key and type column. Over a
+    # join table the request decides which rows are written, so there it has to be the panel's own link.
+    def same_association?(parent_reflection)
+      joined = ->(side) { side.through_reflection? || side.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection) }
+
+      if joined.call(parent_reflection)
+        params[:via_relation].to_s == (parent_reflection.inverse_of&.name || via_resource_class.route_key).to_s &&
+          parent_reflection.has_one? == (params[:via_association_type] == "has_one")
+      else
+        !joined.call(@reflection) && [parent_reflection.foreign_key, parent_reflection.type].map(&:to_s) ==
+          [@reflection.foreign_key, (@reflection.foreign_type if @reflection.polymorphic?)].map(&:to_s)
+      end
+    end
+
+    # Mirrors the "Create new" button. A has_one panel shows it only while visible and empty, asks the policy by
+    # the field's id, and shows it when the policy has no such method.
+    def create_through_authorized?(parent_resource, field)
+      has_one = field.is_a?(Avo::Fields::HasOneField)
+      return false if has_one && (!field.visible? || via_record.public_send(field.association_name).present?)
+      return true unless Avo.configuration.authorization_enabled?
+
+      service = parent_resource.authorization(user: _current_user)
+      method_name = :"create_#{has_one ? field.id : field.association_name}?"
+
+      if service.has_method?(method_name, raise_exception: false)
+        service.authorize_action(method_name, record: via_record, raise_exception: false)
+      else
+        has_one || !Avo.configuration.explicit_authorization
+      end
     end
 
     # `via_resource_class` names the parent resource exactly, while `via_relation_class` only names its model,

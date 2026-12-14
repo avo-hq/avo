@@ -140,6 +140,12 @@ module Avo
 
     private
 
+    # A panel sits on its parent's show or edit page, and the parent may declare it for that page only. No other view
+    # is read from the request: `new` would fill the parent's default values, and an attach saves them.
+    def resource_view
+      params[:view].presence_in(%w[show edit]) || action_name
+    end
+
     # Base's index calls it once the pagination params are set, so an array field can fetch only the page shown.
     def set_query
       # When array field the records are fetched from the field block, from the parent record or from the resource def records
@@ -345,7 +351,11 @@ module Avo
     end
 
     def additional_params
-      @additional_params ||= params[:fields].slice(*@resource.fields_by_param(Array(@attach_fields)).compact.keys)
+      @additional_params ||= begin
+        enabled_fields = Array(@attach_fields).reject(&:is_disabled?)
+
+        params[:fields].slice(*@resource.fields_by_param(enabled_fields).compact.keys)
+      end
     end
 
     def set_attach_fields
@@ -353,11 +363,12 @@ module Avo
         # Attach fields describe the join record, so a belongs_to among them finds its association there
         join_record = @reflection.through_reflection&.klass&.new
 
+        # The attach form's view and resource, so a `disabled:` block reads the same `view` and `resource` on the save
         Avo::FieldsExecutionContext.new(target: @field.attach_fields)
           .detect_fields
           .items_holder
           .items
-          .each { |field| field.hydrate(record: join_record) }
+          .each { |field| field.hydrate(record: join_record, resource: @related_resource, view: @view) }
       end
     end
 
@@ -437,7 +448,7 @@ module Avo
       # Close the modal if the user wants to add just one record, otherwise
       # reload it so the options reflect the record that was just attached
       turbo_streams << if params[:button] == "attach_another"
-        turbo_stream.turbo_frame_reload(Avo::MODAL_FRAME_ID)
+        turbo_stream.avo_turbo_frame_reload(Avo::MODAL_FRAME_ID)
       else
         turbo_stream.avo_close_modal
       end
@@ -553,10 +564,15 @@ module Avo
       default_per_page = @field.per_page || Avo.configuration.via_per_page
 
       @index_params[:per_page] = if Avo.configuration.persist?(:pagination)
-        session[per_page_key] = positive_integer_or(params[:per_page] || session[per_page_key], default_per_page)
+        session[per_page_key] = per_page_or(params[:per_page] || session[per_page_key], default_per_page)
       else
-        positive_integer_or(params[:per_page], default_per_page)
+        per_page_or(params[:per_page], default_per_page)
       end
+    end
+
+    # BaseController's choose_layout shadows the frame-aware one, and the browser discards a layout around a frame.
+    def choose_layout
+      turbo_frame_request? ? "avo/blank" : super
     end
   end
 end

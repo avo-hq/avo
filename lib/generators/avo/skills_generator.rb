@@ -16,7 +16,13 @@ module Generators
       source_root File.expand_path("templates", __dir__)
 
       namespace "avo:skills"
-      desc "Install the Avo skills loader so coding agents read the instructions that ship with this app's Avo version."
+      desc <<~DESC
+        Description:
+            Install the Avo skills loader so coding agents read the instructions that ship with this app's Avo version.
+
+        Docs:
+            https://docs.avohq.io/4.0/agentic-engineering.html
+      DESC
 
       # Claude Code scans .claude/skills; .agents/skills is the cross-agent
       # convention; .cursor/skills is what Cursor reads.

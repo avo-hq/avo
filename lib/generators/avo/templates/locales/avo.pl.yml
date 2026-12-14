@@ -34,8 +34,9 @@ pl:
       dark_tooltip: Tryb ciemny
       hide: Ukryj
       light: Jasny
+      light_and_dark: Jasny i ciemny
       light_tooltip: Tryb jasny
-      neutrals: Motyw
+      neutrals: Neutralny
       neutrals_list:
         brand: Marka
         gray: Szary
@@ -58,6 +59,8 @@ pl:
       sound_off_tooltip: Wyłącz dźwięki zmiany wyglądu
       sound_on: Włącz
       sound_on_tooltip: Odtwarzaj dźwięk, gdy zmienia się wygląd
+      theme_picker: Wybierz motyw
+      themes: Motywy
       title: Wygląd
     applied: zastosowane
     are_you_sure: Czy na pewno?
@@ -134,6 +137,7 @@ pl:
         navigate: Nawiguj
         press: Naciśnij
         select: Wybierz
+      press_enter_to_search: Naciśnij Enter, aby wyszukać
       results:
         count_of_total: "%{count} z %{total}"
       search_results: Wyniki wyszukiwania
@@ -144,6 +148,7 @@ pl:
     hide_content: Ukryj zawartość
     home: Strona główna
     image_preview: Podgląd obrazu
+    item_cant_be_blank: "%{item} nie może być puste"
     key_value_field:
       add_row: Dodaj wiersz
       delete_row: Usuń wiersz

@@ -174,7 +174,208 @@ RSpec.describe "Authorization gaps", type: :request do
     end
   end
 
-  # The index and the search endpoint list a parent's association named in params, as its panel does.
+  # A record created from a parent's panel is attached to the parent the `via_*` params name.
+  describe "creating through a parent's panel" do
+    def create_through(parent, resource, relation, scope: resource.singularize, **attributes)
+      post "/admin/resources/#{resource}", params: {
+        scope => attributes,
+        :via_relation => relation,
+        :via_resource_class => "Avo::Resources::#{parent.class}",
+        :via_record_id => parent.to_param
+      }
+    end
+
+    # Gives a model an association the dummy app lacks, for one example.
+    def with_association(model, macro, name, **options)
+      reflections = model._reflections
+      model.public_send(macro, name, **options)
+      yield
+    ensure
+      model._reflections = reflections
+      model.clear_reflections_cache
+    end
+
+    # Review has a `user`, but a user's page has no reviews panel to create one from.
+    it "saves the parent the form sends, not the one the via params name, when the parent has no panel for it" do
+      create_through(other_user, "reviews", "user", body: "A review", user_id: admin_user.id)
+
+      expect(Review.last.user).to eq admin_user
+    end
+
+    it "does not attach the record to a parent whose panel lists it through another association" do
+      # A team lists its reviews as their `reviewable`, and a user lists projects through a join table.
+      team = create :team, id: other_user.id
+
+      create_through(team, "reviews", "user", body: "A review")
+      create_through(other_user, "projects", "user", name: "A project", users_required: 10)
+
+      expect(Review.last.user_id).to be_nil
+      expect(Project.last.user_id).to be_nil
+    end
+
+    # A user's teams panel creates plain memberships. `admins` shares its join table and makes the user an admin.
+    it "does not attach the record over an association the panel's own link does not name" do
+      create_through(other_user, "teams", "admins", name: "A team")
+
+      expect(TeamMembership.where(user: other_user)).to be_empty
+    end
+
+    # A user's own projects hang on a foreign key, while a project reaches its users over a join table.
+    it "does not write a join row through a panel that lists the records over a foreign key" do
+      allow_any_instance_of(Avo::Resources::User).to receive(:fields) { |resource| resource.field :owned_projects, as: :has_many }
+
+      with_association(User, :has_many, :owned_projects, class_name: "Project", foreign_key: :user_id) do
+        create_through(other_user, "projects", "users", name: "A project", users_required: 10)
+      end
+
+      expect(Project.last.users).to be_empty
+    end
+
+    # The usual way to join a polymorphic association is a second belongs_to on its key, for one type.
+    it "does not attach the record over another association that shares a polymorphic key" do
+      project = create :project
+      create :post, id: project.id
+
+      with_association(Comment, :belongs_to, :post_alias, class_name: "Post", foreign_key: :commentable_id, optional: true) do
+        create_through(project, "comments", "post_alias", body: "A comment", commentable_type: "Post")
+      end
+
+      expect(Comment.last.commentable_id).to be_nil
+    end
+
+    it "does not attach the record through a panel its resource hides" do
+      allow_any_instance_of(Avo::Resources::User).to receive(:fields) do |resource|
+        resource.field :fish, as: :has_one, visible: -> { false }
+      end
+
+      create_through(other_user, "fish", "user", name: "A fish")
+
+      expect(Fish.last.user_id).to be_nil
+    end
+
+    # A post lists its comments with the PhotoComment resource, so that is the resource its panel creates them in.
+    it "does not attach the record through a resource other than the one the panel lists" do
+      post_record = create :post
+
+      create_through(post_record, "comments", "commentable", body: "A comment")
+
+      expect(Comment.last.commentable_id).to be_nil
+    end
+
+    # A user's page offers "Create new" for their fish only while they have none.
+    it "does not attach the record through a has_one panel that already holds a record" do
+      create :fish, user: other_user
+
+      create_through(other_user, "fish", "user", name: "A second fish")
+
+      expect(Fish.where(user: other_user).count).to eq 1
+    end
+
+    it "attaches the parent from a panel its resource declares only for the edit view" do
+      project = create :project
+      allow_any_instance_of(Avo::Resources::Project).to receive(:fields) do |resource|
+        resource.field :comments, as: :has_many if resource.view.edit?
+      end
+
+      create_through(project, "comments", "commentable", body: "A comment")
+
+      expect(Comment.last.commentable).to eq project
+    end
+
+    # A team's locations have no resource of their own, and hang on the same `team_id` as its memberships.
+    it "attaches the parent from a panel declared after one whose model has no resource" do
+      team = create :team
+      allow_any_instance_of(Avo::Resources::Team).to receive(:fields) do |resource|
+        resource.field :locations, as: :has_many
+        resource.field :memberships, as: :has_many
+      end
+
+      create_through(team, "memberships", "team", scope: "team_membership", level: "beginner", user_id: other_user.id)
+
+      expect(TeamMembership.last.team).to eq team
+    end
+
+    # A has_one panel inside a panel's tabs still shows its "Create new" button.
+    it "attaches the parent from a panel declared in tabs inside a panel" do
+      Avo::Resources::User.with_temporary_items do
+        panel { tabs { tab(title: "Pets") { field :fish, as: :has_one } } }
+      end
+
+      create_through(other_user, "fish", "user", name: "A fish")
+
+      expect(Fish.last.user).to eq other_user
+    ensure
+      Avo::Resources::User.restore_items_from_backup
+    end
+
+    it "takes a polymorphic parent's type from the parent, not from the form" do
+      project = create :project
+      create :post, id: project.id
+
+      create_through(project, "comments", "commentable", body: "A comment", commentable_type: "Post")
+
+      expect(Comment.last.commentable).to eq project
+    end
+
+    context "with a policy" do
+      before do
+        allow(Avo.configuration).to receive(:authorization_enabled?).and_return(true)
+        allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?).and_return(true)
+      end
+
+      it "does not attach the record when the parent's create_<association>? denies it" do
+        project = create :project
+        deny_when { |action, _service, record| action == :create_comments && record == project }
+
+        create_through(project, "comments", "commentable", body: "A comment")
+
+        expect(Comment.last.commentable_id).to be_nil
+      end
+
+      it "does not attach a denied record when the parent's panel is nested in its form" do
+        project = create :project
+        allow_any_instance_of(Avo::Resources::Project).to receive(:fields) do |resource|
+          resource.field :comments, as: :has_many, nested: true
+        end
+        deny_when { |action, _service, record| action == :create_comments && record == project }
+
+        create_through(project, "comments", "commentable", body: "A comment")
+
+        expect(Comment.last.commentable_id).to be_nil
+      end
+
+      # The policy many hosts write for a child: `record.user == user`.
+      it "asks create? about the record with its parent set" do
+        deny_when { |action, service| action == :create && service.record.try(:user_id) == other_user.id }
+
+        create_through(other_user, "comments", "user", body: "A comment")
+
+        expect(response).to have_http_status :forbidden
+        expect(Comment.count).to eq 0
+      end
+
+      # A team's admin panel links with `via_association_type=has_one`. Without it the request is its members panel's.
+      it "does not write a join row through a has_one panel unless the request is that panel's own" do
+        team = create :team
+        allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| method.to_s != "create_admin?" }
+        deny_when { |action| action.in?(%i[create_team_members create_admins]) }
+
+        create_through(team, "users", "teams", first_name: "A", last_name: "User", email: "a@user.com", password: "passpasspass", password_confirmation: "passpasspass")
+
+        expect(team.memberships).to be_empty
+      end
+
+      it "asks create? again about a record attached to its parent through a join table" do
+        deny_when { |action, service| action == :create && service.record.try(:users).to_a.include?(other_user) }
+
+        create_through(other_user, "projects", "users", name: "A project", users_required: 10)
+
+        expect(Project.count).to eq 0
+      end
+    end
+  end
+
+  # The index lists a parent's association named in params, as its panel does.
   describe "listing through a parent's association" do
     let!(:post_record) { create :post, user: admin_user, name: "Secret post" }
 
@@ -184,8 +385,7 @@ RSpec.describe "Authorization gaps", type: :request do
     end
 
     {
-      index: ->(resource, user) { "/admin/resources/#{resource}?via_resource_class=Avo::Resources::User&via_record_id=#{user.to_param}&related_name=posts" },
-      search: ->(resource, user) { "/admin/avo_api/#{resource}/search?q=Secret&via_association=has_many&via_association_id=posts&via_reflection_class=User&via_reflection_id=#{user.to_param}&via_reflection_view=show" }
+      index: ->(resource, user) { "/admin/resources/#{resource}?via_resource_class=Avo::Resources::User&via_record_id=#{user.to_param}&related_name=posts" }
     }.each do |endpoint, path|
       describe endpoint.to_s do
         it "lists the parent's association" do

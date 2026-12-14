@@ -34,8 +34,9 @@ de:
       dark_tooltip: Dunkler Modus
       hide: Ausblenden
       light: Hell
+      light_and_dark: Hell & Dunkel
       light_tooltip: Heller Modus
-      neutrals: Thema
+      neutrals: Neutral
       neutrals_list:
         brand: Marke
         gray: Grau
@@ -58,6 +59,8 @@ de:
       sound_off_tooltip: Geräusche beim Erscheinen stummschalten
       sound_on: Ein
       sound_on_tooltip: Einen Ton abspielen, wenn sich das Erscheinungsbild ändert
+      theme_picker: Thema auswählen
+      themes: Themen
       title: Erscheinungsbild
     applied: angewendet
     are_you_sure: Sind Sie sicher?
@@ -130,6 +133,7 @@ de:
         navigate: Navigieren
         press: Drücken Sie
         select: Auswählen
+      press_enter_to_search: Drücken Sie die Eingabetaste, um zu suchen
       results:
         count_of_total: "%{count} von %{total}"
       search_results: Suchergebnisse
@@ -140,6 +144,7 @@ de:
     hide_content: Inhalt ausblenden
     home: Startseite
     image_preview: Bildvorschau
+    item_cant_be_blank: "%{item} muss ausgefüllt werden"
     key_value_field:
       add_row: Zeile hinzufügen
       delete_row: Zeile löschen

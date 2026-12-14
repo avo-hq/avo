@@ -83,7 +83,8 @@ module Multitenancy
 
   def set_tenant
     Avo::Current.tenant_id = params[:tenant_id]
-    Avo::Current.tenant = Account.find(params[:tenant_id])
+    # Look the account up through the user, so a URL with someone else's account answers 404
+    Avo::Current.tenant = current_user.accounts.find(params[:tenant_id])
   end
 end
 ```
@@ -117,7 +118,9 @@ module Multitenancy
   end
 
   def set_tenant
-    Avo::Current.tenant = Account.find(session[:tenant_id] || current_user.accounts.first.id)
+    accounts = current_user.accounts
+    # Checked on every request, so a user removed from an account loses it right away
+    Avo::Current.tenant = accounts.find_by(id: session[:tenant_id]) || accounts.first!
   end
 end
 ```
@@ -142,8 +145,8 @@ end
 # app/controllers/avo/switch_accounts_controller.rb
 class Avo::SwitchAccountsController < Avo::ApplicationController
   def update
-    # set the new tenant in session
-    session[:tenant_id] = params[:id]
+    # Only an account the user belongs to. Any other id answers 404
+    session[:tenant_id] = current_user.accounts.find(params[:id]).id
 
     redirect_back fallback_location: root_path
   end
@@ -170,9 +173,9 @@ If the ask is subdomain-per-tenant (`sah.example.org`) or row-level DB scoping v
 - **Include the concern via `Rails.configuration.to_prepare`, not a bare `include` at the top of the initializer.** `Avo::ApplicationController` is reloaded in development; a one-time include is lost on the next reload and `set_tenant` stops firing. `to_prepare` re-runs on every reload so the concern survives. See **avo-engine-internals** for why `Avo::Current` and the engine's controllers behave this way.
 - **`Avo::ApplicationController` does not inherit from your app's `ApplicationController`.** App helpers, concerns, and before_actions aren't available inside it. Keep `set_tenant` self-contained (use `params`, `session`, `current_user`, `Avo::Current`); to share real app logic, extend Avo's base controller the supported way — the **avo-controllers** skill.
 - **Prefer `prepend_before_action`.** The tenant must be set *before* any other Avo before_action that might read `Avo::Current.tenant` (authorization scopes, resource queries), so prepend it to run first.
-- **Authentication is a prerequisite.** `current_user` / `Avo::Current.user` must resolve before session-based `set_tenant` can call `current_user.accounts` — a `nil` user raises here. Wire auth first (**avo-authentication**).
+- **Authentication is a prerequisite.** Both `set_tenant` recipes call `current_user.accounts`, and `prepend_before_action` runs them before Avo's `authenticate_with`, so a `nil` user raises there. Gate Avo in `config/routes.rb` with `authenticate :user`, so signed-out visitors never reach them (**avo-authentication**).
 - **Setting the tenant ≠ filtering the data.** These recipes only populate `Avo::Current.tenant`. You still have to *use* it — scope your resources' `query`, add a model `default_scope`, or use `acts_as_tenant` — or every tenant will keep seeing every record.
-- **Handle a missing/invalid tenant.** `Account.find(params[:tenant_id])` raises `RecordNotFound` on a bad or absent segment, and you should also confirm the current user is actually a member of that tenant — otherwise the URL is an authorization hole where anyone can swap the id to view another tenant's admin.
+- **Always look the tenant up through the user.** `current_user.accounts.find(...)` answers 404 for a missing, unknown or foreign id. `Account.find(params[:tenant_id])`, or writing `params[:id]` to the session unchecked, lets anyone signed in change the id and open another tenant's admin. When the app already has that code, fix it and tell the user.
 - **Verify before writing.** Names drift between versions — confirm `default_url_options`, the `Avo::Current` attributes, and `mount_avo` against the docs URLs above or the app's installed Avo source rather than trusting memory.
 
 ## Report
@@ -182,5 +185,5 @@ When done, tell the user:
 - Which files you touched (full absolute paths) — typically `config/routes.rb`, `config/initializers/avo.rb`, `app/controllers/concerns/multitenancy.rb`, and for session-based tenancy `app/controllers/avo/switch_accounts_controller.rb` + `app/views/avo/_session_switcher.html.erb`.
 - Which strategy you implemented (route-based vs session-based) and how the tenant is resolved each request (`params[:tenant_id]` vs `session[:tenant_id]`), plus — for route-based — that `config.default_url_options` is set so links keep the tenant.
 - That `Avo::Current.tenant` / `tenant_id` are now populated, and the explicit next step: **actually scope the data** (resource `query`, model scope, or `acts_as_tenant`) — setting the tenant alone does not filter records.
-- Any gaps left for the user: where to render `_session_switcher`, the membership check guarding against tenant-id tampering, and — if they asked for subdomains — the special-license caveat and the Acts As Tenant guide.
+- Any gaps left for the user: where to render `_session_switcher` and — if they asked for subdomains — the special-license caveat and the Acts As Tenant guide.
 - Handoffs: **avo-authentication** if `current_user` isn't wired yet; **avo-controllers** if `set_tenant` needs shared app logic; **avo-authorization** to enforce per-tenant record access with policies.

@@ -21,6 +21,15 @@ RSpec.describe "Associations index", type: :request do
     expect(Avo::Resources::Post).to have_received(:find_record).once
   end
 
+  it "renders a frame request without the page layout the browser discards" do
+    get "/admin/resources/posts/#{post_record.to_param}/comments?turbo_frame=has_many_field_show_comments",
+      headers: {"Turbo-Frame" => "has_many_field_show_comments"}
+
+    expect(response).to have_http_status :ok
+    expect(response.body).to include "First comment"
+    expect(response.body).not_to include 'id="main-content"'
+  end
+
   # Keyed on the service's record, not the query's model, so narrowing through the post's policy fails too.
   it "lists only the comments the listed resource's policy scope allows" do
     create :comment, commentable: post_record, body: "Hidden comment"

@@ -89,7 +89,7 @@ class Avo::ActionsComponent < Avo::BaseComponent
         title: action.title,
         target: action.target,
         data: action.data do
-          raw("#{icon(action.icon)} #{action.label}")
+          safe_join([icon(action.icon), action.label], " ")
         end
     end
   end
@@ -102,10 +102,9 @@ class Avo::ActionsComponent < Avo::BaseComponent
       title: action.action_name,
       class: action_css_class(action),
       # Keep disabled actions out of the tab order and announce their state.
-      # The href stays put: item_selector_controller reads it to toggle actions.
       tabindex: (-1 if action.disabled?),
       aria: {disabled: action.disabled?} do
-        raw("#{icon(icon || action.icon)} #{action.action_name}")
+        safe_join([icon(icon || action.icon), action.action_name], " ")
       end
   end
 

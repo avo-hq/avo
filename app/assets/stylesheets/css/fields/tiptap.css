@@ -3,7 +3,8 @@
 .tiptap {
   @apply m-0 p-4 outline-hidden min-h-44;
 
-  >*+* {
+  /* Not `> * + *`: a universal selector after `+` restyles siblings on every DOM change of every page. */
+  > :not(:first-child) {
     @apply mt-4;
   }
 
@@ -104,7 +105,8 @@
 .tiptap__content {
   @apply py-2 max-w-4xl text-content;
 
-  >*+* {
+  /* Not `> * + *`: a universal selector after `+` restyles siblings on every DOM change of every page. */
+  > :not(:first-child) {
     @apply mt-4;
   }
 

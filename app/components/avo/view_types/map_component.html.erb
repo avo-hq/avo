@@ -1,17 +1,21 @@
-<% if @resources.present? %>
-  <div class="map-view-container grid <%= grid_layout_classes %> w-full gap-4">
-    <%= tag.div class: class_names("map-component rounded-2xl overflow-hidden", map_component_order_class), data: map_wrapper_data do %>
-      <%= js_map(resource_location_markers, **resource_mapkick_options) %>
-    <% end %>
+<div class="map-view-container grid <%= grid_layout_classes %> w-full gap-4">
+  <%= tag.div class: class_names("map-component rounded-2xl overflow-hidden", map_component_order_class), data: map_wrapper_data do %>
+    <%= js_map(resource_location_markers, **resource_mapkick_options) %>
+  <% end %>
 
-    <% if render_table? %>
-      <div class="overflow-auto <%= table_component_order_class %>">
+  <% if render_table? %>
+    <div class="overflow-auto <%= table_component_order_class %>">
+      <% if @resources.present? %>
         <%= render(@resource.resolve_component(Avo::ViewTypes::TableComponent).new(resources: @resources, resource: @resource, reflection: @reflection, parent_record: @parent_record, parent_resource: @parent_resource, pagy: @pagy, query: @query, actions: @actions, turbo_frame: @turbo_frame, index_params: @index_params)) %>
-      </div>
-    <% end %>
-  </div>
-<% else %>
-  <div class="rounded-sm bg-white shadow-panel">
-    <%= helpers.empty_state by_association: params[:related_name].present? %>
-  </div>
-<% end %>
+      <% else %>
+        <%= render_index_slot :before_collection %>
+        <%= render_index_slot :collection do %>
+          <%= render_index_slot :before_records %>
+          <%= render_index_slot(:records) { helpers.empty_state by_association: params[:related_name].present? } %>
+          <%= render_index_slot :after_records %>
+        <% end %>
+        <%= render_index_slot :after_collection %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
