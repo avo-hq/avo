@@ -329,4 +329,31 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
       end
     end
   end
+
+  describe "#value_format" do
+    it "is stated by the built-in rich text fields" do
+      expect(Avo::Fields::TrixField.new(:body).value_format).to eq "HTML"
+      expect(Avo::Fields::TiptapField.new(:body).value_format).to eq "HTML"
+      expect(Avo::Fields::EasyMdeField.new(:body).value_format).to eq "Markdown"
+    end
+
+    it "is nil for a field that states none" do
+      expect(Avo::Fields::TextField.new(:title).value_format).to be_nil
+    end
+
+    it "takes the field's own option over its type's" do
+      field = Avo::Fields::TrixField.new(:body, value_format: "HTML. Keep the existing tags.")
+
+      expect(field.value_format).to eq "HTML. Keep the existing tags."
+    end
+
+    it "is inherited by a custom field type and can be stated by one" do
+      inheriting = Class.new(Avo::Fields::TrixField)
+      stating = Class.new(described_class) { self.value_format = "Markdown" }
+
+      expect(inheriting.new(:body).value_format).to eq "HTML"
+      expect(stating.new(:body).value_format).to eq "Markdown"
+      expect(described_class.new(:body).value_format).to be_nil
+    end
+  end
 end
