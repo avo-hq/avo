@@ -21,7 +21,7 @@ module Avo
 
           @nested = (args[:nested] == true) ? NESTED_DEFAULT : args[:nested]
 
-          @nested[:on] = [:new, :edit] if @nested[:on] == :forms
+          @nested = @nested.merge(on: [:new, :edit]) if @nested[:on] == :forms
         end
 
         def component_for_view(view = Avo::ViewInquirer.new("index"))
