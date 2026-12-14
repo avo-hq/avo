@@ -73,7 +73,7 @@ module Avo
         end
       end
 
-      # Keyed by the name the host passes to `as:`, so a class given to `as:` counts as its field name.
+      # `as:` as typed: one class can be registered under two names (marksmith is `:markdown` and `:marksmith`).
       def field_defaults_for(klass)
         type = as.is_a?(Symbol) ? as : klass.get_field_name
 

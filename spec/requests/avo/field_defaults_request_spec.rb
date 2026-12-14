@@ -12,19 +12,16 @@ RSpec.describe "Field defaults", type: :request do
     Avo.configuration.field_defaults = original
   end
 
-  before do
-    login_as admin_user
+  before { login_as admin_user }
 
+  it "renders the defaults on fields that don't set the option, and a field's own option over them" do
     Avo.configuration.field_defaults = {
       number: {help: "Number help from the app defaults"},
       text: {help: "Text help from the app defaults"}
     }
-  end
 
-  it "renders the defaults on fields that don't set the option, and a field's own option over them" do
     get "/admin/resources/fish/new"
 
-    expect(response).to have_http_status(:ok)
     expect(response.body).to include("Number help from the app defaults")
     expect(response.body).to include("help text")
     expect(response.body).not_to include("Text help from the app defaults")

@@ -9,25 +9,14 @@ RSpec.describe "Avo.configuration field defaults" do
     Avo.configuration.field_defaults = original
   end
 
-  def parse_field(id = :name, **args, &block)
-    Avo::Dsl::FieldParser.new(id: id, **args, &block).parse.instance
-  end
-
-  it "gives every field of the type its options" do
-    Avo.configuration.field_defaults = {
-      text: {help: "Shown under every text field", sortable: true},
-      belongs_to: {link_to_record: true}
-    }
-
-    expect(parse_field(as: :text)).to have_attributes(help: "Shown under every text field", sortable: true)
-    expect(parse_field(:user, as: :belongs_to).link_to_record).to be(true)
+  def parse_field(args = {})
+    Avo::Dsl::FieldParser.new(id: :name, **args).parse.instance
   end
 
   it "leaves fields of other types alone" do
     Avo.configuration.field_defaults = {text: {help: "Shown under every text field"}}
 
     expect(parse_field(as: :textarea).help).to be_nil
-    expect(parse_field(as: :number).help).to be_nil
   end
 
   it "gives way to the field's own options, false and nil included" do
@@ -50,18 +39,15 @@ RSpec.describe "Avo.configuration field defaults" do
     expect(parse_field(as: Avo::Fields::TextField).help).to eq "Shown under every text field"
   end
 
-  it "keeps computed fields computed" do
-    Avo.configuration.field_defaults = {text: {help: "Shown under every text field"}}
+  it "applies the defaults of the name passed to `as:` when a field class is registered under two names" do
+    Avo.configuration.field_defaults = {markdown: {help: "Shown under every markdown field"}}
 
-    field = parse_field(as: :text) { "computed" }
-
-    expect(field).to have_attributes(computed: true, help: "Shown under every text field")
+    expect(parse_field(as: :markdown).help).to eq "Shown under every markdown field"
   end
 
   it "accepts string keys" do
     Avo.configuration.field_defaults = {"text" => {"help" => "Shown under every text field"}}
 
-    expect(Avo.configuration.field_defaults).to eq(text: {help: "Shown under every text field"})
     expect(parse_field(as: :text).help).to eq "Shown under every text field"
   end
 

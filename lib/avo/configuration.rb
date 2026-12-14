@@ -166,8 +166,7 @@ module Avo
       @container_width || CONTAINER_WIDTH_DEFAULTS
     end
 
-    # Options every field of a type starts with, keyed by the field type you pass to `as:`.
-    # A field's own options win over these: `{textarea: {rows: 3}}`.
+    # Options every field of a type starts with, keyed by the name passed to `as:`. A field's own options win.
     def field_defaults=(value)
       value = {} if value.nil?
       raise ArgumentError, "Invalid field defaults: #{value.inspect}. Must be a hash keyed by field type, like `{textarea: {rows: 3}}`" unless value.is_a?(Hash)
