@@ -19,9 +19,31 @@ RSpec.describe Avo::Resources::ResourceManager do
 
     it "follows a resource list that is assigned later" do
       manager.valid_resources
+      manager.get_resource("User")
+      manager.get_resource_by_model_class(User)
       manager.resources = [Avo::Resources::Post]
 
       expect(manager.valid_resources).to eq([Avo::Resources::Post])
+      expect(manager.get_resource("User")).to be_nil
+      expect(manager.get_resource_by_model_class(User)).to be_nil
+    end
+  end
+
+  describe "resource lookups" do
+    it "scan the resource list once per name" do
+      allow(manager).to receive(:resources).and_call_original
+
+      2.times { expect(manager.get_resource("User")).to eq(Avo::Resources::User) }
+
+      expect(manager).to have_received(:resources).once
+    end
+
+    it "scan the resource list once per model" do
+      allow(manager).to receive(:valid_resources).and_call_original
+
+      2.times { expect(manager.get_resource_by_model_class(Team)).to eq(Avo::Resources::Team) }
+
+      expect(manager).to have_received(:valid_resources).once
     end
   end
 end
