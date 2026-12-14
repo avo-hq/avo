@@ -73,8 +73,7 @@ module Avo
         end
       end
 
-      # The app-wide defaults from `config.field_defaults` for this field's type.
-      # They're keyed by the name passed to `as:`, or the field's own name when `as:` is a class.
+      # Keyed by the name the host passes to `as:`, so a class given to `as:` counts as its field name.
       def field_defaults_for(klass)
         type = as.is_a?(Symbol) ? as : klass.get_field_name
 

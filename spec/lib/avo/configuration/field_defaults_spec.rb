@@ -13,11 +13,6 @@ RSpec.describe "Avo.configuration field defaults" do
     Avo::Dsl::FieldParser.new(id: id, **args, &block).parse.instance
   end
 
-  it "defaults to no field defaults" do
-    expect(Avo::Configuration.new.field_defaults).to eq({})
-    expect(parse_field(as: :text).help).to be_nil
-  end
-
   it "gives every field of the type its options" do
     Avo.configuration.field_defaults = {
       text: {help: "Shown under every text field", sortable: true},

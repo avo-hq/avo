@@ -21,18 +21,23 @@ RSpec.describe "Field defaults", type: :request do
     }
   end
 
-  it "renders the defaults on fields that don't set the option" do
+  it "renders the defaults on fields that don't set the option, and a field's own option over them" do
     get "/admin/resources/fish/new"
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Number help from the app defaults")
-  end
-
-  it "keeps the field's own option" do
-    get "/admin/resources/fish/new"
-
-    expect(response).to have_http_status(:ok)
     expect(response.body).to include("help text")
     expect(response.body).not_to include("Text help from the app defaults")
+  end
+
+  # The fish form renders `fish_type` through `avo_field` in a tool, where a field gets no Stimulus target.
+  it "keeps one field's Stimulus target off the other fields that share a default html data hash" do
+    Avo.configuration.field_defaults = {text: {html: {edit: {input: {data: {from_defaults: "yes"}}}}}}
+
+    get "/admin/resources/fish/new"
+
+    fish_type_input = Nokogiri::HTML(response.body).at_css("input[name='fish[fish_type]']")
+    expect(fish_type_input["data-from-defaults"]).to eq "yes"
+    expect(fish_type_input["data-resource-edit-target"]).to be_nil
   end
 end
