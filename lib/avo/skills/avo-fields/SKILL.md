@@ -215,7 +215,7 @@ end
 - **Gem-gated types break without their companion gem** (the field silently fails to render or raises). If the user asks for one, tell them to add the gem:
   - `:rhino` → `gem "avo-rhino_field"`
   - `:lexxy` → `gem "avo-lexxy_field"` (Basecamp's Lexxy editor for Action Text; needs Rails >= 8.0.2)
-  - `:markdown` → `gem "marksmith"` + `gem "commonmarker"`
+  - `:markdown` → `gem "marksmith", ">= 1.0.2"` + `gem "commonmarker"`. With an older Marksmith, `commonmarker` 3 drops tables, autolinks, strikethrough, task lists and hard breaks from the preview and Show view (a table renders as one paragraph of `|` text).
   - `:money` → `gem "avo-money_field"` + `gem "money-rails", "~> 1.12"` (and `monetize :price_cents` on the model)
   - `:location` / `:area` → `gem "mapkick-rb"` (**not** `mapkick`). No API key needed — Avo defaults these maps to [OpenFreeMap](https://openfreemap.org), switchable with `config.map_view = {styles: …}`. Set `MAPBOX_ACCESS_TOKEN` only to use Mapbox styles, and for `:location` with `static: true` (which also needs `gem "mapkick-static"` and is Mapbox-only). Preview always renders a static map, so it carries the same Mapbox requirement even when `static:` is unset.
   - Reactive fields (`react_on:`) → `gem "avo-reactive_fields"`

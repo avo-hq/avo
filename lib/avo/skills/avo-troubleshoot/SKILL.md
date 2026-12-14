@@ -119,7 +119,7 @@ Work through these in order — the first two are by far the most common.
 2. **A missing policy under v4's stricter default.** In Avo 4, `config.explicit_authorization` defaults to `true`: a resource/field/action whose policy **class or method** is missing is **denied silently** — no error, it just doesn't render. **Fix:** add the policy method for what's hidden, don't disable the check. Button/field visibility maps to policy methods:
 
    - Show → `show?`, Edit → `edit?`, Delete → `destroy?`, Index → `index?`
-   - Upload/Download/Delete attachment → `upload_{FIELD}?` / `download_{FIELD}?` / `delete_{FIELD}?`
+   - Upload/Download/Delete attachment → `upload_{FIELD}?` / `download_{FIELD}?` / `delete_{FIELD}?`. A Pundit policy without `upload_{FIELD}?` refuses even with `explicit_authorization` off, and the refusal also drops a file sent with a create, an update, an action or the REST API (avo 4.5.15+) — a file that "doesn't save" is often this.
    - Attach/Detach → `attach_{association}?` / `detach_{association}?` (e.g. `attach_posts?`)
    - A file missing from the Media Library → the record it's attached to is outside the user's policy scope, or refuses `show?` or `download_{FIELD}?`
 
