@@ -35,7 +35,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 
 Avo needs, in the target app:
 
-- Rails **>= 6.1**, Ruby **>= 3.2** (the gemspec enforces it — an older Ruby fails at `bundle install`).
+- Rails **>= 6.1**, Ruby **>= 3.2** (the gemspec enforces it — an older Ruby fails at `bundle install`). Avoid Rails **7.1**: a Rails bug in nested engine path helpers breaks dashboards, record reordering and dynamic filters there (Avo shows a banner). Use Rails 7.2+.
 - `config.api_only` **= false** (an API-only app has no views/session/flash for Avo to render — see the docs map's api-only guide).
 - `propshaft` **or** `sprockets` in the Gemfile.
 - A `secret_key_base` (from `ENV["SECRET_KEY_BASE"]`, credentials, or secrets).

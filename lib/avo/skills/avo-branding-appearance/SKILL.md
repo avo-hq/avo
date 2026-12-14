@@ -142,7 +142,7 @@ A value **not** in `lock:` is a default the user can still override. Lock all th
 
 ### 5. Persist each user's picks
 
-By default picks live in a **cookie** (per browser, zero setup). For cross-device persistence, switch to the database and supply both blocks; you need a JSON/JSONB column on the model backing `current_user`.
+By default picks live in **session cookies** at path `/` with no expiry date (per browser, zero setup), so the browser drops them when its session ends. For picks that survive a browser restart or follow the user across devices, switch to the database and supply both blocks; you need a JSON/JSONB column on the model backing `current_user`.
 
 ```ruby
 # db/migrate/..._add_avo_preferences_to_users.rb
@@ -171,7 +171,7 @@ config.appearance = {
 }
 ```
 
-Both blocks run in Avo's execution context with `current_user` (plus `params`, `request`, `view_context`, `main_app`). `load_settings` returns a Hash with any subset of `:color_scheme`, `:neutral`, `:accent`; missing keys fall back to defaults. `save_settings` receives a `settings` local that is a **partial** Hash — only the keys the user just changed — so always `deep_merge` into existing preferences, never overwrite the whole blob.
+Both blocks run in Avo's execution context with `current_user` (plus `params`, `request`, `view_context`, `main_app`). `load_settings` returns a Hash with any subset of `:color_scheme`, `:neutral`, `:accent`, `:theme`; missing keys and invalid saved values fall back to defaults, and `:theme` is honored only while themes are enabled and `:theme` is unlocked. `save_settings` receives a `settings` local that is a **partial** Hash — only the keys the user just changed — so always `deep_merge` into existing preferences, never overwrite the whole blob.
 
 ### 6. Chart colors
 
@@ -345,7 +345,7 @@ For **populating menu/resource icons at scale** (migrations, whole-sidebar passe
 | `accent_colors` | Custom accent | Hash of `:color`, `:content`, `:foreground` |
 | `neutrals` / `accents` | Restrict picker options | Array of **Strings** (no colon) |
 | `themes_enabled` | Turn on themes (beta) | Boolean; default `false`. `theme`, `themes` and `lock: [:theme]` need it |
-| `theme` | Default theme id | **Symbol**, one of the offered themes; default `:paper` |
+| `theme` | Default theme id | **Symbol**, one of the offered themes; default `nil` = the first offered theme (`:paper` unless `themes:` reorders or omits it); an id that isn't installed falls back to that |
 | `themes` | Restrict the theme picker, and order it within each scheme group | Array of Symbols (built-in and installed ids) |
 | `lock` | Force values, hide switchers | Array subset of `[:scheme, :neutral, :accent, :theme]` |
 | `picker_layout` | Navbar switcher layout | `:inline` (default) `:dropdown` |
