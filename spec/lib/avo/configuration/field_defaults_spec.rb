@@ -39,10 +39,12 @@ RSpec.describe "Avo.configuration field defaults" do
     expect(parse_field(as: Avo::Fields::TextField).help).to eq "Shown under every text field"
   end
 
-  it "applies the defaults of the name passed to `as:` when a field class is registered under two names" do
-    Avo.configuration.field_defaults = {markdown: {help: "Shown under every markdown field"}}
+  # marksmith registers one class as `:markdown` and `:marksmith`, and the class keeps the last name.
+  it "applies the defaults of the name passed to `as:` when a field class is registered under a second name" do
+    allow(Avo.field_manager).to receive(:all).and_return([{name: "nickname", class: Avo::Fields::TextField}])
+    Avo.configuration.field_defaults = {nickname: {help: "Shown under every nickname field"}}
 
-    expect(parse_field(as: :markdown).help).to eq "Shown under every markdown field"
+    expect(parse_field(as: :nickname).help).to eq "Shown under every nickname field"
   end
 
   it "accepts string keys" do
