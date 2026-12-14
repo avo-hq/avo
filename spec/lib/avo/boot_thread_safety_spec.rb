@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Avo.boot thread safety" do
-  include_context "with isolated plugin manager"
+  include_context "with isolated Avo boot"
 
   it "populates plugin_manager as before for a normal single-threaded boot" do
     fake_engine = Class.new(Rails::Engine)
@@ -129,16 +129,10 @@ RSpec.describe "Avo.boot thread safety" do
   end
 end
 
-RSpec.describe "with isolated plugin manager" do
-  include_context "with isolated plugin manager"
+RSpec.describe "with isolated Avo boot" do
+  include_context "with isolated Avo boot"
 
-  it "puts back the fields real plugins registered once an example has booted Avo with its own hooks" do
-    registered_fields = Avo.field_manager.all.pluck(:name)
-    allow(ActiveSupport).to receive(:run_load_hooks).and_call_original
-    allow(ActiveSupport).to receive(:run_load_hooks).with(:avo_boot, Avo)
-
-    with_isolated_avo_boot { Avo.boot }
-
-    expect(Avo.field_manager.all.pluck(:name)).to match_array registered_fields
+  it "puts back the field manager the real plugins registered their fields in" do
+    expect { with_isolated_avo_boot { Avo.boot } }.not_to change(Avo, :field_manager)
   end
 end

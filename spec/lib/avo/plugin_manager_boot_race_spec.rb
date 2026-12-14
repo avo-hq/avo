@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Avo plugin manager boot race - end-to-end regression" do
-  include_context "with isolated plugin manager"
+  include_context "with isolated Avo boot"
 
   def stub_pro_engine
     stub_const("Avo::PluginManagerBootRaceSpec", Module.new)

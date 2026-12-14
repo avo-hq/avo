@@ -1,4 +1,4 @@
-shared_context "with isolated plugin manager" do
+shared_context "with isolated Avo boot" do
   # Avo.boot rebuilds Avo's managers, and an example's stubbed hooks leave out what the real plugins register.
   # The plugin manager is rebuilt in place, so the example gets a throwaway one. The rest is put back as it was.
   around { |example| with_isolated_avo_boot { example.run } }
