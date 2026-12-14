@@ -47,6 +47,12 @@ RSpec.describe "Avo.configuration field defaults" do
     expect(parse_field(as: :nickname).help).to eq "Shown under every nickname field"
   end
 
+  it "builds a field from a frozen `nested:` default" do
+    Avo.configuration.field_defaults = {has_many: {nested: {on: :forms}.freeze}}
+
+    expect(parse_field(as: :has_many).nested).to eq(on: [:new, :edit])
+  end
+
   it "accepts string keys" do
     Avo.configuration.field_defaults = {"text" => {"help" => "Shown under every text field"}}
 
