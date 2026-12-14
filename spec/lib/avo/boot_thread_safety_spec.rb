@@ -128,3 +128,17 @@ RSpec.describe "Avo.boot thread safety" do
     expect { Avo.boot }.not_to raise_error
   end
 end
+
+RSpec.describe "with isolated plugin manager" do
+  include_context "with isolated plugin manager"
+
+  it "puts back the fields real plugins registered once an example has booted Avo with its own hooks" do
+    registered_fields = Avo.field_manager.all.pluck(:name)
+    allow(ActiveSupport).to receive(:run_load_hooks).and_call_original
+    allow(ActiveSupport).to receive(:run_load_hooks).with(:avo_boot, Avo)
+
+    with_isolated_avo_boot { Avo.boot }
+
+    expect(Avo.field_manager.all.pluck(:name)).to match_array registered_fields
+  end
+end
