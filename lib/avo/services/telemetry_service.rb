@@ -14,7 +14,11 @@ class Avo::Services::TelemetryService
     # and, unlike key_generator, independent of the app's hash digest setting,
     # so upgrading load_defaults doesn't change it. Without a secret it falls
     # back to a random id kept in Avo's cache.
+    # None from the test environment: without a set secret, Rails writes one into tmp/, which CI starts empty, so every
+    # run would count as a new install.
     def install_id
+      return if Rails.env.test?
+
       secret = Rails.application.secret_key_base
       secret.present? ? OpenSSL::HMAC.hexdigest("SHA256", secret, "avo-telemetry-install-id")[0, 32] : cached_install_id
     rescue

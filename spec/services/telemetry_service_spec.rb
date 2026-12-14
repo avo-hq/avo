@@ -35,53 +35,61 @@ RSpec.describe Avo::Services::TelemetryService do
   end
 
   describe ".install_id" do
-    it "is a stable 32-character hex id" do
-      id = described_class.install_id
-
-      expect(id).to match(/\A\h{32}\z/)
-      expect(described_class.install_id).to eq(id)
+    it "is nil in the test environment, where CI gives every run a new secret" do
+      expect(described_class.install_id).to be_nil
     end
 
-    it "changes with the app's secret and contains none of it" do
-      app_id = described_class.install_id
-      secret = "a1b2c3d4" * 16
-      allow(Rails.application).to receive(:secret_key_base).and_return(secret)
+    context "outside the test environment" do
+      before { allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new("production")) }
 
-      other_id = described_class.install_id
-
-      expect(other_id).to match(/\A\h{32}\z/)
-      expect(other_id).not_to eq(app_id)
-      expect(secret).not_to include(other_id)
-    end
-
-    it "survives a change of the app's key generator digest (load_defaults upgrades)" do
-      app_id = described_class.install_id
-      allow(ActiveSupport::KeyGenerator).to receive(:hash_digest_class).and_return(OpenSSL::Digest::SHA1)
-      allow(Rails.application).to receive(:key_generator)
-        .and_return(ActiveSupport::KeyGenerator.new(Rails.application.secret_key_base, hash_digest_class: OpenSSL::Digest::SHA1))
-
-      expect(described_class.install_id).to eq(app_id)
-    end
-
-    context "when the app has no secret_key_base" do
-      let(:cache) { ActiveSupport::Cache::MemoryStore.new }
-
-      before do
-        allow(Rails.application).to receive(:secret_key_base).and_raise(ArgumentError, "Missing secret_key_base")
-        allow(Avo).to receive(:cache_store).and_return(cache)
-      end
-
-      it "falls back to a random id that it keeps in Avo's cache" do
+      it "is a stable 32-character hex id" do
         id = described_class.install_id
 
         expect(id).to match(/\A\h{32}\z/)
         expect(described_class.install_id).to eq(id)
       end
 
-      it "returns nil when the cache fails too" do
-        allow(cache).to receive(:fetch).and_raise(Errno::ECONNREFUSED)
+      it "changes with the app's secret and contains none of it" do
+        app_id = described_class.install_id
+        secret = "a1b2c3d4" * 16
+        allow(Rails.application).to receive(:secret_key_base).and_return(secret)
 
-        expect(described_class.install_id).to be_nil
+        other_id = described_class.install_id
+
+        expect(other_id).to match(/\A\h{32}\z/)
+        expect(other_id).not_to eq(app_id)
+        expect(secret).not_to include(other_id)
+      end
+
+      it "survives a change of the app's key generator digest (load_defaults upgrades)" do
+        app_id = described_class.install_id
+        allow(ActiveSupport::KeyGenerator).to receive(:hash_digest_class).and_return(OpenSSL::Digest::SHA1)
+        allow(Rails.application).to receive(:key_generator)
+          .and_return(ActiveSupport::KeyGenerator.new(Rails.application.secret_key_base, hash_digest_class: OpenSSL::Digest::SHA1))
+
+        expect(described_class.install_id).to eq(app_id)
+      end
+
+      context "when the app has no secret_key_base" do
+        let(:cache) { ActiveSupport::Cache::MemoryStore.new }
+
+        before do
+          allow(Rails.application).to receive(:secret_key_base).and_raise(ArgumentError, "Missing secret_key_base")
+          allow(Avo).to receive(:cache_store).and_return(cache)
+        end
+
+        it "falls back to a random id that it keeps in Avo's cache" do
+          id = described_class.install_id
+
+          expect(id).to match(/\A\h{32}\z/)
+          expect(described_class.install_id).to eq(id)
+        end
+
+        it "returns nil when the cache fails too" do
+          allow(cache).to receive(:fetch).and_raise(Errno::ECONNREFUSED)
+
+          expect(described_class.install_id).to be_nil
+        end
       end
     end
   end
