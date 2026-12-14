@@ -30,12 +30,13 @@ RSpec.describe Avo::Resources::ResourceManager do
   end
 
   describe "resource lookups" do
-    it "scan the resource list once per name" do
+    it "scan the resource list once per name, also for a name with no resource" do
       allow(manager).to receive(:resources).and_call_original
 
       2.times { expect(manager.get_resource("User")).to eq(Avo::Resources::User) }
+      2.times { expect(manager.get_resource("")).to be_nil }
 
-      expect(manager).to have_received(:resources).once
+      expect(manager).to have_received(:resources).twice
     end
 
     it "scan the resource list once per model" do
