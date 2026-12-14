@@ -34,8 +34,9 @@ ua:
       dark_tooltip: Темний режим
       hide: Сховати
       light: Світлий
+      light_and_dark: Світлий і темний
       light_tooltip: Світлий режим
-      neutrals: Тема
+      neutrals: Нейтральний
       neutrals_list:
         brand: Бренд
         gray: Сірий
@@ -58,6 +59,8 @@ ua:
       sound_off_tooltip: Вимкнути звуки появи
       sound_on: Увімкнено
       sound_on_tooltip: Відтворювати звук при зміні появи
+      theme_picker: Обрати тему
+      themes: Теми
       title: Зовнішній вигляд
     applied: застосовано
     are_you_sure: Ви впевнені?

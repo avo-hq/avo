@@ -152,6 +152,24 @@ RSpec.describe "TrixField", type: :system do
       expect(playground.reload.trix_content.embeds.map { |embed| embed.filename.to_s }).to eq ["library.pdf"]
       expect(find_field_value_element("trix_content")).to have_text "library.pdf"
     end
+
+    it "attaches a file dropped into the editor a resource tool draws for a field the form hides" do
+      Avo::Resources::City.with_temporary_items do
+        field :description, as: :trix, attachment_key: :description_file, hide_on: :forms
+        tool Avo::ResourceTools::CityEditor, only_on: :forms
+      end
+      city = create :city
+
+      visit "/admin/resources/cities/#{city.to_param}/edit?show_native_fields=1"
+      page.execute_script(<<~JS)
+        document.querySelector("trix-editor").editor.insertFile(new File(["png"], "photo.png", {type: "image/png"}))
+      JS
+      expect(page).to have_css("trix-editor figure[data-trix-attachment*='sgid']")
+
+      expect(city.reload.description_file).to be_attached
+    ensure
+      Avo::Resources::City.restore_items_from_backup
+    end
   end
 
   describe "trix field with disabled/readonly set to true" do

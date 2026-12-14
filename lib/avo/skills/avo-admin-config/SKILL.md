@@ -73,7 +73,7 @@ config.model_attribute_translations = false     # field labels stop falling back
 
 ```ruby
 config.per_page = 24                             # default page size (default 24)
-config.per_page_steps = [12, 24, 48, 72]         # options in the per-page picker
+config.per_page_steps = [12, 24, 48, 72]         # options in the per-page picker; a `?per_page=` above the largest is capped to it
 config.via_per_page = 8                          # page size inside has_many association tables
 config.default_view_type = :grid                 # :table (default), :grid, :map, or a custom view type
 config.map_view = { styles: :open_free_map }     # map tiles for the map view and the location/area fields

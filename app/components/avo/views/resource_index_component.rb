@@ -19,14 +19,12 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
   prop :query, reader: :public
   prop :scopes, reader: :public
 
+  # An array field's panel has a parent and no reflection, and its field titles it like any other panel.
   def title
-    if @reflection.present?
-      return name if field.present?
+    return name if @parent_resource.present? && field.present?
+    return reflection_resource.plural_name if @reflection.present?
 
-      reflection_resource.plural_name
-    else
-      @resource.plural_name
-    end
+    @resource.plural_name
   end
 
   # The Create button is dependent on the new? policy method.
@@ -100,13 +98,10 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
   # returns the sentence form: a translated name stays verbatim, a generated one
   # is lowercased. The buttons upcase_first the sentence.
   def singular_resource_name
-    if @reflection.present?
-      return field.sentence_name.singularize if field.present?
+    return field.sentence_name.singularize if @parent_resource.present? && field.present?
+    return reflection_resource.sentence_name if @reflection.present?
 
-      reflection_resource.sentence_name
-    else
-      @resource.sentence_name.presence || @resource.model_class.model_name.name.downcase
-    end
+    @resource.sentence_name.presence || @resource.model_class.model_name.name.downcase
   end
 
   def description
@@ -166,7 +161,7 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
 
     # Show Go Back link only when association page is opened
     # as a standalone page
-    if @reflection.present? && !helpers.turbo_frame_request?
+    if @parent_resource.present? && !helpers.turbo_frame_request?
       helpers.resource_path(record: @parent_record, resource: @parent_resource)
     end
   end
@@ -174,7 +169,7 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
   private
 
   def lazy_load_index_view?
-    @resource.index_view_lazy_loading? && @reflection.blank?
+    @resource.index_view_lazy_loading? && @parent_resource.blank?
   end
 
   def index_view_loaded?

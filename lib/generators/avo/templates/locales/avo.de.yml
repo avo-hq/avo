@@ -34,8 +34,9 @@ de:
       dark_tooltip: Dunkler Modus
       hide: Ausblenden
       light: Hell
+      light_and_dark: Hell & Dunkel
       light_tooltip: Heller Modus
-      neutrals: Thema
+      neutrals: Neutral
       neutrals_list:
         brand: Marke
         gray: Grau
@@ -58,6 +59,8 @@ de:
       sound_off_tooltip: Geräusche beim Erscheinen stummschalten
       sound_on: Ein
       sound_on_tooltip: Einen Ton abspielen, wenn sich das Erscheinungsbild ändert
+      theme_picker: Thema auswählen
+      themes: Themen
       title: Erscheinungsbild
     applied: angewendet
     are_you_sure: Sind Sie sicher?

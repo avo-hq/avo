@@ -6,7 +6,13 @@ module Generators
       source_root File.expand_path("templates", __dir__)
 
       namespace "avo:locales"
-      desc "Add Avo locale files to your project."
+      desc <<~DESC
+        Description:
+            Add Avo locale files to your project.
+
+        Docs:
+            https://docs.avohq.io/4.0/i18n.html
+      DESC
 
       def create_files
         directory File.join(__dir__, "templates", "locales"), "config/locales"

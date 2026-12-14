@@ -60,10 +60,10 @@
       <%# never a has-many grid on a show page); from here Tab steps through the cards. %>
       <%= content_tag :div,
         class: "grid-wrapper",
-        tabindex: (@reflection.present? ? nil : "-1"),
+        tabindex: (@parent_resource.present? ? nil : "-1"),
         data: {
           component_name: self.class.to_s.underscore,
-          **(@reflection.present? ? {} : {"content-focus": ""}),
+          **(@parent_resource.present? ? {} : {"content-focus": ""}),
           **(try(:drag_reorder_data_attributes) || {})
         } do %>
         <% @resources.each_with_index do |resource, index| %>

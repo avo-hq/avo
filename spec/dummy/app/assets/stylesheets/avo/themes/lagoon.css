@@ -1,0 +1,59 @@
+/* Lagoon: a deep-water navbar over cool, faintly aqua neutrals, with a turquoise accent.
+   The neutral and scheme pickers stay open, so both schemes are styled and a user's neutral pick wins on top. */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap");
+
+@layer base {
+  .avo-theme-lagoon {
+    --color-avo-neutral-25: oklch(99.6% 0.004 200);
+    --color-avo-neutral-50: oklch(98.4% 0.007 200);
+    --color-avo-neutral-100: oklch(96.9% 0.01 200);
+    --color-avo-neutral-200: oklch(92.6% 0.014 203);
+    --color-avo-neutral-300: oklch(76% 0.02 206);
+    --color-avo-neutral-400: oklch(62.8% 0.024 210);
+    --color-avo-neutral-500: oklch(53.5% 0.026 212);
+    --color-avo-neutral-600: oklch(47.8% 0.028 214);
+    --color-avo-neutral-700: oklch(42.8% 0.028 216);
+    --color-avo-neutral-800: oklch(37% 0.028 218);
+    --color-avo-neutral-900: oklch(26.5% 0.026 220);
+    --color-avo-neutral-950: oklch(20% 0.022 222);
+    --color-brand-neutral-400: oklch(62.8% 0.024 210);
+
+    --color-accent: oklch(52% 0.1 200);
+    --color-accent-content: oklch(45% 0.09 205);
+    --color-accent-foreground: var(--color-white);
+    --color-brand-accent: oklch(52% 0.1 200);
+    --color-info: oklch(68% 0.11 225);
+    --color-info-content: oklch(50% 0.12 235);
+
+    --color-navbar-background: oklch(30% 0.05 210);
+    --color-navbar-content: oklch(86% 0.03 195);
+    --color-navbar-content-hover: var(--color-white);
+    --color-navbar-control-background: oklch(35% 0.05 210);
+    --color-navbar-control-background-hover: oklch(40% 0.055 208);
+    --color-navbar-control-border: oklch(42% 0.05 208);
+    --color-navbar-control-content: var(--color-white);
+    --color-navbar-control-muted: oklch(78% 0.035 200);
+    --color-navbar-active-background: oklch(42% 0.06 205);
+    --color-navbar-active-content: var(--color-white);
+
+    /* A shallow-water wash at the foot of the page; at the top it would show as a band behind the sticky breadcrumbs. */
+    --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 7%, transparent), transparent 18rem);
+    --font-sans: Figtree, ui-sans-serif, system-ui, sans-serif;
+    --control-font-size: 1rem;
+  }
+
+  .avo-theme-lagoon.dark,
+  .dark .avo-theme-lagoon {
+    --color-accent: oklch(80% 0.11 185);
+    --color-accent-content: oklch(86% 0.09 185);
+    --color-accent-foreground: oklch(24% 0.04 205);
+    --color-brand-accent: oklch(80% 0.11 185);
+    --color-info: oklch(76% 0.1 220);
+    --color-info-content: oklch(80% 0.09 215);
+    --color-navbar-background: oklch(22% 0.03 215);
+    --color-navbar-control-background: oklch(27% 0.035 212);
+    --color-navbar-control-background-hover: oklch(32% 0.04 210);
+    --color-navbar-control-border: oklch(34% 0.04 210);
+    --color-navbar-active-background: oklch(34% 0.05 205);
+  }
+}

@@ -229,6 +229,8 @@ module Avo
           field = action_fields_by_database_id[name.to_sym]
 
           next if field.blank?
+          # The modal draws no upload input when the upload policy refuses, so the action gets no file either
+          next if field.respond_to?(:upload_authorized?) && !field.upload_authorized?(@resource.record)
 
           [name, field.resolve_attribute(value)]
         end.reject(&:blank?).to_h

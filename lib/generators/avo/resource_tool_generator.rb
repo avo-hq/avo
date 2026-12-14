@@ -9,6 +9,13 @@ module Generators
       argument :name, type: :string, required: true
 
       namespace "avo:resource_tool"
+      desc <<~DESC
+        Description:
+            Generate an Avo resource tool and its partial.
+
+        Docs:
+            https://docs.avohq.io/4.0/resource-tools.html
+      DESC
 
       def handle
         # Add configuration file

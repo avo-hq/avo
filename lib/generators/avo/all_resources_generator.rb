@@ -4,6 +4,13 @@ module Generators
   module Avo
     class AllResourcesGenerator < BaseGenerator
       namespace "avo:all_resources"
+      desc <<~DESC
+        Description:
+            Generate an Avo resource and controller for every model in app/models.
+
+        Docs:
+            https://docs.avohq.io/4.0/resources.html
+      DESC
 
       def task
         # Rails.application.eager_load!

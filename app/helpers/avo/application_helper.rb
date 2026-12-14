@@ -39,7 +39,7 @@ module Avo
       return false if auto_load_for.blank?
 
       name = manual_frame_cookie_name(url)
-      return false if request.cookies[name].blank?
+      return false if readable_cookie(name).blank?
 
       cookies[name] = {value: "1", path: "/", max_age: auto_load_for.to_i, same_site: :lax}
       true
@@ -309,9 +309,10 @@ module Avo
       ["frame", resource.model_name.singular, resource.record_param].compact.join("-")
     end
 
+    # A theme's --chart-color-N wins over the Ruby palette. Ten slots, cycled the way chart_css_colors.js cycles them.
     def chart_color(index)
-      colors = Avo.configuration.appearance.chart_colors
-      colors[index % colors.length]
+      colors = current_appearance.chart_colors
+      "var(--chart-color-#{index % 10 + 1}, #{colors[index % colors.length]})"
     end
 
     def possibly_rails_authentication?
@@ -453,6 +454,54 @@ module Avo
       width unless width == SIDEBAR_WIDTH_DEFAULT
     end
 
+    # The active theme class (an Avo::BaseTheme subclass), resolved like the
+    # other appearance dimensions: lock, then the user's pick (database settings
+    # or the `avo.theme` cookie), then the configured default, then the first
+    # offered theme. A pick is honored only when it names a theme that is both
+    # installed and offered — the cookie is user-controlled input, and that
+    # whitelist is the whole validation (same trust boundary as sidebar_width).
+    def current_theme
+      return nil unless Avo.configuration.appearance.themes_enabled?
+      return @current_theme if defined?(@current_theme)
+
+      appearance = Avo.configuration.appearance
+      manager = Avo.theme_manager
+
+      @current_theme = if appearance.theme_locked?
+        manager.find(appearance.theme) || manager.default
+      else
+        picked = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:theme) : readable_cookie("#{Avo::COOKIES_KEY}.theme")
+        picked = picked.to_s
+        theme = manager.find(picked) if picked.match?(Avo::BaseTheme::ID_FORMAT) && manager.offered?(picked)
+        theme || manager.default
+      end
+    end
+
+    # The user's own scheme, neutral, and accent picks, resolved without the
+    # active theme's locks (host lock, then pick, then configured default).
+    # The appearance controller keeps these so that switching from a theme
+    # that owns its palette back to one that does not restores the user's
+    # picks instead of the theme's forced values.
+    def appearance_picks
+      {scheme: picked_scheme, neutral: picked_neutral, accent: picked_accent}
+    end
+
+    # The appearance the views render: `config.appearance` with the active
+    # theme's brand assets (logo, favicon, placeholder, chart colors) laid over
+    # it. Everything else on the appearance object is untouched, so callers
+    # that only need policy keep reading Avo.configuration.appearance.
+    def current_appearance
+      @current_appearance ||= Avo::Configuration::ThemedAppearance.new(Avo.configuration.appearance, current_theme&.appearance || {})
+    end
+
+    def theme_fonts_url
+      themes = Avo.configuration.appearance.theme_locked? ? [current_theme] : Avo.theme_manager.offered
+      families = themes.compact.select(&:builtin?).flat_map(&:fonts).uniq
+      return if families.empty?
+
+      "https://fonts.googleapis.com/css2?#{families.map { |family| "family=#{family}" }.join("&")}&display=swap"
+    end
+
     private
 
     # The signed_id is what Active Storage uses to locate the blob; the filename
@@ -475,7 +524,13 @@ module Avo
       # Add the form record to the field so all fields have access to it.
       field.hydrate(record: form.object) if form.present?
 
-      render field.component_for_view(view).new field: field, form: form, **component_options
+      component = render field.component_for_view(view).new field: field, form: form, **component_options
+      # Only the New or Edit form's own builder: a Show-page tool's form or a nested row must not unlock a field
+      return component unless form && @resource.is_a?(Avo::Resources::Base) && @resource.view&.form? && field.view.form?
+      return component unless form.object_name.to_s == @resource.form_scope && field.updatable
+
+      # Before the field and marked hidden, so a container that separates its children does not count it as one
+      hidden_field_tag("avo_rendered_fields[]", @resource.rendered_field_token(field), id: nil, hidden: true) + component
     end
 
     def avo_show_field(id, type = nil, view: :show, **args, &block)
@@ -488,6 +543,7 @@ module Avo
 
     def html_theme_classes
       classes = []
+      classes << current_theme.css_class if current_theme
       classes << "neutral-theme-#{current_neutral}" if current_neutral != "brand"
       classes << "accent-theme-#{current_accent}" if current_accent != "brand"
 
@@ -523,36 +579,63 @@ module Avo
     # The invariant is a TYPE invariant: this returns an Integer or nil, never a
     # String — so there is no injection path even into the carrier's JS.
     def sidebar_width
-      value = cookies["#{Avo::COOKIES_KEY}.sidebar.width"].to_s
-      return nil if value.empty?
-      return nil unless value.valid_encoding?
+      value = readable_cookie("#{Avo::COOKIES_KEY}.sidebar.width")
+      return nil if value.blank?
       return nil if value.bytesize > 4
       return nil unless /\A\d+\z/.match?(value)
 
       value.to_i.clamp(SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX)
     end
 
+    # The three dimensions resolve the same way: the active theme's lock (its
+    # stylesheet owns that dimension, so a stale pick must not leak in), then
+    # the host's lock, then the user's pick, then the configured default.
     def current_neutral
-      appearance = Avo.configuration.appearance
-      return appearance.neutral&.to_s || "brand" if appearance.neutral_locked?
+      return "brand" if current_theme&.locks?(:neutral)
 
-      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:neutral) : cookies[:theme]
-      value.presence || appearance.neutral&.to_s || "brand"
+      picked_neutral
     end
 
     def current_accent
-      appearance = Avo.configuration.appearance
-      return appearance.accent&.to_s || "brand" if appearance.accent_locked?
+      return "brand" if current_theme&.locks?(:accent)
 
-      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:accent) : cookies[:accent_color]
-      value.presence || appearance.accent&.to_s || "brand"
+      picked_accent
     end
 
     def current_scheme
+      return current_theme.scheme.to_s if current_theme&.forces_scheme?
+
+      picked_scheme
+    end
+
+    # Rack hands over a cookie such as `theme=%C3%28` as a String with invalid UTF-8, and blank?/match? raise on it,
+    # a 500 on every Avo page for anyone who can set a cookie on the domain. Read a cookie here before using it.
+    def readable_cookie(name)
+      value = cookies[name].to_s
+      value if value.valid_encoding?
+    end
+
+    def picked_neutral
+      appearance = Avo.configuration.appearance
+      return appearance.neutral&.to_s || "brand" if appearance.neutral_locked?
+
+      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:neutral) : readable_cookie(:theme)
+      value.presence || appearance.neutral&.to_s || "brand"
+    end
+
+    def picked_accent
+      appearance = Avo.configuration.appearance
+      return appearance.accent&.to_s || "brand" if appearance.accent_locked?
+
+      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:accent) : readable_cookie(:accent_color)
+      value.presence || appearance.accent&.to_s || "brand"
+    end
+
+    def picked_scheme
       appearance = Avo.configuration.appearance
       return appearance.scheme.to_s if appearance.scheme_locked?
 
-      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:color_scheme) : cookies[:color_scheme]
+      value = appearance.database_persistence? ? Avo::Current.appearance_settings&.dig(:color_scheme) : readable_cookie(:color_scheme)
       value.presence || appearance.scheme.to_s
     end
   end

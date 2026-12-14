@@ -11,6 +11,13 @@ module Generators
       source_root File.expand_path("templates", __dir__)
 
       namespace "avo:controller"
+      desc <<~DESC
+        Description:
+            Generate the Avo controller for a resource in app/controllers/avo.
+
+        Docs:
+            https://docs.avohq.io/4.0/controllers.html
+      DESC
 
       def create
         return if override_controller?

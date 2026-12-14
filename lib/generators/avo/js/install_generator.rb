@@ -7,7 +7,13 @@ module Generators
         source_root File.expand_path("../templates", __dir__)
 
         namespace "avo:js:install"
-        desc "Add custom JavaScript assets to your Avo project."
+        desc <<~DESC
+          Description:
+              Add custom JavaScript assets to your Avo project.
+
+          Docs:
+              https://docs.avohq.io/4.0/asset-handling.html
+        DESC
 
         # possible values: importmap or esbuild
         class_option :bundler, type: :string, default: "importmap"

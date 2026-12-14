@@ -34,8 +34,9 @@ nb:
       dark_tooltip: Mørk modus
       hide: Skjul
       light: Lys
+      light_and_dark: Lys og mørk
       light_tooltip: Lys modus
-      neutrals: Tema
+      neutrals: Nøytral
       neutrals_list:
         brand: Merke
         gray: Grå
@@ -58,6 +59,8 @@ nb:
       sound_off_tooltip: Demp utseendelyder
       sound_on: På
       sound_on_tooltip: Spill av en lyd når utseendet endres
+      theme_picker: Velg tema
+      themes: Temaer
       title: Utseende
     applied:
       one: applied

@@ -56,7 +56,7 @@ module Avo
             # When only_root == true we want to extract the panel and card items
             if item.is_panel? || item.is_card?
               if item.visible_in_view?(view: view)
-                fields << extract_fields(item)
+                fields << extract_fields(item, tabs: false)
               end
             end
           else
@@ -100,6 +100,20 @@ module Avo
           end
 
           field.hydrate(resource:, user:, view:, record: resource.record)
+        end
+      end
+
+      # Asked on a copy of the resource, because a container remembers what it showed
+      def fields_hidden_on_form(hidden: false)
+        items.compact.flat_map do |item|
+          if item.is_field?
+            (hidden || !item.visible_in_view?(view:)) ? [item] : []
+          elsif item.respond_to?(:fields_hidden_on_form)
+            hydrate_item item
+            item.fields_hidden_on_form(hidden: hidden || !shown_on_form?(item))
+          else
+            []
+          end
         end
       end
 
@@ -304,28 +318,32 @@ module Avo
           end.compact
       end
 
+      # A panel renders its sidebar whatever the sidebar's own options say, so a sidebar is not among the visible items
+      def shown_on_form?(item)
+        item.is_sidebar? || visible_items.include?(item)
+      end
+
       def set_target_to_top(fields)
         fields.each do |field|
           field.target = :_top
         end
       end
 
-      # Extracts fields from a structure
-      # Structures can be panels, cards, and sidebars
-      def extract_fields(structure)
+      def extract_fields(structure, tabs: true)
         structure.items.map do |item|
           if item.is_field?
             item
-          elsif extractable_structure?(item)
-            extract_fields(item)
+          elsif extractable_structure?(item, tabs:)
+            extract_fields(item, tabs:)
           end
         end.compact
       end
 
-      # Extractable structures are panels, cards, and sidebars
       # Sidebars are only extractable if they are not on the index view
-      def extractable_structure?(structure)
-        structure.is_panel? || structure.is_card? || (structure.is_sidebar? && !view.index?)
+      # The Index table leaves out fields inside tabs, so its root-only walk passes `tabs: false`
+      def extractable_structure?(structure, tabs:)
+        structure.is_panel? || structure.is_card? || (structure.is_sidebar? && !view.index?) ||
+          (tabs && (structure.is_tab_group? || structure.is_tab?))
       end
 
       # Standalone items are fields that don't have their own panel

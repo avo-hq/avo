@@ -34,8 +34,9 @@ en:
       dark_tooltip: Dark mode
       hide: Hide
       light: Light
+      light_and_dark: Light & dark
       light_tooltip: Light mode
-      neutrals: Theme
+      neutrals: Neutral
       neutrals_list:
         brand: Brand
         gray: Gray
@@ -58,6 +59,8 @@ en:
       sound_off_tooltip: Mute appearance sounds
       sound_on: 'On'
       sound_on_tooltip: Play a sound when appearance changes
+      theme_picker: Select theme
+      themes: Themes
       title: Appearance
     applied: applied
     are_you_sure: Are you sure?

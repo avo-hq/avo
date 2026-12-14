@@ -12,8 +12,9 @@ module Avo
           authorize_file_action(:upload)
         end
 
+        # The delete request is judged by the Edit form, so the button follows that form on the Show page too
         def can_delete_file?
-          authorize_file_action(:delete)
+          authorize_file_action(:delete) && !@field.dup.hydrate(view: :edit).is_disabled?
         end
 
         def can_download_file?

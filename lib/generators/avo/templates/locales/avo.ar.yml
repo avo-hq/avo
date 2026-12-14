@@ -34,8 +34,9 @@ ar:
       dark_tooltip: وضع الداكن
       hide: إخفاء
       light: فاتح
+      light_and_dark: فاتح وداكن
       light_tooltip: وضع الفاتح
-      neutrals: السمة
+      neutrals: محايد
       neutrals_list:
         brand: العلامة
         gray: رمادي
@@ -58,6 +59,8 @@ ar:
       sound_off_tooltip: كتم أصوات المظهر
       sound_on: تشغيل
       sound_on_tooltip: تشغيل صوت عند تغيير المظهر
+      theme_picker: اختر السمة
+      themes: السمات
       title: المظهر
     applied:
       few: applied

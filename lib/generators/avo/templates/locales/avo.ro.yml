@@ -34,8 +34,9 @@ ro:
       dark_tooltip: Mod întunecat
       hide: Ascunde
       light: Deschis
+      light_and_dark: Deschis și întunecat
       light_tooltip: Mod deschis
-      neutrals: Temă
+      neutrals: Neutru
       neutrals_list:
         brand: Brand
         gray: Gri
@@ -58,6 +59,8 @@ ro:
       sound_off_tooltip: Dezactivează sunetele
       sound_on: Activat
       sound_on_tooltip: Redă sunete când se schimbă setările
+      theme_picker: Alege tema
+      themes: Teme
       title: Aspect
     applied:
       few: aplicate

@@ -34,8 +34,9 @@ it:
       dark_tooltip: Modalità scura
       hide: Nascondi
       light: Chiaro
+      light_and_dark: Chiaro e scuro
       light_tooltip: Modalità chiara
-      neutrals: Tema
+      neutrals: Neutro
       neutrals_list:
         brand: Marchio
         gray: Grigio
@@ -58,6 +59,8 @@ it:
       sound_off_tooltip: Disattiva i suoni di apparizione
       sound_on: Attivato
       sound_on_tooltip: Riproduci un suono quando cambia l'aspetto
+      theme_picker: Seleziona tema
+      themes: Temi
       title: Aspetto
     applied: applicato
     are_you_sure: Sei sicuro?

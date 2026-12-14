@@ -4,6 +4,8 @@
 
 .field-wrapper__label {
   @apply flex self-start items-center shrink-0 w-full px-4 font-medium text-content text-sm md:w-52 min-h-10;
+  letter-spacing: var(--label-letter-spacing, normal);
+  text-transform: var(--label-text-transform, none);
 }
 
 /* Rails' field_error_proc wraps an errored label in a block div, which would push the
@@ -22,8 +24,11 @@
   @apply mt-0;
 }
 
+/* Help sits inside the label but is a sentence, so it keeps its own case. */
 .field-wrapper__label-help {
   @apply text-content-secondary text-xs leading-none font-normal;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .field-wrapper__error {

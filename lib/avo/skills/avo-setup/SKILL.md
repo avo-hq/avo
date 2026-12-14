@@ -252,7 +252,8 @@ end
 # app/controllers/avo/switch_accounts_controller.rb
 class Avo::SwitchAccountsController < Avo::ApplicationController
   def update
-    session[:tenant_id] = params[:id]
+    # Only an account the user belongs to. Any other id answers 404
+    session[:tenant_id] = current_user.accounts.find(params[:id]).id
     redirect_back fallback_location: root_path
   end
 end
