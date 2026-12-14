@@ -13,7 +13,7 @@ module Avo
       def visible?
         # For items that may contains other items like tabs and panels we should also check
         # if any on their children have visible items.
-        if self.class.ancestors.include?(Avo::Concerns::HasItems)
+        if is_a?(Avo::Concerns::HasItems)
           return false unless visible_items.any?
         end
 
