@@ -134,10 +134,6 @@ module Avo
 
       private
 
-      def default_view
-        Avo.configuration.resource_default_view.edit? ? :edit : :show
-      end
-
       # Attributes exposed to callable descriptions. `loading_type` tells a
       # description lambda how the field is being rendered: `:manual` for a
       # not-yet-loaded manual placeholder, `nil` for live/loaded content. A

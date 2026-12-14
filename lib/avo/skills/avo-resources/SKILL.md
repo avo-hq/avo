@@ -174,11 +174,13 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+`single_includes` applies only to the one record Show/Edit loads, so list what the parent's own fields read (a computed field walking `line_items: :product`). A `has_many` / HABTM field loads its table in a separate request, as the associated resource's Index: put what that table shows in the **associated** resource's `self.includes`, not the parent's `single_includes` (Bullet flags it there as unused). The exception is a `nested` field on Edit, which renders from the record `single_includes` loaded.
+
 Control the default sort, drop a model `default_scope` on index, or teach Avo to find records by something other than `id`:
 
 ```ruby
 class Avo::Resources::Task < Avo::BaseResource
-  self.default_sort_column = :position
+  self.default_sort_column = :position         # needs no field (4.5.11+); header sorting still needs a `sortable` field
   self.default_sort_direction = :asc            # :asc | :desc (default :desc)
   self.index_query = -> { query.unscoped }      # receives `query`, returns modified query
 end
