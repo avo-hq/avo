@@ -64,11 +64,20 @@ module Avo
       end
 
       def instantiate_field(id, klass:, **args, &block)
+        args = field_defaults_for(klass).merge(args)
+
         if block
           klass.new(id, **args || {}, &block)
         else
           klass.new(id, **args || {})
         end
+      end
+
+      # `as:` as typed: one class can be registered under two names (marksmith is `:markdown` and `:marksmith`).
+      def field_defaults_for(klass)
+        type = as.is_a?(Symbol) ? as : klass.get_field_name
+
+        Avo.configuration.field_defaults.fetch(type.to_sym, {})
       end
 
       def field_class_from_symbol(symbol)

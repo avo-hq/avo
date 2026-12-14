@@ -99,7 +99,8 @@ module Avo
 
         def get_html_from_hash(name = nil, element:, hash:, view:)
           # @todo: what if this is not a Hash but a string?
-          hash.dig(view, element, name) || {}
+          # A copy: get_html adds this field's Stimulus targets to it, and config.field_defaults shares one hash.
+          hash.dig(view, element, name)&.dup || {}
         end
 
         # Merge the values from all possible locations.
