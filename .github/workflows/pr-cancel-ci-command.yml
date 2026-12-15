@@ -1,8 +1,9 @@
 name: PR cancel CI command
 
 # issue_comment runs from main. `/cancel-ci` on a PR cancels every queued or running workflow run for that PR. A run
-# belongs to the PR when it lists the PR, runs the PR's head commit or branch (pull_request runs, a
-# `gh workflow run --ref <branch>` dispatch), or is an issue_comment run, which carries the PR's title as its name.
+# belongs to the PR when it lists the PR, is a fork PR run or a dispatch on the PR's head commit, or is an
+# issue_comment run, which carries the PR's title as its name. Push runs never match: they are a branch's CI, and a
+# PR's head can be a shared branch such as 4-dev.
 #
 # This is a copy of avo-hq/workspace's reusable cancel-ci.yml: this repo is public and cannot call a private repo's
 # workflow. Change both together.
@@ -65,42 +66,57 @@ jobs:
             const prNumber = context.issue.number;
             const { data: pr } = await actions.rest.pulls.get({ owner, repo, pull_number: prNumber });
             const headRepo = pr.head.repo?.full_name;
-            const onDefaultBranch = headRepo === `${owner}/${repo}` && pr.head.ref === pr.base.repo.default_branch;
+            const fromFork = headRepo !== `${owner}/${repo}`;
 
-            const belongsToPr = (run) =>
-              run.pull_requests?.some((p) => p.number === prNumber) ||
-              (run.head_repository?.full_name === headRepo && !onDefaultBranch &&
-                (run.head_sha === pr.head.sha || run.head_branch === pr.head.ref)) ||
-              (run.event === "issue_comment" && run.display_title === pr.title);
+            // Push runs are a branch's CI, and a PR's head may be a shared branch such as 4-dev. A run that lists PRs
+            // belongs to the ones it lists. Fork PR runs and dispatches list none: match those by the PR's head repo
+            // and commit, or for a fork, its branch, which only that fork's PRs share.
+            const belongsToPr = (run) => {
+              if (run.event === "issue_comment") return run.display_title === pr.title;
+              if (run.event === "push") return false;
+              if (run.pull_requests?.length) return run.pull_requests.some((p) => p.number === prNumber);
+              return ["pull_request", "pull_request_target", "workflow_dispatch"].includes(run.event) &&
+                run.head_repository?.full_name === headRepo &&
+                (run.head_sha === pr.head.sha || (fromFork && run.head_branch === pr.head.ref));
+            };
 
-            const runs = new Map();
-            for (const status of ["queued", "in_progress", "waiting", "requested", "pending"]) {
-              const page = await actions.paginate(actions.rest.actions.listWorkflowRunsForRepo, {
-                owner,
-                repo,
-                status,
-                created: `>=${pr.created_at}`,
-                per_page: 100,
-              });
-              for (const run of page) {
-                if (run.id !== context.runId && belongsToPr(run)) runs.set(run.id, run);
+            const cancelled = new Map();
+            const cancelActiveRuns = async () => {
+              const runs = new Map();
+              for (const status of ["queued", "in_progress", "waiting", "requested", "pending", "action_required"]) {
+                const page = await actions.paginate(actions.rest.actions.listWorkflowRunsForRepo, {
+                  owner,
+                  repo,
+                  status,
+                  created: `>=${pr.created_at}`,
+                  per_page: 100,
+                });
+                for (const run of page) {
+                  if (run.id !== context.runId && !cancelled.has(run.id) && belongsToPr(run)) runs.set(run.id, run);
+                }
               }
+              for (const run of runs.values()) {
+                try {
+                  await actions.rest.actions.cancelWorkflowRun({ owner, repo, run_id: run.id });
+                  cancelled.set(run.id, run);
+                } catch (error) {
+                  // 409: the run finished between listing and cancelling.
+                  if (error.status !== 409) throw error;
+                }
+              }
+            };
+
+            await cancelActiveRuns();
+            // A comment command cancelled mid-script, such as /full-suite, may already have started a run that the
+            // first scan missed. Scan once more after that run has had time to appear.
+            if ([...cancelled.values()].some((run) => run.event === "issue_comment")) {
+              await new Promise((resolve) => setTimeout(resolve, 20000));
+              await cancelActiveRuns();
             }
 
-            const cancelled = [];
-            for (const run of runs.values()) {
-              try {
-                await actions.rest.actions.cancelWorkflowRun({ owner, repo, run_id: run.id });
-                cancelled.push(run);
-              } catch (error) {
-                // 409: the run finished between listing and cancelling.
-                if (error.status !== 409) throw error;
-              }
-            }
-
-            const body = cancelled.length
-              ? `Cancelled ${cancelled.length} CI run${cancelled.length === 1 ? "" : "s"}:\n\n` +
-                cancelled.map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n")
+            const body = cancelled.size
+              ? `Cancelled ${cancelled.size} CI run${cancelled.size === 1 ? "" : "s"}:\n\n` +
+                [...cancelled.values()].map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n")
               : "No queued or running CI runs found for this PR.";
             core.info(body);
 
