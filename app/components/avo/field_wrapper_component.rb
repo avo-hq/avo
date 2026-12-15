@@ -45,7 +45,6 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
     "#{@style} #{@field.get_html(:style, view: @view, element: :wrapper)}"
   end
 
-  # The template passes these first, so the attributes the wrapper sets itself win.
   def wrapper_attributes
     @field.get_html(:attributes, view: @view, element: :wrapper)
   end
