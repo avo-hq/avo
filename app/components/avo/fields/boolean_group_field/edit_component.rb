@@ -8,6 +8,7 @@ class Avo::Fields::BooleanGroupField::EditComponent < Avo::Fields::EditComponent
     @classes = "size-4 #{@field.get_html(:classes, view: view, element: :input)}"
     @data = @field.get_html(:data, view: view, element: :input)
     @style = @field.get_html(:style, view: view, element: :input)
+    @attributes = @field.get_html(:attributes, view: view, element: :input)
     @form_scope = @form.object_name
   end
 
