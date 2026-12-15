@@ -1,6 +1,6 @@
 ---
 name: avo-setup
-description: Install Avo, mount it in `config/routes.rb`, authenticate the private gem server, and set the license key. Use when the user wants to install Avo, add an admin panel to a Rails app, mount the admin at a path/scope/nested path/subdomain (e.g. `/backoffice`, `admin.myapp.com`), add paid Avo add-on gems (`avo-dashboards`, `avo-dynamic_filters`, `avo-kanban`, …), fix a `403 Forbidden` pulling a private or paid Avo gem, can't bundle the paid gem, set the gem-server token on Heroku/Hatchbox/GitHub Actions/Docker/Kamal, deploy the admin when the gem won't install, add or wire a license key, fix an admin that says unlicensed or shows a license-timeout badge, or append custom routes inside the Avo engine.
+description: Install Avo, onboard the app onto it, mount it in `config/routes.rb`, authenticate the private gem server, and set the license key. Use when the user says "install Avo", "set up Avo with every add-on", "onboard this app to Avo", or right after an Avo install to run the add-on installers and generate resources, actions, filters, policies and the AI assistant's app context. Also use when the user wants to add an admin panel to a Rails app, mount the admin at a path/scope/nested path/subdomain (e.g. `/backoffice`, `admin.myapp.com`), add paid Avo add-on gems (`avo-dashboards`, `avo-dynamic_filters`, `avo-kanban`, …), fix a `403 Forbidden` pulling a private or paid Avo gem, can't bundle the paid gem, set the gem-server token on Heroku/Hatchbox/GitHub Actions/Docker/Kamal, deploy the admin when the gem won't install, add or wire a license key, fix an admin that says unlicensed or shows a license-timeout badge, or append custom routes inside the Avo engine.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 metadata:
   requires-gem: none — this skill installs `avo` plus any paid add-on gems
@@ -10,24 +10,65 @@ metadata:
 
 # Avo Setup
 
-Getting Avo into a Rails app is four moving parts: **install** the right gems, **authenticate** the private gem server if any are paid, **mount** the engine in `config/routes.rb`, and **license** it for production. Avo ships as a family of gems — the `avo` Community gem is free on rubygems.org; each paid feature is its own add-on gem (`avo-dashboards`, `avo-dynamic_filters`, `avo-kanban`, …) served from Avo's private server at [`packager.dev`](https://packager.dev) and needs a Gem Server Token to bundle. One `mount_avo` call in the routes file mounts Avo and every engine it registers, so a subdomain, a scope, or a nested path is a routing detail on that single call. This skill covers install → gem-server auth → mount → license, plus appending your own routes inside the engine. What each per-app knob in `config/initializers/avo.rb` does (`app_name`, `per_page`, `container_width`, …) belongs to the **avo-admin-config** skill; gating who can reach the admin by wrapping `mount_avo` in `authenticate :user do…end` is **avo-authentication**; deep license/gem-auth failure diagnosis is **avo-troubleshoot**.
+Getting Avo into a Rails app is four moving parts: **install** the right gems, **authenticate** the private gem server if any are paid, **mount** the engine in `config/routes.rb`, and **license** it for production. Avo ships as a family of gems — the `avo` Community gem is free on rubygems.org; each paid feature is its own add-on gem (`avo-dashboards`, `avo-dynamic_filters`, `avo-kanban`, …) served from Avo's private server at [`packager.dev`](https://packager.dev) and needs a Gem Server Token to bundle. One `mount_avo` call in the routes file mounts Avo and every engine it registers, so a subdomain, a scope, or a nested path is a routing detail on that single call. This skill covers install → gem-server auth → mount → license, then onboarding the app (add-on installers, resources, actions, filters, policies, the AI assistant), plus appending your own routes inside the engine. What each per-app knob in `config/initializers/avo.rb` does (`app_name`, `per_page`, `container_width`, …) belongs to the **avo-admin-config** skill; gating who can reach the admin by wrapping `mount_avo` in `authenticate :user do…end` is **avo-authentication**; deep license/gem-auth failure diagnosis is **avo-troubleshoot**.
 
 ## Docs
 
 Authoritative docs — fetch on demand rather than guessing, and verify every option name against the docs or the app's installed Avo source before writing it:
 
 - Docs map (start here to discover pages): https://docs.avohq.io/4.0/docs-map.md
-- Installation: https://docs.avohq.io/4.0/installation.md
+- Installation (the agent prompt): https://docs.avohq.io/4.0/installation.md
+- Manual installation: https://docs.avohq.io/4.0/manual-installation.md
 - Routing / mounting: https://docs.avohq.io/4.0/routing.md
 - Gem server authentication: https://docs.avohq.io/4.0/gem-server-authentication.md
 - Licensing: https://docs.avohq.io/4.0/licensing.md
 - License troubleshooting: https://docs.avohq.io/4.0/license-troubleshooting.md
+- Authorization: https://docs.avohq.io/4.0/authorization.md
+- AI assistant: https://docs.avohq.io/4.0/ai.md
 
 ## When this applies
 
-**Explicit (Avo named):** "install Avo", "add the Avo gem", "add an Avo add-on gem (`avo-dashboards`, `avo-kanban`, …)", "mount Avo at `/admin`", "put Avo on a subdomain", "set the Avo license key", "add my Gem Server Token", "`BUNDLE_PACKAGER__DEV`", "append a route inside the Avo engine".
+**Explicit (Avo named):** "install Avo", "set up Avo with every add-on", "onboard this app to Avo", "add the Avo gem", "add an Avo add-on gem (`avo-dashboards`, `avo-kanban`, …)", "mount Avo at `/admin`", "put Avo on a subdomain", "set the Avo license key", "add my Gem Server Token", "`BUNDLE_PACKAGER__DEV`", "append a route inside the Avo engine".
 
 **Implicit (Rails-shaped, no mention of Avo):** "add an admin panel to my Rails app", "mount the admin at `/backoffice`", "put the admin on `admin.myapp.com`", "the admin should live under `/uk/admin`", "`403 Forbidden` pulling a private gem", "can't bundle the paid gem", "the paid gem won't install on Heroku/Kamal", "set up the gem token in CI/Docker", "deploy the admin and the gem is missing", "the admin says it's unlicensed", "there's a license-timeout badge in the admin", "I want an extra route in the admin's router".
+
+## Full install (the default)
+
+The default install is every add-on on a 14-day trial, with no card, run by the agent installer. Use the step-by-step [Workflow](#workflow) below instead when the user has a license for this app, asks for Community only, or needs one part fixed.
+
+### Look for a license first
+
+When the install has already run, skip all of "Full install" and the Workflow and continue at [After install](#after-install-onboard-the-app), where the docs prompt sends you. The key in `.env` is the one the installer wrote.
+
+Look before you create. Each check only tests whether a value is set and prints nothing else. Never read, print, source, copy or pass a key's value, and never ask the user to paste one into the chat.
+
+1. **A key that belongs to this app.** `grep -qsE '^AVO_LICENSE_KEY=.+' .env .env.local .env.development .env.development.local` (not `.env.example`, which holds placeholders), a key written into the initializer (`grep -qE "^[[:space:]]*config\.license_key[[:space:]]*=[[:space:]]*['\"]" config/initializers/avo.rb`), or the app's Rails credentials (a `bin/rails runner` that prints only `true` or `false`, never `credentials:show`). A `config.license_key = ENV[...]` line is not a key: it counts only when that variable is set. `[ -n "$AVO_LICENSE_KEY" ]` counts here only when no shell rc file sets it. Found one: use it. Do not start a trial. Go to the [Workflow](#workflow) and install the gems that license includes.
+2. **Only machine-wide.** `AVO_LICENSE_KEY` or `BUNDLE_PACKAGER__DEV` in a shell rc file (`grep -qsE 'AVO_LICENSE_KEY|BUNDLE_PACKAGER__DEV' ~/.zshrc ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile ~/.config/fish/config.fish`), or a token in the global Bundler config (`grep -qsi packager__dev ~/.bundle/config`; Bundler stores the host uppercased, with `__` for the dot). It likely belongs to another app, and a license covers one production URL. Ask once: use it, or start a new trial.
+3. **Nothing found.** Run the agent installer without asking.
+
+On Avo 3, stop and point the user to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. Check the requirements in step 1 of the Workflow before you start. The AI chat needs PostgreSQL (`bin/rails runner 'puts ActiveRecord::Base.connection_db_config.adapter'`): on another database, tell the user before you start that the chat will not work there.
+
+### Run the agent installer
+
+```bash
+bin/rails app:template LOCATION=https://avohq.io/install/agent.rb
+```
+
+It prints an activation URL and a code, then polls until the user approves, for up to 15 minutes. Run it so you can read its output while it waits, and give the user both the URL and the code. They sign in on Avo HQ, approve, and can add a card there. The installer URL works once: if the session expires, run the command again. A `429` is rate limiting: wait a minute, then run it again. When the account has reached its trial limit, Avo HQ refuses on the approval page and the command stops with a `410` that carries the reason; point the user to hi@avohq.io instead of retrying.
+
+Once approved it:
+
+- Adds `avo` and every add-on on the trial license inside the `packager.dev` source block, and stores the gem server token in this app's Bundler config (`.bundle/config`). Before you commit, check `git check-ignore -q .bundle/config`; if it is not ignored, add `.bundle/` to `.gitignore` so the token never lands in git. CI and servers still need `BUNDLE_PACKAGER__DEV` (step 3 below).
+- Adds `dotenv`, writes `AVO_LICENSE_KEY` to `.env`, adds `.env` to `.gitignore`, and sets `config.license_key = ENV["AVO_LICENSE_KEY"]`.
+- Runs `avo:install`, `avo:notifications install`, `avo:audit_logging install`, `avo:ai install`, `avo:mcp_server install`, `avo:dashboard Overview`, `avo:form Settings`, `avo:page Settings` and `avo:skills`.
+- Adds `mount_avo_mcp_server` at the top of the routes, sets `config.mcp_server.enabled = true`, and includes `Avo::Notifications::HasNotifications` in `User` when that model exists.
+- Runs `db:migrate`, then writes a placeholder `app/prompts/avo/ai/chat_agent/app_context.txt.erb` from `bin/rails avo:ai:inventory`.
+
+It does not generate resources, actions, filters or policies. Those need judgment about the app's models. Do them next, in [After install: onboard the app](#after-install-onboard-the-app).
+
+### Community only
+
+When the user asks for Community, use the `avo` gem alone: step 2's Community Gemfile, then step 4. No token, no license key, no trial. The paid steps in the onboarding section below do not apply.
 
 ## Workflow
 
@@ -47,7 +88,9 @@ If any are missing, fix that before installing — otherwise the install "succee
 
 The `avo` Community gem is free and comes from rubygems.org. It covers resources, most fields, sorting, filtering, actions, associations, appearance, and i18n — about 70% of Avo. Each advanced feature is its own paid **add-on gem** from the private server, so a license only pulls in what it includes.
 
-Community only — nothing private, no token needed:
+**Community alternative.**
+
+Community only, nothing private, no token needed:
 
 ```ruby
 # Gemfile
@@ -128,13 +171,7 @@ This generates `config/initializers/avo.rb`, adds `mount_avo` to `config/routes.
 bin/rails app:template LOCATION='https://avohq.io/app-template'
 ```
 
-To install the **full stack** (Avo plus the add-ons the license includes, starter dashboard, Settings form/page, Avo AI, the MCP server and agent skills), run the agent installer instead:
-
-```bash
-bin/rails app:template LOCATION=https://avohq.io/install/agent.rb
-```
-
-It prints an activation URL and code: hand both to the user and wait while they sign in on Avo HQ and approve the install, then let it finish and verify the migrations and routes. No license key or gem-server token goes through the chat. It starts a 14-day trial of the all-add-ons bundle (no card required; it converts to paid at the end only if the account has a card on file).
+For the full install with every add-on on a trial, use the agent installer in [Full install](#full-install-the-default) instead.
 
 **Installing from GitHub** (not rubygems) means precompiled assets aren't shipped — you must compile them yourself and hook that into deploys:
 
@@ -259,6 +296,52 @@ class Avo::SwitchAccountsController < Avo::ApplicationController
 end
 ```
 
+## After install: onboard the app
+
+Run this after the gems are in, whichever path put them there. Commit after each step. Check that a gem is in the bundle (`grep -q '^    avo-kanban ' Gemfile.lock`) before running its steps.
+
+### 1. Add-on installers
+
+The agent installer already ran the notifications, audit logging, AI, MCP server, dashboards and forms generators. After a step-by-step install, run those too and do the wiring the installer does after them (both are in the list above): the MCP mount and `config.mcp_server.enabled`, and `HasNotifications` in `User`. Then follow each add-on's docs page for what its generator leaves off. Every path still needs:
+
+- **avo-authorization:** add `pundit` and run `bin/rails g pundit:install` if there is no `ApplicationPolicy`. Switch it on in step 3, not now. See [Authorization](https://docs.avohq.io/4.0/authorization.md).
+- **avo-api:** `bin/rails generate avo_api:install`, then `mount_avo_api` in the routes, outside any `authenticate` block and before `mount_avo`. See [API](https://docs.avohq.io/4.0/api.md).
+- **avo-kanban:** `bin/rails generate avo:kanban install`.
+- **avo-collaboration:** `bin/rails avo_collaboration:install:migrations`.
+- **avo-ai:** read the provider key in `config/initializers/ruby_llm.rb` from the environment variable the user has (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`; presence checks only), and add the AI section to the menu. See [AI](https://docs.avohq.io/4.0/ai.md).
+
+Then run `bin/rails db:migrate`, and after it `bin/rails ruby_llm:load_models` when avo-ai is installed: the models table comes from a migration.
+
+### 2. Resources, actions and filters
+
+- Give every model a resource. `avo:install` already made one for `User` or `Account` when they exist, and avo-kanban made `board`, `column` and `item`. When `app/avo/resources` is empty, run `bin/rails generate avo:all_resources`. Otherwise run `bin/rails generate avo:resource <model>` for each model that has none, so nothing existing gets overwritten. No models yet: ask the user what the app is for.
+- Add two or three actions and two or three filters the app's models call for. A status or enum column suggests a select filter (`bin/rails generate avo:filter Status --type select`) and an action that moves a record along (`bin/rails generate avo:action MarkAsShipped`); a boolean suggests a boolean filter. Register each on its resource. The **avo-actions** and **avo-filters** skills cover how.
+
+### 3. Policies
+
+Before authorization is on, anyone who can sign in to Avo can do everything. Once `config.authorization_client = :pundit` is set, a resource without a policy is denied and the MCP server stays off until `Avo::McpServer::ConnectionPolicy` exists. So in one step:
+
+- Write a policy for each resource that has none (`bin/rails g pundit:policy Post`), giving the access people have today and no more.
+- Add `Avo::McpServer::ConnectionPolicy` from the [MCP page](https://docs.avohq.io/4.0/mcp.md) when avo-mcp_server is installed.
+- Change `config.authorization_client = nil` to `:pundit` in the initializer, then boot the app and load Avo.
+
+List each policy in the report so the user can tighten it.
+
+### 4. Onboard the AI assistant
+
+Skip this step when avo-ai is not in the bundle. Out of the box it knows Avo, not this app. The agent installer wrote a placeholder `app/prompts/avo/ai/chat_agent/app_context.txt.erb` that starts with "You are the admin assistant for this Rails application." and holds only the raw inventory. Delete it if it is still that placeholder, so the onboarding runs as a first run rather than a refresh of it.
+
+```bash
+ls "$(bundle show avo-ai)/lib/avo/ai/skills/avo-ai-onboarding/SKILL.md"
+```
+
+If it is there, read it by that path and follow it ("Onboard the Avo AI assistant onto this app."). If it is not, run `bin/rails avo:update` and check again. If you still cannot load it, follow [Teach the assistant your app](https://docs.avohq.io/4.0/ai.html#teach-the-assistant-your-app) yourself: `bin/rails avo:ai:inventory`, check what you think the app is with the user, interview them in short rounds, write `app/prompts/avo/ai/chat_agent/app_context.txt.erb`, and add `def chip` to the resources people look up. Keep the file to structure, never a record's values or a secret. Say in the report which way you went.
+
+### 5. Check and report
+
+- Boot the app and load Avo. Confirm `bin/rails routes` lists `/avo/mcp` when avo-mcp_server is installed, and the API under `/api` when avo-api is. Run the test suite and compare it with the baseline, if one was taken before the install.
+- Write `avo-setup.md` in the repo root and show it to the user: what the app had, what you installed, add-ons left out and why, the files you changed, the decisions you made for them (each policy), what only they can do (set keys, restart, HTTPS for MCP, create an API token, connect an MCP client), how to try each piece, and every check with its result.
+
 ## Key options
 
 | Option / call | Does | Tiny example |
@@ -298,4 +381,5 @@ When done, tell the user:
 - The **mount** shape and resulting URL (path / scope / subdomain / nested), and any `root_path` / `prefix_path` you set to match it.
 - Whether the **license key** is wired (and via which env var), and the **status-page URL** to confirm it in production.
 - Any custom engine routes you appended.
+- After a fresh install, the onboarding report (`avo-setup.md`) from [After install: onboard the app](#after-install-onboard-the-app).
 - Next steps: run `bundle install`, generate a first resource (**avo-resources**), gate access to the admin (**avo-authentication**) and set up authorization, tune per-app behavior in the initializer (**avo-admin-config**), and — if the gem won't bundle or the license won't validate — hand off to **avo-troubleshoot**.
