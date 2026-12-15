@@ -132,7 +132,11 @@ module Avo
     def create
       # This means that the record has been created through another parent record and we need to attach it somehow.
       if params[:via_record_id].present? && params[:via_belongs_to_resource_class].nil?
-        @reflection = @record.class.reflect_on_association(params[:via_relation])
+        @reflection = if parent_holds_the_key?
+          via_record&.class&.reflect_on_association(params[:via_relation]).then { |reflection| reflection if reflection&.belongs_to? }
+        else
+          @record.class.reflect_on_association(params[:via_relation])
+        end
       end
 
       if @reflection.present? && via_panel_allows_create?
@@ -140,7 +144,10 @@ module Avo
 
         # Fills in the required info for belongs_to and has_many
         # Get the foreign key and set it to the id we received in the params
-        if @reflection.is_a?(ActiveRecord::Reflection::BelongsToReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasManyReflection)
+        if parent_holds_the_key?
+          # Set on the parent after the save, when the new record has its key
+          @related_record = via_record
+        elsif @reflection.is_a?(ActiveRecord::Reflection::BelongsToReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasManyReflection)
           @related_record = via_record
 
           @record.send(:"#{@reflection.foreign_key}=", @related_record.id)
@@ -166,7 +173,12 @@ module Avo
       end
 
       # record gets instantiated and filled in the fill_record method
-      saved = save_record
+      saved = if parent_holds_the_key? && @related_record.present?
+        # Both saves stand or fall together, so a failed parent save leaves no unlinked record behind
+        @record.class.transaction { (save_record && save_on_parent) || raise(ActiveRecord::Rollback) }
+      else
+        save_record
+      end
       @resource.hydrate(record: @record, view: Avo::ViewInquirer.new(:new), user: _current_user)
 
       add_breadcrumb title: @resource.plural_name, path: resources_path(resource: @resource), initials: @resource.class.initials, color: @resource.class.color
@@ -857,6 +869,18 @@ module Avo
       end
     end
 
+    # A has_one field can show a belongs_to, where the key sits on the parent rather than on the new record
+    def parent_holds_the_key?
+      params[:via_association_type] == "belongs_to"
+    end
+
+    def save_on_parent
+      return true if @related_record.update(@reflection.name => @record)
+
+      @related_record.errors.full_messages.each { |message| @record.errors.add(:base, message) }
+      false
+    end
+
     def panel_fields(items)
       items.flat_map { |item| item.is_a?(Avo::Fields::FrameBaseField) ? item : panel_fields(Array(item.try(:items))) }
     end
@@ -864,6 +888,8 @@ module Avo
     # A panel and the request name one association when both ends share its foreign key and type column. Over a
     # join table the request decides which rows are written, so there it has to be the panel's own link.
     def same_association?(parent_reflection)
+      return parent_reflection == @reflection if parent_holds_the_key?
+
       joined = ->(side) { side.through_reflection? || side.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection) }
 
       if joined.call(parent_reflection)

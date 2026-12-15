@@ -262,6 +262,23 @@ RSpec.describe "Authorization gaps", type: :request do
       expect(Comment.last.commentable_id).to be_nil
     end
 
+    # A link shows its course as a belongs_to field, so its page has no has_one panel to create a course from.
+    it "does not set the created record on a parent's belongs_to that no has_one panel shows" do
+      course = create :course
+      link = create :course_link, course: course
+
+      post "/admin/resources/courses", params: {
+        course: {name: "Forged course"},
+        via_relation: "course",
+        via_association_type: "belongs_to",
+        via_resource_class: "Avo::Resources::CourseLink",
+        via_record_id: link.to_param
+      }
+
+      expect(Course.find_by(name: "Forged course")).to be_present
+      expect(link.reload.course).to eq course
+    end
+
     # A user's page offers "Create new" for their fish only while they have none.
     it "does not attach the record through a has_one panel that already holds a record" do
       create :fish, user: other_user
