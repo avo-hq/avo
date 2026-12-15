@@ -9,7 +9,8 @@ RSpec.describe "Resource index slots", type: :request do
     project_slots = Avo::Resources::Project.index_slots
     user_slots = Avo::Resources::User.index_slots
     post_slots = Avo::Resources::Post.index_slots
-    replacements = [Avo::Resources::Project, Avo::Resources::User, Avo::Resources::Post].to_h do |resource|
+    city_slots = Avo::Resources::City.index_slots
+    replacements = [Avo::Resources::Project, Avo::Resources::User, Avo::Resources::Post, Avo::Resources::City].to_h do |resource|
       [resource, resource.index_slot_replacements]
     end
     loading = Avo::Resources::Project.index_view_loading
@@ -18,6 +19,7 @@ RSpec.describe "Resource index slots", type: :request do
     Avo::Resources::Project.index_slots = project_slots
     Avo::Resources::User.index_slots = user_slots
     Avo::Resources::Post.index_slots = post_slots
+    Avo::Resources::City.index_slots = city_slots
     replacements.each { |resource, slots| resource.index_slot_replacements = slots }
     Avo::Resources::Project.index_view_loading = loading
   end
@@ -307,6 +309,17 @@ RSpec.describe "Resource index slots", type: :request do
     expect(response).to have_http_status(:ok)
     expect(Nokogiri::HTML(response.body).at_css("#projects_body_content").text)
       .to match(/Collection starts.*Before empty.*No record found.*After empty.*Collection ends/m)
+  end
+
+  it "keeps record slots around the empty state beside an empty map" do
+    Avo::Resources::City.index_slot(:before_records) { tag.p("Before empty") }
+    Avo::Resources::City.index_slot(:records, replace: true) { tag.p("No cities yet") }
+
+    get "/admin/resources/cities?view_type=map"
+
+    expect(response).to have_http_status(:ok)
+    expect(Nokogiri::HTML(response.body).at_css(".map-view-container").text).to match(/Before empty.*No cities yet/m)
+    expect(response.body).not_to include("No record found")
   end
 
   it "refreshes record and pagination additions with live search and page changes" do

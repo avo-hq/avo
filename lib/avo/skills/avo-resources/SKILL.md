@@ -20,7 +20,9 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 - Resources guide: https://docs.avohq.io/4.0/resources.md — API reference: https://docs.avohq.io/4.0/resources-api.md
 - Cover & avatar: https://docs.avohq.io/4.0/cover-and-avatar.md
 - Discreet information: https://docs.avohq.io/4.0/discreet-information.md
+- Callouts: https://docs.avohq.io/4.0/callouts.md (API reference: https://docs.avohq.io/4.0/callouts-api.md)
 - Array resource: https://docs.avohq.io/4.0/array-resource.md
+- Single Table Inheritance (guide): https://docs.avohq.io/4.0/guides/single-table-inheritance.md
 - Custom errors / validation display: https://docs.avohq.io/4.0/custom-errors.md
 
 ## When this applies
@@ -136,6 +138,30 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+An item's `url` and `self.external_link` link only when the value is a path or an `http`, `https`, `mailto` or `tel` URL. Any other scheme, such as a `javascript:` value stored in a record's column, renders without the link.
+
+Show a notice above the records (a migration in progress, a record that needs attention, a link to billing) with `self.callouts`. Each Hash takes `type` (`:info` default, `:success`, `:warning`, `:error`), `title`, `body`, `icon` (`false` drops it), `url`, `target`, `visible` and `component`; every value except `component` can be a block that gets `record`, `resource` and `view`:
+
+```ruby
+class Avo::Resources::Project < Avo::BaseResource
+  self.callouts = [
+    {
+      type: :warning,
+      title: "This project has no owner",
+      body: -> { tag.span("Assign one before #{record.started_at.to_date}.") },
+      visible: -> { view.show? && record.user.blank? },
+      url: -> { avo.edit_resources_project_path(record) }
+    }
+  ]
+end
+```
+
+They render on Index, Show, New and Edit, never in association or array panels or in a form opened in a modal. `record` is `nil` on Index, so guard blocks with `view` or `record&.`. An unknown `type` raises.
+
+- `title` and `body` are text unless the value is a safe string. Build markup with `tag`, `safe_join` or `render`, never `.html_safe` on a string that interpolates record data.
+- With a `url` the whole callout is one link, so keep links out of its `body`. A `url` string links only when it is a path or an `http`, `https`, `mailto` or `tel` URL. Anything else, such as a `javascript:` value from a record column, renders the callout without the link.
+- `component:` swaps the built-in `Avo::CalloutComponent` for your own (class or name). It is called with `type:`, `title:`, `body:`, `icon:`, `url:`, `target:` and `resource:`, and later versions may add keywords, so subclass `Avo::CalloutComponent` or accept `**options`.
+
 ### 4. Tune index performance and behavior
 
 Eager-load associations and attachments to kill N+1 on the index:
@@ -148,11 +174,13 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+`single_includes` applies only to the one record Show/Edit loads, so list what the parent's own fields read (a computed field walking `line_items: :product`). A `has_many` / HABTM field loads its table in a separate request, as the associated resource's Index: put what that table shows in the **associated** resource's `self.includes`, not the parent's `single_includes` (Bullet flags it there as unused). The exception is a `nested` field on Edit, which renders from the record `single_includes` loaded.
+
 Control the default sort, drop a model `default_scope` on index, or teach Avo to find records by something other than `id`:
 
 ```ruby
 class Avo::Resources::Task < Avo::BaseResource
-  self.default_sort_column = :position
+  self.default_sort_column = :position         # needs no field (4.5.11+); header sorting still needs a `sortable` field
   self.default_sort_direction = :asc            # :asc | :desc (default :desc)
   self.index_query = -> { query.unscoped }      # receives `query`, returns modified query
 end
@@ -166,6 +194,18 @@ end
 ```
 
 FriendlyId is detected automatically (no `find_record_method` needed); prefixed_ids and hashid-rails work out of the box. On huge tables, skip the count with `self.pagination = { type: :countless }`.
+
+Keep an Index fresh without reloading the page (orders coming in, jobs changing status):
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds   # seconds or a Duration; nil/false/0 = off (default)
+  # Block form gets `parent_record`/`parent_resource` (nil on the resource's own Index):
+  # self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+end
+```
+
+Only the records reload, keeping the search, filters, sort, page and sideways scroll; association panels listing the resource refresh too. Table and grid views only: map and plugin view types (calendar) never refresh. A reload waits while the list isn't visible (background browser tab, inactive page tab), rows are selected, a menu in the list is open, a row is picked with the arrow keys, text in the list is selected, or something in the list is marked `aria-busy="true"` (avo-record_reordering does this while a row is dragged; a custom control in a row can do the same to hold reloads while it works). Each reload is a request, so a visible refreshing Index keeps the session alive (Devise `timeoutable` never fires).
 
 ### 5. Control the save flow and error display
 
@@ -277,12 +317,14 @@ For STI, send index clicks to the child record with `self.link_to_child_resource
 | `self.color` | Tint for that icon (palette name) | `self.color = :purple` |
 | `self.avatar` / `self.cover` | Small photo / banner | `self.cover = { source: :cover_photo, size: :md }` |
 | `self.discreet_information` | Metadata by the title | `self.discreet_information = :timestamps` |
+| `self.callouts` | Notices above the records | `self.callouts = [{ type: :info, title: "Synced nightly" }]` |
 | `self.model_class` | Model when not inferable / secondary resource | `self.model_class = "Delayed::Job"` |
 | `self.includes` / `self.attachments` | Eager-load on Index (N+1) | `self.includes = [:user, :tags]` |
 | `self.default_sort_column` / `_direction` | Index sort | `self.default_sort_column = :position` |
 | `self.index_query` | Base Index query (drop default_scope) | `self.index_query = -> { query.unscoped }` |
 | `self.find_record_method` | Lookup by slug/custom id | `-> { query.find_by!(slug: id) }` |
 | `self.pagination` | Skip count on big tables | `self.pagination = { type: :countless }` |
+| `self.index_refresh_every` | Reload the Index records on a timer | `self.index_refresh_every = 30.seconds` |
 | `self.confirm_on_save` | Confirm dialog before save | `self.confirm_on_save = true` |
 | `self.after_create_path` / `_update_path` | Post-save redirect | `self.after_create_path = :index` |
 | `self.visible_on_sidebar` / `self.hotkey` | Menu presence / shortcut | `self.visible_on_sidebar = false` |

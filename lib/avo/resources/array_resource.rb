@@ -36,6 +36,14 @@ module Avo
       class << self
         def query_scope(index_params: nil, **) = new.tap { _1.index_params = index_params }.fetch_records
 
+        # Base's finder queries model_class, which holds no records when the resource builds them from hashes.
+        # An Active Record scope still goes to it, as from the instance finder or a belongs_to attach scope.
+        def find_record(id, query: nil, params: nil)
+          return super if query.is_a?(ActiveRecord::Relation)
+
+          new.find_record(id, params:)
+        end
+
         # Each array resource keeps its own model class. It starts as a placeholder class and
         # fetch_records replaces it with the class of the records it builds or finds.
         def model_class
@@ -104,15 +112,20 @@ module Avo
         # When the array of records is declared in a field's block, we need to get that block from the parent resource
         # If there is no block try to pick those from the parent_record
         # Fallback to resource's def records method
-        if params[:via_resource_class].present?
-          via_resource = Avo.resource_manager.get_resource(params[:via_resource_class])
+        via_resource = Avo.resource_manager.get_resource(params[:via_resource_class]) if params[:via_resource_class].present?
+
+        # Finding that parent reads the same via_* params, so a parent must not follow them back to itself
+        if via_resource.present? && via_resource != self.class
           via_record = via_resource.find_record params[:via_record_id], params: params
           via_resource = via_resource.new record: via_record, view: :show
           via_resource.detect_fields
 
+          # Back links copy the referrer's query, so via_* can name a resource without an array field for this one
           association_field = find_association_field(resource: via_resource, association: route_key)
 
-          array_of_records = records_from_field(association_field, via_record) || array_of_records
+          if association_field
+            array_of_records = records_from_field(association_field, via_record) || array_of_records
+          end
         end
 
         # A paginated source returns its page with the total, as `{records:, count:}`

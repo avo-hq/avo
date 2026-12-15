@@ -98,9 +98,17 @@ module Avo
     def set_resource
       raise Avo::ResourceNotFoundError.new(resource_name) if resource.nil?
 
-      @resource = resource.new(view: params[:view].presence || action_name.to_s, user: _current_user, params: params)
+      @resource = resource.new(view: resource_view, user: _current_user, params: params)
 
       set_authorization
+    end
+
+    # The view param names the page a panel sits in. A form and its save are no such page, and reading the param there
+    # would let the request pick the view that `fields` and each field's options are read with.
+    def resource_view
+      return action_name if action_name.in?(%w[new edit create update])
+
+      params[:view].presence || action_name
     end
 
     def detect_fields
@@ -193,7 +201,7 @@ module Avo
       # We have to skip filling the the record if this is an attach action
       return if is_attach_action?
 
-      @record = @resource.fill_record(@record_to_fill, cast_nullable(model_params), extra_params: extra_params)
+      @record = @resource.fill_record(@record_to_fill, cast_nullable(model_params), extra_params:, fields: saved_form_fields)
       assign_default_value_to_disabled_fields if @view.create?
     rescue Avo::Fields::BelongsToField::TargetNotFound => error
       @record = @record_to_fill
@@ -231,7 +239,7 @@ module Avo
     # Records listed through a parent's association field are that field's panel, so they are listed
     # with the panel's resource and policy, or another resource's policy scope would filter them.
     def authorize_via_association(field, resource_class)
-      raise ActiveRecord::RecordNotFound unless field && resource_class == (field.use_resource || field.target_resource)
+      raise ActiveRecord::RecordNotFound if !field || resource_class != (field.use_resource || field.target_resource)
       raise Avo::NotAuthorizedError unless field.authorized?
     end
 
@@ -314,7 +322,7 @@ module Avo
     # The cookie is user-controlled, so it only counts when it names a locale
     # the selector offers. That list is empty when the selector is disabled.
     def locale_selector_cookie
-      value = cookies[Avo::Locales::COOKIE_NAME].to_s
+      value = readable_cookie(Avo::Locales::COOKIE_NAME)
       return if value.blank?
 
       value if Avo.configuration.locale_selector_locales.include?(value)
@@ -353,7 +361,7 @@ module Avo
     end
 
     def set_sidebar_open
-      value = cookies["#{Avo::COOKIES_KEY}.sidebar.open"]
+      value = readable_cookie("#{Avo::COOKIES_KEY}.sidebar.open")
       @sidebar_open = value.blank? || value == "1"
     end
 
@@ -404,6 +412,24 @@ module Avo
       if params[:return_to].present?
         params[:return_to] = d(params[:return_to])
       end
+
+      # Updates, destroys, detaches and actions redirect to the referrer.
+      params.delete(:referrer) unless stays_inside_app?(params[:referrer])
+    end
+
+    # An absolute URL on this host is allowed because Avo.root_path builds one for the association row controls.
+    def stays_inside_app?(url)
+      return false unless url.is_a?(String)
+
+      uri = URI(url)
+
+      if uri.scheme
+        uri.scheme.in?(%w[http https]) && uri.host == request.host
+      else
+        url.start_with?("/") && !url.start_with?("//")
+      end
+    rescue URI::InvalidURIError
+      false
     end
   end
 end

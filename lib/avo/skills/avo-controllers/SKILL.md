@@ -91,6 +91,7 @@ Defaults you may be dropping:
 - **`after_create_path`** — when the record was created **through an association**, redirects back to the parent record's page; otherwise honors the resource's `self.after_create_path`, falling back to the new record's <Show /> (or <Edit /> when `config.resource_default_view` is `:edit`). Return `super` when `params[:via_relation_class]` and `params[:via_record_id]` are present to keep the parent redirect.
 - **`after_update_path`** — returns `params[:return_to]`, then `params[:referrer]`, before honoring `self.after_update_path` and the <Show />/<Edit /> fallback. Return `super` when `params[:return_to]` is present so "send the user back where they came from" keeps working.
 - **`after_destroy_path`** — returns `params[:referrer]` when present, otherwise the resource's <Index />.
+- **`params[:referrer]`** is cleared before any action runs when it points outside the app (another host, a `//` URL, a scheme other than http or https). The defaults above then use their next rule, and an override can redirect to it as it is.
 
 ```ruby
 def after_update_path
@@ -143,23 +144,25 @@ Defaults that carry Turbo behavior:
 
 ### Persistence — how the record is saved or destroyed
 
-Avo saves with `@record.save!` and removes with `@record.destroy!`. Override `save_record_action` / `destroy_record_action` for soft deletes, archiving, a service object, or extra bookkeeping:
+Avo saves with `@record.save!` and removes with `@record.destroy!`, through the resource's `save_record(record)` and `destroy_record(record)`. For a soft delete, an archive, a service object or extra bookkeeping, define those **on the resource**:
 
 ```ruby
-class Avo::CoursesController < Avo::ResourcesController
-  def destroy_record_action
-    @record.archive!          # soft-delete instead of destroying
+class Avo::Resources::Course < Avo::BaseResource
+  def destroy_record(record)
+    record.archive!                # soft-delete instead of destroying
   end
 
-  def save_record_action
-    CourseSaver.new(@record).call   # service object instead of save!
+  def save_record(record)
+    CourseSaver.new(record).call   # service object instead of save!
   end
 end
 ```
 
-**Errors raised inside these methods are caught, logged, and added to the record's errors** (`errors.add(:base, ...)`) — which automatically triggers the matching `*_fail_action` and `*_fail_message`. So you don't rescue in here yourself; raising *is* how you signal failure, and the record's validation errors surface in the fail flash.
+Every surface that writes the record calls them: the panel, the REST API (`avo-api`), the MCP tools (`avo-mcp_server`), the AI assistant's writes and undos (`avo-ai`), a card moved on a Kanban board (`avo-kanban`) and the audit log's Undo (`avo-audit_logging`), from `avo-mcp_server` 4.5.4, `avo-ai` 4.5.4, `avo-kanban` 4.5.1 and `avo-audit_logging` 4.5.2. Return something truthy on success; a falsy return fails like a raise.
 
-By default both hooks call the resource: `@resource.save_record(@record)` and `@resource.destroy_record(@record)`, which run `save!` and `destroy!`. When the change belongs to the resource under every controller (a record that is not an Active Record model, like an array resource's), define `save_record(record)` / `destroy_record(record)` on the resource instead.
+`save_record_action` / `destroy_record_action` on the controller run for **that controller only**. A soft delete put there still hard-deletes when an AI client or the assistant deletes the record, so override them only for something that belongs to the one controller.
+
+**Errors raised inside these methods are caught, logged, and added to the record's errors** (`errors.add(:base, ...)`) — which automatically triggers the matching `*_fail_action` and `*_fail_message`. So you don't rescue in here yourself; raising *is* how you signal failure, and the record's validation errors surface in the fail flash.
 
 ### Parent record — the record this one is reached through
 
@@ -178,6 +181,7 @@ end
 - **`@via_record` / `@via_resource`** — set after `super` in `new`, `show`, and `edit`. `nil` when there is no parent.
 - **`via_record` / `via_resource`** — the same values from any other hook (`create`, `after_create_path`, ...); they look the parent up on first use.
 - The resource comes from `params[:via_resource_class]`, falling back to the model in `params[:via_relation_class]`, so it's right even when several resources share one model. The record goes through that resource's `find_record_method`, so slugs and prefixed ids resolve.
+- **On create, the parent is attached only from its own panel** (avo 4.5.3+). The `via_*` params set the new record's parent only when the parent's resource declares an association field (`has_many`, `has_one`, `has_and_belongs_to_many`) that lists this resource over that association, and the user may view the panel and create from it (`view_{association}?`, `create_{association}?`). A `has_one` panel counts only while it is visible (`visible:`) and empty. The create request does not carry the parent page's params, so a panel declared under one (`field :comments, as: :has_many if params[:tab] == "comments"`) does not count. A hand-built `new` link with `via_*` params to a parent without such a panel still saves the parent when the record's own `belongs_to` field is editable, because the form posts it. With a `disabled:` or undeclared field the parent stays empty: declare the panel on the parent's resource. Over a join table (`has_many :through`, `has_and_belongs_to_many`) `via_relation` has to be the name the panel's own link uses: the association's `inverse_of`, or the parent resource's route key when it has none.
 - Requires Avo 4.2.11 or later. On older versions these are `nil`/undefined; check the installed `Avo::BaseController` before relying on them.
 
 ## Extending `Avo::ApplicationController`

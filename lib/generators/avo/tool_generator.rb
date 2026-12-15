@@ -9,6 +9,13 @@ module Generators
       argument :name, type: :string, required: true
 
       namespace "avo:tool"
+      desc <<~DESC
+        Description:
+            Generate an Avo custom tool: its controller, view, and sidebar item.
+
+        Docs:
+            https://docs.avohq.io/4.0/custom-tools.html
+      DESC
 
       def handle
         # Sidebar items

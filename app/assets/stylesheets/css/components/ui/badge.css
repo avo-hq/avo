@@ -9,7 +9,7 @@
   gap: var(--spacing-05, 2px);
 
   /* Style */
-  border-radius: var(--rounded-md, 6px);
+  border-radius: var(--radius-control, var(--rounded-md, 6px));
 
   /* Typography */
   font-size: var(--text-xs, 12px);

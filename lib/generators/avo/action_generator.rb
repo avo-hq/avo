@@ -9,6 +9,13 @@ module Generators
       class_option :name, type: :string
 
       namespace "avo:action"
+      desc <<~DESC
+        Description:
+            Generate an Avo action in app/avo/actions.
+
+        Docs:
+            https://docs.avohq.io/4.0/actions.html
+      DESC
 
       def create_resource_file
         template "action.tt", "app/avo/actions/#{name.underscore}.rb"

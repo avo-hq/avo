@@ -5,6 +5,8 @@ class Avo::ViewTypes::TableComponent < Avo::ViewTypes::BaseViewTypeComponent
 
   attr_reader :pagy, :query
 
+  def self.refreshable? = true
+
   # A replacement may never call its default, so its rows wait for the template. Host subclasses
   # with their own template read the ivars directly, so without a replacement they are set up front.
   def before_render
@@ -18,11 +20,11 @@ class Avo::ViewTypes::TableComponent < Avo::ViewTypes::BaseViewTypeComponent
   end
 
   # ARIA grid affordances and the row-navigator binding are only added on
-  # top-level index pages. On a parent record's show view (where @reflection
-  # is present), the has-many table is not keyboard-navigable as a grid, so
+  # top-level index pages. On a parent record's show view (where the table has
+  # a parent), a panel's table is not keyboard-navigable as a grid, so
   # the global Shift+T / j / k shortcuts find no target.
   def table_attrs
-    return {} if @reflection.present?
+    return {} if @parent_resource.present?
 
     {
       tabindex: "0",

@@ -45,7 +45,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 
 **Explicit (Avo named):** "set `config.app_name`", "change `per_page` in the Avo initializer", "set `default_view_type` to `:grid`", "use `container_width = :full`", "set `resource_default_view = :edit`", "configure `default_editor_url`", "enable `persistence`", "set `body_classes`", "set `config.map_view` styles".
 
-**Implicit (Rails-shaped, no mention of Avo):** "change how many records show per page in the admin", "rename the admin / change the app name in the top bar", "set the timezone/currency the admin displays", "default the admin list to grid/card view", "make the admin full-width", "clicking a row shouldn't open the record", "skip the show page and go straight to edit", "open the admin's source files in Cursor/VS Code from the UI", "keep the sidebar always open / hide the collapse button", "make the sidebar wider by default", "stop people resizing the sidebar", "send people to a dashboard when they open the admin", "add a CSS class to the `<body>` tag", "make the admin rows denser / tighter", "keep my filters and pagination when I navigate away", "use different map tiles / stop the admin's maps needing a Mapbox key", "stop the admin from phoning home usage stats".
+**Implicit (Rails-shaped, no mention of Avo):** "change how many records show per page in the admin", "rename the admin / change the app name in the top bar", "set the timezone/currency the admin displays", "give every belongs_to or textarea the same option without repeating it on each field", "default the admin list to grid/card view", "make the admin full-width", "clicking a row shouldn't open the record", "skip the show page and go straight to edit", "open the admin's source files in Cursor/VS Code from the UI", "keep the sidebar always open / hide the collapse button", "make the sidebar wider by default", "stop people resizing the sidebar", "send people to a dashboard when they open the admin", "add a CSS class to the `<body>` tag", "make the admin rows denser / tighter", "keep my filters and pagination when I navigate away", "use different map tiles / stop the admin's maps needing a Mapbox key", "stop the admin from phoning home usage stats".
 
 ## Common settings
 
@@ -62,8 +62,8 @@ config.currency = "USD"                          # stored for your own code; no 
 config.date_format = "dd.LL.yyyy"               # Luxon display format for every `date` field on Index/Show (default "yyyy-LL-dd"); a field's own `format:` wins
 config.date_time_format = "dd.LL.yyyy HH:mm"    # same for `date_time` fields (default "yyyy-LL-dd TT")
 config.time_format = "HH:mm"                    # same for `time` fields (default "TT"); `time` never reads date_time_format. Forms keep each field's flatpickr `picker_format`
-config.locale   = "en-US"                        # force Avo's UI locale (default: I18n.default_locale)
-config.locale_selector = [:en, :ro]             # profile-menu language picker, stored per user (default: true; false hides it)
+config.locale   = :de                            # force Avo's UI locale (default: I18n.default_locale). Not validated: one missing from I18n.available_locales raises I18n::InvalidLocale on every Avo page
+config.locale_selector = [:en, :ro]             # top-navbar language picker, stored in a per-browser cookie (default: true; false hides it)
 config.model_attribute_translations = false     # field labels stop falling back to the model's activerecord.attributes / attributes keys (default: true)
 ```
 
@@ -73,7 +73,7 @@ config.model_attribute_translations = false     # field labels stop falling back
 
 ```ruby
 config.per_page = 24                             # default page size (default 24)
-config.per_page_steps = [12, 24, 48, 72]         # options in the per-page picker
+config.per_page_steps = [12, 24, 48, 72]         # options in the per-page picker; a `?per_page=` above the largest is capped to it
 config.via_per_page = 8                          # page size inside has_many association tables
 config.default_view_type = :grid                 # :table (default), :grid, :map, or a custom view type
 config.map_view = { styles: :open_free_map }     # map tiles for the map view and the location/area fields
@@ -133,6 +133,18 @@ config.model_generator_hook = false                       # stop `rails g model`
 ```
 
 In `development`, Avo renders a small `</>` icon next to resources, actions, filters, dashboards, cards, and forms; clicking it opens that class's source file via `default_editor_url`, where `%{path}` is the absolute file path. It **defaults to Cursor** (`cursor://file/%{path}`) — switch the scheme for VS Code (`vscode://file/%{path}`), Sublime (`subl://open?url=file://%{path}`), etc.
+
+### Field defaults
+
+```ruby
+config.field_defaults = {                                 # options every field of a type starts with, keyed by the `as:` name
+  belongs_to: { can_create: false },
+  textarea: { rows: 3 },
+  text: { copyable: true }
+}
+```
+
+Each key is the name passed to `as:` (`belongs_to`, `textarea`, or a custom field's name); a field declared without `as:` is a `text` field, and one declared with a class (`as: Avo::Fields::TextField`) uses that class's field name. The options are the field's usual ones, lambdas included, and apply wherever the `field` DSL runs: resources, actions and `avo_field` in custom views. That includes the fields Avo and its add-ons declare, so a `text` default also shows on the Media Library form; keep defaults to options that fit every field of the type. A field's own option always wins, `false` and `nil` included, so `field :notes, as: :textarea, rows: 10` keeps 10 and `can_create: true` brings the create button back on one `belongs_to`. The merge is shallow: a field's own `html:` replaces the default `html:` hash instead of merging into it. The setter raises `ArgumentError` unless the value is a hash of hashes.
 
 ### Other global knobs
 

@@ -1,6 +1,28 @@
 require "rails_helper"
 
 RSpec.describe "KeyValueFields", type: :system do
+  describe "labels" do
+    let!(:project) { create :project, meta: {foo: "bar"} }
+    let(:label) { %(The "key" <img src="x" onerror="alert(1)">) }
+
+    it "shows a label that holds quotes and markup as text" do
+      allow_any_instance_of(Avo::Fields::KeyValueField).to receive(:options).and_wrap_original do |options|
+        options.call.merge(key_label: label, delete_text: label, reorder_text: label)
+      end
+
+      visit "/admin/resources/projects/#{project.id}/edit"
+      wait_for_loaded
+
+      meta_element = find_field_element("meta")
+
+      expect(meta_element.find(".key-value-input-key")[:placeholder]).to eq label
+      # Tippy moves the title into has-data-tippy once it picks the button up.
+      delete_button = meta_element.find('[data-button="delete-row"]')
+      expect(delete_button[:title].presence || delete_button["has-data-tippy"]).to eq label
+      expect(meta_element).not_to have_css "img"
+    end
+  end
+
   describe "without value" do
     let!(:project) { create :project, meta: "" }
 

@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # Labelling a merged PR does not redraft, and `ws release -g avo` stops while the draft has an uncategorized PR.
+  workflow_dispatch:
 
 jobs:
   update_release_notes:

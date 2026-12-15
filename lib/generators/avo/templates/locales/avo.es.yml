@@ -34,8 +34,9 @@ es:
       dark_tooltip: Modo oscuro
       hide: Ocultar
       light: Claro
+      light_and_dark: Claro y oscuro
       light_tooltip: Modo claro
-      neutrals: Tema
+      neutrals: Neutro
       neutrals_list:
         brand: Marca
         gray: Gris
@@ -58,6 +59,8 @@ es:
       sound_off_tooltip: Silenciar sonidos de apariencia
       sound_on: Activar
       sound_on_tooltip: Reproducir un sonido cuando cambian las apariencias
+      theme_picker: Seleccionar tema
+      themes: Temas
       title: Apariencia
     applied:
       one: aplicado
@@ -132,6 +135,7 @@ es:
         navigate: Navegar
         press: Presiona
         select: Seleccionar
+      press_enter_to_search: Pulse Enter para buscar
       results:
         count_of_total: "%{count} de %{total}"
       search_results: Resultados de búsqueda
@@ -142,6 +146,7 @@ es:
     hide_content: Ocultar contenido
     home: Inicio
     image_preview: Vista previa de la imagen
+    item_cant_be_blank: "%{item} no puede estar en blanco"
     key_value_field:
       add_row: Añadir fila
       delete_row: Eliminar fila

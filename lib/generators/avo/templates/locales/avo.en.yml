@@ -34,8 +34,9 @@ en:
       dark_tooltip: Dark mode
       hide: Hide
       light: Light
+      light_and_dark: Light & dark
       light_tooltip: Light mode
-      neutrals: Theme
+      neutrals: Neutral
       neutrals_list:
         brand: Brand
         gray: Gray
@@ -58,6 +59,8 @@ en:
       sound_off_tooltip: Mute appearance sounds
       sound_on: 'On'
       sound_on_tooltip: Play a sound when appearance changes
+      theme_picker: Select theme
+      themes: Themes
       title: Appearance
     applied: applied
     are_you_sure: Are you sure?
@@ -130,6 +133,7 @@ en:
         navigate: Navigate
         press: Press
         select: Select
+      press_enter_to_search: Press Enter to search
       results:
         count_of_total: "%{count} of %{total}"
       search_results: Search Results
@@ -140,6 +144,7 @@ en:
     hide_content: Hide content
     home: Home
     image_preview: Image preview
+    item_cant_be_blank: "%{item} can't be blank"
     key_value_field:
       add_row: Add row
       delete_row: Delete row

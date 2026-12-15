@@ -155,14 +155,6 @@ module Avo
           self.class.column_types_mapping[column.type]
       end
 
-      def discover_by_type(associations, as_type)
-        associations.each_key do |association_name|
-          next unless column_in_scope?(association_name)
-
-          field association_name, as: as_type, **@field_options.merge(name: yield(association_name))
-        end
-      end
-
       def discover_rich_texts
         rich_texts.each_key do |association_name|
           next unless column_in_scope?(association_name)

@@ -21,6 +21,7 @@ module Avo
       include Avo::Concerns::Hydration
       include Avo::Concerns::Pagination
       include Avo::Concerns::HasDiscreetInformation
+      include Avo::Concerns::HasCallouts
       include Avo::Concerns::RowControlsConfiguration
       include Avo::Concerns::SafeCall
       include Avo::Concerns::AbstractResource
@@ -71,6 +72,7 @@ module Avo
       # Avo.configuration.default_view_type in #view_type.
       class_attribute :default_view_type
       class_attribute :index_view_loading, default: :eager
+      class_attribute :index_refresh_every
       class_attribute :devise_password_optional, default: false
       class_attribute :scopes_loader
       class_attribute :filters_loader
@@ -384,6 +386,15 @@ module Avo
         "#{model_key}_index"
       end
 
+      def index_refresh_milliseconds(parent_record: nil, parent_resource: nil)
+        every = Avo::ExecutionContext.new(target: index_refresh_every, resource: self, parent_record:, parent_resource:).handle
+        return if every.blank?
+
+        milliseconds = every.in_milliseconds.round
+        # A browser fires a timer longer than 2**31 - 1 ms (about 24 days) at once, so it would reload in a loop.
+        [milliseconds, 2**31 - 1].min if milliseconds.positive?
+      end
+
       def resource_name_for(association: nil)
         association.presence || model_key
       end
@@ -407,7 +418,11 @@ module Avo
       end
 
       def detect_fields
+        request_view = @view
         self.items_holder = Avo::Resources::Items::Holder.new(parent: self)
+
+        # A save declares the fields of the form it submits, so `disabled: view.edit?` in `fields` holds on the update
+        @view = @view&.submitted_form
 
         # Used in testing to replace items
         if temporary_items.present?
@@ -417,6 +432,8 @@ module Avo
         end
 
         self
+      ensure
+        @view = request_view
       end
 
       # Renderable items for the resource view. Injects a header if none is
@@ -901,7 +918,7 @@ module Avo
         # never render an external link.
         return if view&.new? || view&.create?
 
-        Avo::ExecutionContext.new(target: external_link, resource: self, record: record).handle
+        Avo::Services::URIService.linkable(Avo::ExecutionContext.new(target: external_link, resource: self, record: record).handle)
       end
 
       def resource_type_array? = false
@@ -934,6 +951,19 @@ module Avo
         end
       end
 
+      # Signed proof that this record's form drew an input for a field's param, as a resource tool does with
+      # `avo_edit_field`. A save writes a param its form hides only when the form sent this proof along.
+      def rendered_field_token(field)
+        record_param = record.to_param if record.try(:persisted?)
+        rendered_fields_verifier.generate(field.to_permitted_param.to_s, purpose: rendered_fields_purpose(record_param))
+      end
+
+      def rendered_params(tokens, record_param)
+        Array.wrap(tokens).filter_map do |token|
+          rendered_fields_verifier.verified(token.to_s, purpose: rendered_fields_purpose(record_param))
+        end
+      end
+
       private
 
       def flatten_keys(array)
@@ -948,6 +978,16 @@ module Avo
             item
           end
         end
+      end
+
+      def rendered_fields_verifier
+        Rails.application.message_verifier("avo/rendered_fields")
+      end
+
+      # A proof names its record by the param in the form's URL, not by the stored one, which an edit can change
+      # before the save. `to_s`: a resource's `name` is translated.
+      def rendered_fields_purpose(record_param)
+        [self.class.to_s, *record_param].join("/")
       end
     end
   end

@@ -41,6 +41,7 @@ module Avo
     attr_accessor :date_format
     attr_accessor :date_time_format
     attr_accessor :time_format
+    attr_reader :field_defaults
     attr_accessor :default_view_type
     attr_accessor :license_key
     attr_accessor :authorization_methods
@@ -165,6 +166,17 @@ module Avo
       @container_width || CONTAINER_WIDTH_DEFAULTS
     end
 
+    # Options every field of a type starts with, keyed by the name passed to `as:`. A field's own options win.
+    def field_defaults=(value)
+      value = {} if value.nil?
+      raise ArgumentError, "Invalid field defaults: #{value.inspect}. Must be a hash keyed by field type, like `{textarea: {rows: 3}}`" unless value.is_a?(Hash)
+
+      invalid_types = value.reject { |_type, options| options.is_a?(Hash) }.keys
+      raise ArgumentError, "Invalid field defaults for #{invalid_types}. Each field type takes a hash of options, like `{textarea: {rows: 3}}`" if invalid_types.any?
+
+      @field_defaults = value.to_h { |type, options| [type.to_sym, options.symbolize_keys] }
+    end
+
     def tailwindcss_content_sources
       if @tailwindcss_content_sources.nil?
         [Rails.root.join("app")]
@@ -187,6 +199,7 @@ module Avo
       @date_format = "yyyy-LL-dd"
       @date_time_format = "yyyy-LL-dd TT"
       @time_format = "TT"
+      @field_defaults = {}
       @default_view_type = :table
       @map_view = {}
       @license_key = nil
@@ -516,7 +529,7 @@ module Avo
       @locale || I18n.default_locale
     end
 
-    # The locales the profile-menu language picker offers, as strings.
+    # The locales the top-navbar language picker offers, as strings.
     #   true  -> the app's I18n.available_locales that Avo ships (or the app adds) an `avo` tree for, sorted by code
     #   false -> none
     #   array -> exactly those, in that order, minus any the app does not enable
@@ -606,8 +619,8 @@ module Avo
 
     def mount_avo_engines=(...)
       raise "'mount_avo_engines' option is now obsolete. \n" \
-        "Please refer to the upgrade guide for details on the new mounting point: \n" \
-        "https://docs.avohq.io/3.0/upgrade.html#Avo's%20mounting%20point%20update"
+        "Please refer to the routing docs for the new mounting point: \n" \
+        "https://docs.avohq.io/4.0/routing.html"
     end
 
     # Returns the Link items produced by evaluating the `header_menu` lambda.

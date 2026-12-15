@@ -34,8 +34,9 @@ nl:
       dark_tooltip: Donkermodus
       hide: Verbergen
       light: Licht
+      light_and_dark: Licht en donker
       light_tooltip: Lichtmodus
-      neutrals: Thema
+      neutrals: Neutraal
       neutrals_list:
         brand: Merk
         gray: Grijs
@@ -58,6 +59,8 @@ nl:
       sound_off_tooltip: Geluiden bij uiterlijk dempen
       sound_on: Aan
       sound_on_tooltip: Speel een geluid af wanneer het uiterlijk verandert
+      theme_picker: Thema kiezen
+      themes: Thema's
       title: Uiterlijk
     applied: toegepast
     are_you_sure: Weet u het zeker?
@@ -130,6 +133,7 @@ nl:
         navigate: Navigeren
         press: Druk
         select: Selecteren
+      press_enter_to_search: Druk op Enter om te zoeken
       results:
         count_of_total: "%{count} van %{total}"
       search_results: Zoekresultaten
@@ -140,6 +144,7 @@ nl:
     hide_content: Inhoud verbergen
     home: Startpagina
     image_preview: Afbeeldingsvoorbeeld
+    item_cant_be_blank: "%{item} moet opgegeven zijn"
     key_value_field:
       add_row: Rij toevoegen
       delete_row: Rij verwijderen

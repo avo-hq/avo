@@ -40,6 +40,14 @@ module Avo
       end
     end
 
+    # turbo_power's app/jobs references ActiveJob, so eager loading it crashes apps without Active Job,
+    # like `rails new --minimal` in production. turbo-rails skips its own jobs the same way.
+    initializer "avo.turbo_power_no_active_job", before: :set_eager_load_paths do
+      unless defined?(ActiveJob)
+        Rails.autoloaders.main.do_not_eager_load(TurboPower::Engine.root.join("app", "jobs").to_s)
+      end
+    end
+
     initializer "avo.tailwindcss", after: :load_config_initializers do
       next unless Rails.env.development?
       next unless defined?(Rails::Server)
@@ -163,6 +171,10 @@ module Avo
           #
           # Propshaft resolves through the load path to begin with, so it was never affected.
           app.config.assets.precompile += %w[avo/application.css]
+
+          # A local theme's stylesheet sits in app/assets/stylesheets/avo/themes/, out of reach of the stock manifest.js
+          # `link_directory ../stylesheets`. Unlisted, the layout's tag for it raises AssetNotPrecompiledError.
+          app.config.assets.precompile += Dir[app.root.join("app/assets/stylesheets/avo/themes/*.css")].map { |path| "avo/themes/#{File.basename(path)}" }
         end
       end
     end

@@ -5,10 +5,11 @@
     model_name: @resource.model_name.to_s,
     resource_name: @resource.class.to_s,
     **@resource.stimulus_data_attributes
-  }.tap { |d| d[:controller] = "#{d[:controller]} index-row-navigator index-scroll" if @reflection.blank? } do %>
+  }.tap { |d| d[:controller] = "#{d[:controller]} index-row-navigator index-scroll" if @parent_resource.blank? } do %>
   <%= render_index_slot :before_cards %>
   <%= render_index_slot(:cards) { render_cards_component } %>
   <%= render_index_slot :after_cards %>
+  <%= render_callouts %>
   <%= render ui.panel(
       cover: resource.cover,
       class: "w-full",

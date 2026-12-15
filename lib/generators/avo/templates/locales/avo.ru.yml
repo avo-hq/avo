@@ -34,8 +34,9 @@ ru:
       dark_tooltip: Темный режим
       hide: Скрыть
       light: Светлый
+      light_and_dark: Светлый и темный
       light_tooltip: Светлый режим
-      neutrals: Тема
+      neutrals: Нейтральный
       neutrals_list:
         brand: Бренд
         gray: Серый
@@ -58,6 +59,8 @@ ru:
       sound_off_tooltip: Отключить звуки появления
       sound_on: Вкл.
       sound_on_tooltip: Воспроизводить звук при изменении внешнего вида
+      theme_picker: Выбрать тему
+      themes: Темы
       title: Внешний вид
     applied: применено
     are_you_sure: Вы уверены?
@@ -134,6 +137,7 @@ ru:
         navigate: Навигация
         press: Нажмите
         select: Выбрать
+      press_enter_to_search: Нажмите Enter для поиска
       results:
         count_of_total: "%{count} из %{total}"
       search_results: Результаты поиска
@@ -144,6 +148,7 @@ ru:
     hide_content: Скрыть содержимое
     home: Главная
     image_preview: Предпросмотр изображения
+    item_cant_be_blank: "%{item} не может быть пустым"
     key_value_field:
       add_row: Добавить строку
       delete_row: Удалить строку

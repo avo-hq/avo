@@ -20,7 +20,7 @@ Each entry is a directory beside this file: `<skill>/SKILL.md`.
 
 | Skill | Covers |
 | --- | --- |
-| `avo-setup` | Install Avo, mount it, authenticate the private gem server, set the license key |
+| `avo-setup` | Install Avo (the agent installer by default), onboard the app, mount it, authenticate the private gem server, set the license key |
 | `avo-update` | Bump the Avo gems and apply every upgrade-guide step for the versions crossed |
 | `avo-authentication` | Tell Avo who the current user is, gate access, wire roles / profile / sign-out |
 | `avo-admin-config` | Global initializer knobs — app name, per-page, container width, density, home path |

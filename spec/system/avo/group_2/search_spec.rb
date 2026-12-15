@@ -25,4 +25,19 @@ RSpec.describe "Search", type: :system do
       expect(page).not_to have_selector("[data-component-name='avo/index/table_row_component'][data-resource-id='#{other_course.to_param}']")
     end
   end
+
+  it "doesn't leave a hovered tooltip of the list on screen when it replaces the list" do
+    create :project, name: "First project"
+    create :project, name: "Second project"
+
+    visit "/admin/resources/projects"
+    row_checkbox(0).hover
+    expect(page).to have_css(".tippy-box", text: "Select item")
+
+    write_in_search("First")
+    expect(page).not_to have_text("Second project")
+    find('[data-resource-search-target="input"]').hover
+
+    expect(page).not_to have_css(".tippy-box")
+  end
 end

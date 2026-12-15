@@ -1,3 +1,8 @@
+/* No border of its own, but an error shadow goes around it, so it takes the toolbar's corners. */
+.EasyMDEContainer {
+  @apply rounded-lg;
+}
+
 .EasyMDEContainer .CodeMirror {
   @apply border border-tertiary;
   @apply resource-show-view:rounded-lg;

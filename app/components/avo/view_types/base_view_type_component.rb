@@ -13,6 +13,14 @@ class Avo::ViewTypes::BaseViewTypeComponent < Avo::BaseComponent
   prop :turbo_frame
   prop :index_params
 
+  # A view that is useful without records (a map, a calendar) returns true so the index renders it in place of
+  # the shared empty state.
+  def self.renders_without_records? = false
+
+  # A view whose state lives in the page (a map's zoom, a calendar's period) would lose it to an `index_refresh_every`
+  # reload, so a view returns true only when its list can be swapped for a fresh one.
+  def self.refreshable? = false
+
   def list_frame_id
     "#{resource_name_for(@resource)}_list"
   end

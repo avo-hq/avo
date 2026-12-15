@@ -226,38 +226,107 @@
   @apply text-sm text-content-secondary;
 }
 
+/* Written out instead of the typography plugin's `prose`: its `h2 + *` rules made the browser restyle siblings on
+   every DOM change of every Avo page, which slowed drags on large kanban boards. The values are prose-sm's. */
 .updates-page__notes {
-  @apply prose prose-sm text-content;
+  @apply text-sm text-content;
+  line-height: 1.7142857;
   max-width: 70ch;
-
-  @variant dark {
-    @apply prose-invert;
-  }
 
   h2,
   h3 {
     @apply mt-5 mb-1.5 text-sm font-semibold text-content;
   }
 
+  :is(h2, h3) + p,
   > :first-child {
     @apply mt-0;
   }
 
+  p {
+    margin-block: 1.1428571em;
+  }
+
   /* Authors and PR numbers trail every line, so they step back from the change itself. */
   a {
-    @apply font-normal text-content-secondary;
+    @apply font-normal text-content-secondary underline;
   }
 
   a:hover {
     @apply text-content;
   }
 
-  ul {
+  strong {
+    @apply font-semibold text-gray-900 dark:text-white;
+  }
+
+  code {
+    @apply font-semibold text-gray-900 dark:text-white;
+    font-size: 0.8571429em;
+
+    &::before,
+    &::after {
+      content: "`";
+    }
+  }
+
+  pre {
+    @apply overflow-x-auto rounded bg-gray-800 font-normal text-gray-200;
+    margin-block: 1.6666667em;
+    padding: 0.6666667em 1em;
+    font-size: 0.8571429em;
+    line-height: 1.6666667;
+
+    code {
+      @apply font-normal text-inherit;
+
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  ul,
+  ol {
     @apply my-0;
+    padding-inline-start: 1.5714286em;
+  }
+
+  ul {
+    @apply list-disc;
+  }
+
+  ol {
+    @apply list-decimal;
   }
 
   li {
     @apply my-1;
+    padding-inline-start: 0.4285714em;
+  }
+
+  ul > li::marker {
+    @apply text-gray-300;
+  }
+
+  ol > li::marker {
+    @apply text-gray-500;
+  }
+
+  @variant dark {
+    pre {
+      @apply text-gray-300;
+      background-color: rgb(0 0 0 / 50%);
+    }
+
+    ul > li::marker {
+      @apply text-gray-600;
+    }
+
+    ol > li::marker {
+      @apply text-gray-400;
+    }
   }
 }
 

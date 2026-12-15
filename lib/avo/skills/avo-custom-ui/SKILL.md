@@ -232,7 +232,7 @@ end
 
 Use Avo's own ViewComponents instead of hand-rolled `<div>`s — they keep custom UI visually consistent and **dark-mode-ready for free**. All are reachable in any Avo view context (custom tools, resource tools, ejected partials).
 
-- **`a_button` / `a_link`** → `Avo::ButtonComponent`. `a_button` renders a `<button>`, `a_link` an `<a>` (first arg = href). Options: `style:` (`:primary`/`:outline`/`:text`, default `:outline`), `size:` (`:xs`/`:sm`/`:md`/`:lg`), `color:` (`:primary`, `:accent`, or any Tailwind color), `icon:` / `end_icon:` (icon path), `rounded: :full` (pill). Extra kwargs pass through to `link_to`/`button_to` — `method:`, `data:`, `title:`.
+- **`a_button` / `a_link`** → `Avo::ButtonComponent`. `a_button` renders a `<button>`, `a_link` an `<a>` (first arg = href). Options: `style:` (`:primary`/`:outline`/`:text`/`:flat`, default `:outline`; `:flat` drops the gradient and inset shadow for dense controls like a segmented toggle, and marks the chosen button with the `button--active` class, avo 4.4.0+), `size:` (`:xs`/`:sm`/`:md`/`:lg`), `color:` (`:primary`, `:accent`, or any Tailwind color), `icon:` / `end_icon:` (icon path), `rounded: :full` (pill). Extra kwargs pass through to `link_to`/`button_to` — `method:`, `data:`, `title:`.
 
 ```erb
 <%= a_link("/posts/1", method: :delete, data: { turbo_confirm: "Sure?" }) { "Delete" } %>
@@ -245,7 +245,7 @@ Use Avo's own ViewComponents instead of hand-rolled `<div>`s — they keep custo
 
 - **`ui.description_list`** → wrap a **list of fields** so they render full-width with dividers, exactly like Avo's own field lists.
 
-**Prefer built-in options over utility classes.** `padded: true` gives the card body Avo's exact standard padding — reach for it instead of adding your own `px-*`/`py-*`. `title:` / `description:` build the header for you. Inside a `ui.panel`, use its `with_card` slot rather than nesting a `ui.card` yourself. The card body ships **unpadded** by default (so tables/scrollers sit flush) — opt into `padded: true` for free-form content like forms and prose.
+**Prefer built-in options over utility classes.** `padded: true` gives the card body Avo's exact standard padding — reach for it instead of adding your own `px-*`/`py-*`. `title:` / `description:` build the header for you. Inside a `ui.panel`, use its `with_card` slot rather than nesting a `ui.card` yourself. The card body ships **unpadded** by default (so tables/scrollers sit flush) — opt into `padded: true` for free-form content like forms and long text.
 
 ## View slots
 
@@ -323,7 +323,9 @@ bin/rails generate avo:eject --field-components text --view edit
 bin/rails generate avo:eject --controller application_controller
 ```
 
-Prepared-template symbols: `:logo`, `:header`, `:pre_head`, `:head`, `:scripts`, `:sidebar_extra`, `:profile_menu_extra`, plus the override files `:avo_overrides_css`, `:avo_overrides_js`, `:asset_overrides`.
+Prepared-template symbols: `:logo`, `:header`, `:pre_head`, `:head`, `:scripts`, `:sidebar_extra`, `:profile_menu_extra`, `:footer`, plus the override files `:avo_overrides_css`, `:avo_overrides_js`, `:asset_overrides`. `bin/rails generate avo:eject --help` lists every option with an example (avo 4.5.13+).
+
+Add `--theme <id>` to `--partial` to copy a view partial into `app/views/avo/themes/<id>/` instead, so it renders only while that theme is active (see **avo-branding-appearance**). It takes view partials only, not components, controllers or the override files.
 
 **Scope to avoid replacing a component everywhere.** By default an ejected `Avo::Views` / `Avo::Fields` component replaces the original across the whole app. Add `--scope` to nest your copy in its own namespace, then wire it in only where wanted via `self.components` (resource) or the `components:` field option:
 
@@ -481,8 +483,8 @@ end
 
 `Avo.plugin_manager` API:
 
-- `register(name, priority: 10)` — add to the plugin list (lower priority runs earlier).
-- `register_view_type(name, component:, icon:, active_icon:)` — a new index view type. **Pass `component:` as a string** (`"MyPlugin::ViewTypes::TimelineViewTypeComponent"`) to dodge boot load-order issues; the component inherits `Avo::ViewTypes::BaseViewTypeComponent` and must render `paginator_component` and keep its list inside `<turbo-frame id="<%= list_frame_id %>">`. Name the list's frame with `list_frame_id` (not the `turbo_frame` prop, which is the surrounding frame passed on to the paginator) and the selection data attributes (`data-resource-name`, `data-selected-resources-name`) with `resource_name_for(@resource)`, never `@resource.model_key` (4.3.4+): inside an association panel both use the association field's id, so two panels on one page don't collide. It only gets `collection`, `records` and `pagination` slots where its template calls `render_index_slot`, passing the default markup as the block for replacements. Enabling it on a resource is **avo-index-views** (`self.view_types` / `self.default_view_type`).
+- `register(name, priority: 10)` — add to the plugin list (lower priority runs earlier). Chain `.collect_telemetry { {items_per_page: config.items_per_page} }` on what it returns to report the plugin's settings with the license check, under `avo_metadata[:addons]` keyed by your gem (avo 4.4.0+). Return only counts, booleans and values from a fixed set: never record data, user input, keys, hostnames or paths. A block that raises is dropped; `nil` or `{}` adds no entry.
+- `register_view_type(name, component:, icon:, active_icon:)` — a new index view type. **Pass `component:` as a string** (`"MyPlugin::ViewTypes::TimelineViewTypeComponent"`) to dodge boot load-order issues; the component inherits `Avo::ViewTypes::BaseViewTypeComponent` and must render `paginator_component` and keep its list inside `<turbo-frame id="<%= list_frame_id %>">`. Name the list's frame with `list_frame_id` (not the `turbo_frame` prop, which is the surrounding frame passed on to the paginator) and the selection data attributes (`data-resource-name`, `data-selected-resources-name`) with `resource_name_for(@resource)`, never `@resource.model_key` (4.3.4+): inside an association panel both use the association field's id, so two panels on one page don't collide. It only gets `collection`, `records` and `pagination` slots where its template calls `render_index_slot`, passing the default markup as the block for replacements. On an empty index Avo renders its shared empty state instead of the view type; a view still useful empty (a map, a calendar) defines `def self.renders_without_records? = true` and handles an empty `resources` itself (avo 4.5.0+). A view whose list can be swapped for a fresh one defines `def self.refreshable? = true` so a resource's `index_refresh_every` reloads it (avo 4.5.6+); table and grid do, the map doesn't, since a reload would lose its zoom. Enabling it on a resource is **avo-index-views** (`self.view_types` / `self.default_view_type`).
 - `register_field(method_name, klass)` — ship a field *type* from a gem (the plugin-author side of **avo-custom-fields**).
 - `register_menu_item(name, &block)` — a custom menu DSL method for `config.main_menu`. Delegates to `avo-menu`; **no-op when avo-menu isn't installed**, so register unconditionally.
 - `register_configuration(name, klass)` — add a `config.<name>` namespace to `Avo::Configuration` backed by an instance of `klass`, so host apps configure the plugin from the same `config/initializers/avo.rb` they already use. **The one call that must not go in `avo_boot`** — see below.
@@ -528,7 +530,7 @@ Assets from library code go through `Avo.asset_manager` (not the app pipeline); 
 - **In the belongs-to create modal, header hooks don't run.** Title, body and controls hooks do.
 - **A `TableComponent` subclass with its own template must call `prepare_table_rows` if its resource replaces `:records` or `:collection`.** Avo skips row preparation for those resources, so `@table_row_components` and `@header_fields` are `nil` until that call.
 - **Slots only fire where the template calls them.** An ejected or custom component has to keep its `render_index_slot` / `render_resource_slot` calls, and custom view types have to adopt `render_index_slot`.
-- **The `form` builder in a slot doesn't permit anything.** An input for a non-field attribute still needs `self.extra_params`.
+- **The `form` builder in a slot doesn't permit anything.** An input for an attribute the form shows no field for still needs `self.extra_params`, also when a field hidden from the form (`hide_on: :forms`, a hidden panel or tab) declares it. An input drawn with `avo_edit_field` for such a hidden field is the exception: Avo saves it through that field.
 - **The no-`mount_avo` fallback route is NOT behind auth.** A custom-tool route inside `mount_avo` inherits Avo's authentication. But if `config/routes.rb` has no `mount_avo` at all, the generator appends a standalone `Avo::Engine.routes.draw` block that is **unprotected** — secure it yourself.
 - **Resource-tool custom inputs need all three steps.** Missing `self.extra_params` (params not permitted) or a model that doesn't respond to the attribute → the value silently never persists. Nested keys not listed in `extra_params` are dropped too.
 - **`form` is only present on New/Edit.** Guard resource-tool partials with `if form.present?` or they blow up on Show.

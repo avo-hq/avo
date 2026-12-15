@@ -13,6 +13,12 @@ RSpec.describe "Media library edit", type: :request do
     )
   end
 
+  # `raise_404` raises rather than rendering, the same way a disabled media
+  # library already does; Rails turns it into a 404 in production.
+  def expect_refused
+    expect { yield }.to raise_error(ActionController::RoutingError)
+  end
+
   def create_image_blob(filename: "dummy-image.jpg")
     ActiveStorage::Blob.create_and_upload!(
       io: Avo::Engine.root.join("spec", "dummy", "db", "seed_files", "dummy-image.jpg").open,
@@ -235,6 +241,7 @@ RSpec.describe "Media library edit", type: :request do
       allowed, refused = create_list(:post, 2)
       allowed.cover.attach(blob)
       refused.cover.attach(blob)
+      allow(Avo.configuration).to receive(:authorization_enabled?).and_return(true)
       allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action).and_call_original
       allow_any_instance_of(Avo::Services::AuthorizationService)
         .to receive(:authorize_action)
@@ -301,6 +308,22 @@ RSpec.describe "Media library edit", type: :request do
       expect(response.body).to include("ActionText::RichText ##{event.body.id}")
     end
 
+    it "renders and deletes a file whose record's class the app has removed" do
+      post = create :post
+      post.cover.attach(create_blob(filename: "legacy.txt"))
+      blob = post.cover.blob
+      post.cover_attachment.update_columns(record_type: "RemovedModel")
+
+      get "/admin/media-library/#{blob.id}/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("RemovedModel ##{post.id}")
+
+      delete "/admin/media-library/#{blob.id}"
+
+      expect(ActiveStorage::Blob.exists?(blob.id)).to be false
+    end
+
     it "warns before deleting that the file goes from the records it is attached to" do
       post = create :post
       post.cover.attach(create_blob(filename: "cover.txt"))
@@ -346,6 +369,183 @@ RSpec.describe "Media library edit", type: :request do
     expect(response.body).to include("attachment.jpg")
   end
 
+  # Stands in for an authorization client: an owner-only policy and scope on Post, and Events named "Private" hidden.
+  describe "with an authorization client" do
+    let(:other_user) { create :user }
+    let(:own_post) { create :post, user: admin_user, name: "Mine" }
+    let(:their_post) { create :post, user: other_user, name: "Theirs" }
+    let(:refused) { [] }
+
+    before do
+      allow(Avo.configuration).to receive(:authorization_enabled?).and_return(true)
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:apply_policy) do |service, query|
+        query = query.all
+        case query.klass.name
+        # Ordered and distinct, as a scope that joins often is.
+        when "Post" then query.where(user_id: service.user.id).order(:created_at).distinct
+        when "Event", "Sibling" then query.where.not(name: "Private")
+        else query
+        end
+      end
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action) do |_service, action, **|
+        refused.exclude?(action.to_s.delete_suffix("?").to_sym)
+      end
+    end
+
+    def attached_to(post, filename)
+      create_blob(filename: filename).tap { |blob| post.cover.attach(blob) }
+    end
+
+    def embedded_in(event_name, filename)
+      create_blob(filename: filename).tap do |blob|
+        create :event, name: event_name, body: %(<action-text-attachment sgid="#{blob.attachable_sgid}"></action-text-attachment>)
+      end
+    end
+
+    def listed_ids = Capybara.string(response.body).all(".grid-card").map { |card| card[:id] }
+
+    def dom_ids(blobs) = blobs.map { |blob| ActionView::RecordIdentifier.dom_id(blob) }
+
+    it "lists unattached files and the files of records inside the user's policy scope, embeds included" do
+      listed = [create_blob(filename: "unattached.txt"), attached_to(own_post, "mine.txt"), embedded_in("Public", "embed.txt")]
+      # A page of newer files the user can't see, which must not push the others off the first page.
+      their_post.attachments.attach(Array.new(24) { create_blob(filename: "theirs.txt") })
+      embedded_in("Private", "private-embed.txt")
+      # No policy speaks for a file whose record is gone, or whose model's name is now a module.
+      attached_to(create(:post, user: admin_user), "gone.txt").attachments.sole.record.delete
+      attached_to(own_post, "module.txt").attachments.sole.update_columns(record_type: "Kernel")
+
+      get "/admin/media-library"
+
+      expect(listed_ids).to match_array(dom_ids(listed))
+    end
+
+    # Apps that mix numeric and uuid keys do, and Postgres refuses to compare the column with a numeric key in a subquery.
+    context "when attachments store the record id as a string" do
+      before do
+        ActiveStorage::Attachment.connection.change_column :active_storage_attachments, :record_id, :string
+        forget_record_id_type
+      end
+
+      # The example's transaction puts the column back. What was cached for a string has to go after it.
+      after(:context) { forget_record_id_type }
+
+      def forget_record_id_type
+        ActiveStorage::Attachment.connection.clear_cache!
+        ActiveStorage::Attachment.reset_column_information
+      end
+
+      it "lists the same files" do
+        listed = [attached_to(own_post, "mine.txt"), embedded_in("Public", "embed.txt")]
+        attached_to(their_post, "theirs.txt")
+
+        get "/admin/media-library"
+
+        expect(listed_ids).to match_array(dom_ids(listed))
+      end
+    end
+
+    it "follows the subclass's resource for a file of an inherited model with no resource for its base class" do
+      allow_any_instance_of(Avo::Resources::ResourceManager).to receive(:valid_resources)
+        .and_wrap_original { |original| original.call.without(Avo::Resources::Person) }
+      shown, hidden = %w[Public Private].map do |name|
+        create_blob(filename: "#{name}.txt").tap do |blob|
+          ActiveStorage::Attachment.create!(name: "photo", record: Sibling.create!(name: name), blob: blob)
+        end
+      end
+
+      get "/admin/media-library"
+
+      expect(listed_ids).to eq(dom_ids([shown]))
+
+      get "/admin/media-library/#{shown.id}/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect_refused { get "/admin/media-library/#{hidden.id}/edit" }
+    end
+
+    it "refuses to open a file when no record it is attached to lets the user see it" do
+      blob = attached_to(their_post, "theirs.txt")
+
+      expect_refused { get "/admin/media-library/#{blob.id}/edit" }
+      login_as admin_user
+      expect_refused { get "/admin/media-library/#{blob.id}/rows", as: :turbo_stream }
+    end
+
+    it "opens a file one of its records lets the user see, and names only that record" do
+      blob = attached_to(own_post, "both.txt")
+      their_post.cover.attach(blob)
+
+      get "/admin/media-library/#{blob.id}/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("/admin/resources/posts/#{own_post.to_param}")
+      expect(response.body).not_to include("Theirs")
+      expect(response.body).not_to include("/admin/resources/posts/#{their_post.to_param}")
+      expect(Capybara.string(response.body).find_button("Delete")["data-turbo-confirm"])
+        .to eq(%(Are you sure? Deleting this file also removes it from Post "Mine" and a record you can't open))
+    end
+
+    it "refuses to rename a file that a record the user can't see also holds" do
+      blob = attached_to(own_post, "original.txt")
+      their_post.cover.attach(blob)
+
+      patch "/admin/media-library/#{blob.id}", params: {blob: {filename: "renamed.txt"}}
+
+      expect(blob.reload.filename.to_s).to eq("original.txt")
+    end
+
+    context "when a record refuses the download of its file" do
+      # An embed has no download rule, so refusing one for it changes nothing.
+      let(:refused) { [:download_cover, :download_embeds] }
+
+      it "neither lists nor opens the file, and still lists an embed" do
+        blob = attached_to(own_post, "mine.txt")
+        embed = embedded_in("Public", "embed.txt")
+
+        get "/admin/media-library"
+
+        expect(listed_ids).to eq(dom_ids([embed]))
+        expect_refused { get "/admin/media-library/#{blob.id}/edit" }
+      end
+    end
+
+    context "when a record refuses update" do
+      let(:refused) { [:update] }
+
+      it "refuses to rename a file attached to it" do
+        blob = attached_to(own_post, "original.txt")
+
+        patch "/admin/media-library/#{blob.id}", params: {blob: {filename: "renamed.txt"}}
+
+        expect(response).to redirect_to("/admin/media-library/#{blob.id}/edit")
+        expect(flash[:error]).to eq("You aren't allowed to change a file attached to a record you can't edit.")
+        expect(blob.reload.filename.to_s).to eq("original.txt")
+      end
+
+      it "keeps a file embedded in its rich text" do
+        blob = embedded_in("Public", "embed.txt")
+
+        delete "/admin/media-library/#{blob.id}"
+
+        expect(response).to redirect_to("/admin/media-library/#{blob.id}/edit")
+        expect(ActiveStorage::Blob.exists?(blob.id)).to be true
+      end
+    end
+
+    it "keeps a file that is also attached to something no policy speaks for" do
+      blob = attached_to(own_post, "cover.txt")
+      gone = create :post, user: admin_user
+      gone.cover.attach(blob)
+      gone.delete
+
+      delete "/admin/media-library/#{blob.id}"
+
+      expect(response).to redirect_to("/admin/media-library/#{blob.id}/edit")
+      expect(own_post.reload.cover).to be_attached
+    end
+  end
+
   describe "access control" do
     # `visible` is the per-user gate for the whole feature. Before this was
     # enforced, a block returning false hid the sidebar item and left every
@@ -356,12 +556,6 @@ RSpec.describe "Media library edit", type: :request do
       yield
     ensure
       Avo::MediaLibrary.configuration.visible = previous
-    end
-
-    # `raise_404` raises rather than rendering, the same way a disabled media
-    # library already does; Rails turns it into a 404 in production.
-    def expect_refused
-      expect { yield }.to raise_error(ActionController::RoutingError)
     end
 
     it "refuses to list blobs when the library is not visible to the user" do

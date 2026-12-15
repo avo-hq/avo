@@ -117,6 +117,11 @@ RSpec.describe "Keyboard shortcuts", type: :system do
     highlighted = page.evaluate_script("[...CSS.highlights.get('hotkey-search')].map((range) => range.toString())")
     expect(highlighted).to include("row")
     expect(highlighted.map(&:downcase).uniq).to eq(["row"])
+
+    painted = page.evaluate_script(
+      "getComputedStyle(document.querySelector('.hotkey__action'), '::highlight(hotkey-search)').backgroundColor"
+    )
+    expect(painted).not_to eq("rgba(0, 0, 0, 0)")
   end
 
   it "does not open the keyboard shortcuts panel while typing in a search field" do

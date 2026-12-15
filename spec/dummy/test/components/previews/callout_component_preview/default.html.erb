@@ -1,0 +1,27 @@
+<div class="space-y-6 max-w-3xl">
+  <div>
+    <div class="mb-2 font-semibold">Interactive</div>
+    <%= render Avo::CalloutComponent.new(type:, title:, body:, url:) %>
+  </div>
+
+  <div>
+    <div class="mb-2 font-semibold">Types</div>
+    <div class="callouts">
+      <%= render Avo::CalloutComponent.new(type: :info, title: "Info", body: "Events are listed on the public calendar.") %>
+      <%= render Avo::CalloutComponent.new(type: :success, title: "Success", body: safe_join(["Synced with ", tag.code("calendar.ics"), " a minute ago."])) %>
+      <%= render Avo::CalloutComponent.new(type: :warning, title: "Warning", body: "This event has no location.") %>
+      <%= render Avo::CalloutComponent.new(type: :error, title: "Error", body: "The last import failed.") %>
+    </div>
+  </div>
+
+  <div>
+    <div class="mb-2 font-semibold">Variations</div>
+    <div class="callouts">
+      <%= render Avo::CalloutComponent.new(type: :warning, title: "The whole callout is a link", body: "Add a location so people know where to go.", url: "#") %>
+      <%= render Avo::CalloutComponent.new(title: "A custom icon", body: "Any icon path works.", icon: "tabler/outline/calendar-event") %>
+      <%= render Avo::CalloutComponent.new(type: :success, title: "No icon", body: "icon: false drops it.", icon: false) %>
+      <%= render Avo::CalloutComponent.new(title: "A title on its own") %>
+      <%= render Avo::CalloutComponent.new(type: :error, body: safe_join(["A body on its own, with a ", link_to("link", "#"), "."])) %>
+    </div>
+  </div>
+</div>
