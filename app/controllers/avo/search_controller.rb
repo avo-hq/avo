@@ -3,6 +3,9 @@ module Avo
     include Rails.application.routes.url_helpers
     include ActionView::Helpers::TextHelper
 
+    SEARCH_TEXT_MAX_LENGTH = 200
+
+    before_action :cut_search_text
     before_action :set_resource_name, only: :show
     before_action :set_resource, only: :show
 
@@ -147,6 +150,11 @@ module Avo
 
         fetch_result_information record, resource, resource.class.fetch_search(:item, record: record)
       end
+    end
+
+    # Search procs often run LIKE on several columns, so a very long text costs seconds on a big table.
+    def cut_search_text
+      params[:q] = params[:q].first(SEARCH_TEXT_MAX_LENGTH) if params[:q].is_a?(String)
     end
 
     def execute_search_query(resource:, query:)
