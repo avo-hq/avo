@@ -118,11 +118,13 @@ jobs:
               await cancelActiveRuns();
             }
 
-            let body = cancelled.length
-              ? `Cancelled ${cancelled.length} CI run${cancelled.length === 1 ? "" : "s"}:\n\n` +
-                cancelled.map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n")
-              : "No queued or running CI runs found for this PR.";
-            if (failed.length) body += `\n\nCould not cancel:\n\n${failed.join("\n")}`;
+            const parts = [];
+            if (cancelled.length) {
+              parts.push(`Cancelled ${cancelled.length} CI run${cancelled.length === 1 ? "" : "s"}:\n\n` +
+                cancelled.map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n"));
+            }
+            if (failed.length) parts.push(`Could not cancel:\n\n${failed.join("\n")}`);
+            const body = parts.join("\n\n") || "No queued or running CI runs found for this PR.";
             core.info(body);
 
             try {
