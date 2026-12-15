@@ -38,13 +38,15 @@ The default install is every add-on on a 14-day trial, with no card, run by the 
 
 ### Look for a license first
 
+Skip this section when the install has already run (the docs prompt sends you straight to [After install](#after-install-onboard-the-app)): the key in `.env` is the one the installer wrote.
+
 Look before you create. Each check only tests whether a value is set and prints nothing else. Never read, print, source, copy or pass a key's value, and never ask the user to paste one into the chat.
 
-1. **A key that belongs to this app.** `grep -qsE '^AVO_LICENSE_KEY=.+' .env .env.local .env.development` (not `.env.example`, which holds placeholders), a key written into the initializer (`grep -qE "^[[:space:]]*config\.license_key[[:space:]]*=[[:space:]]*['\"]" config/initializers/avo.rb`), or the app's Rails credentials (a `bin/rails runner` that prints only `true` or `false`, never `credentials:show`). A `config.license_key = ENV[...]` line is not a key: it counts only when that variable is set. `[ -n "$AVO_LICENSE_KEY" ]` counts here only when no shell rc file sets it. Found one: use it. Do not start a trial. Go to the [Workflow](#workflow) and install the gems that license includes.
-2. **Only machine-wide.** `AVO_LICENSE_KEY` or `BUNDLE_PACKAGER__DEV` in a shell rc file (`grep -qs AVO_LICENSE_KEY ~/.zshrc ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile ~/.config/fish/config.fish`), or a token in the global Bundler config (`grep -qsi packager__dev ~/.bundle/config`; Bundler stores the host uppercased, with `__` for the dot). It likely belongs to another app, and a license covers one production URL. Ask once: use it, or start a new trial.
+1. **A key that belongs to this app.** `grep -qsE '^AVO_LICENSE_KEY=.+' .env .env.local .env.development .env.development.local` (not `.env.example`, which holds placeholders), a key written into the initializer (`grep -qE "^[[:space:]]*config\.license_key[[:space:]]*=[[:space:]]*['\"]" config/initializers/avo.rb`), or the app's Rails credentials (a `bin/rails runner` that prints only `true` or `false`, never `credentials:show`). A `config.license_key = ENV[...]` line is not a key: it counts only when that variable is set. `[ -n "$AVO_LICENSE_KEY" ]` counts here only when no shell rc file sets it. Found one: use it. Do not start a trial. Go to the [Workflow](#workflow) and install the gems that license includes.
+2. **Only machine-wide.** `AVO_LICENSE_KEY` or `BUNDLE_PACKAGER__DEV` in a shell rc file (`grep -qsE 'AVO_LICENSE_KEY|BUNDLE_PACKAGER__DEV' ~/.zshrc ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile ~/.config/fish/config.fish`), or a token in the global Bundler config (`grep -qsi packager__dev ~/.bundle/config`; Bundler stores the host uppercased, with `__` for the dot). It likely belongs to another app, and a license covers one production URL. Ask once: use it, or start a new trial.
 3. **Nothing found.** Run the agent installer without asking.
 
-On Avo 3, stop and point the user to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. The AI chat needs PostgreSQL; check the requirements in step 1 of the Workflow before you start.
+On Avo 3, stop and point the user to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. Check the requirements in step 1 of the Workflow before you start. The AI chat needs PostgreSQL (`bin/rails runner 'puts ActiveRecord::Base.connection.adapter_name'`): on another database, tell the user before you start that the chat will not work there.
 
 ### Run the agent installer
 
@@ -300,15 +302,15 @@ Run this after the gems are in, whichever path put them there. Commit after each
 
 ### 1. Add-on installers
 
-The agent installer already ran the notifications, audit logging, AI, MCP server, dashboards and forms generators. After a step-by-step install, run those too (the commands are in the list above). Every path still needs:
+The agent installer already ran the notifications, audit logging, AI, MCP server, dashboards and forms generators. After a step-by-step install, run those too and do the wiring the installer does after them (both are in the list above): the MCP mount and `config.mcp_server.enabled`, and `HasNotifications` in `User`. Then follow each add-on's docs page for what its generator leaves off. Every path still needs:
 
 - **avo-authorization:** add `pundit` and run `bin/rails g pundit:install` if there is no `ApplicationPolicy`. Switch it on in step 3, not now. See [Authorization](https://docs.avohq.io/4.0/authorization.md).
 - **avo-api:** `bin/rails generate avo_api:install`, then `mount_avo_api` in the routes, outside any `authenticate` block and before `mount_avo`. See [API](https://docs.avohq.io/4.0/api.md).
 - **avo-kanban:** `bin/rails generate avo:kanban install`.
 - **avo-collaboration:** `bin/rails avo_collaboration:install:migrations`.
-- **avo-ai:** read the provider key in `config/initializers/ruby_llm.rb` from the environment variable the user has (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`; presence checks only), run `bin/rails ruby_llm:load_models`, and add the AI section to the menu. See [AI](https://docs.avohq.io/4.0/ai.md).
+- **avo-ai:** read the provider key in `config/initializers/ruby_llm.rb` from the environment variable the user has (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`; presence checks only), and add the AI section to the menu. See [AI](https://docs.avohq.io/4.0/ai.md).
 
-Then run `bin/rails db:migrate`.
+Then run `bin/rails db:migrate`, and after it `bin/rails ruby_llm:load_models` when avo-ai is installed: the models table comes from a migration.
 
 ### 2. Resources, actions and filters
 
@@ -327,7 +329,7 @@ List each policy in the report so the user can tighten it.
 
 ### 4. Onboard the AI assistant
 
-Out of the box it knows Avo, not this app. The agent installer wrote a placeholder `app/prompts/avo/ai/chat_agent/app_context.txt.erb` that starts with "You are the admin assistant for this Rails application." and holds only the raw inventory. Delete it if it is still that placeholder, so the onboarding runs as a first run rather than a refresh of it.
+Skip this step when avo-ai is not in the bundle. Out of the box it knows Avo, not this app. The agent installer wrote a placeholder `app/prompts/avo/ai/chat_agent/app_context.txt.erb` that starts with "You are the admin assistant for this Rails application." and holds only the raw inventory. Delete it if it is still that placeholder, so the onboarding runs as a first run rather than a refresh of it.
 
 ```bash
 ls "$(bundle show avo-ai)/lib/avo/ai/skills/avo-ai-onboarding/SKILL.md"
@@ -337,7 +339,7 @@ If it is there, read it by that path and follow it ("Onboard the Avo AI assistan
 
 ### 5. Check and report
 
-- Boot the app and load Avo. Confirm `bin/rails routes` lists `/avo/mcp` and the API under `/api`. Run the test suite and compare it with the baseline, if one was taken before the install.
+- Boot the app and load Avo. Confirm `bin/rails routes` lists `/avo/mcp` when avo-mcp_server is installed, and the API under `/api` when avo-api is. Run the test suite and compare it with the baseline, if one was taken before the install.
 - Write `avo-setup.md` in the repo root and show it to the user: what the app had, what you installed, add-ons left out and why, the files you changed, the decisions you made for them (each policy), what only they can do (set keys, restart, HTTPS for MCP, create an API token, connect an MCP client), how to try each piece, and every check with its result.
 
 ## Key options
