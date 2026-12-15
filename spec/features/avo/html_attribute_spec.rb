@@ -165,7 +165,7 @@ RSpec.feature "HtmlAttributes", type: :feature do
           edit: {
             input: {
               classes: "custom-input",
-              attributes: {maxlength: 40, placeholder: "ignored", class: "ignored", value: "ignored"}
+              attributes: {maxlength: 40, placeholder: "ignored", class: "ignored", Value: "ignored", id: "ignored", name: "ignored"}
             }
           }
         }
@@ -177,6 +177,7 @@ RSpec.feature "HtmlAttributes", type: :feature do
       expect(input[:maxlength]).to eq "40"
       expect(input[:placeholder]).to eq "Project name"
       expect(input[:value]).to eq project.name
+      expect(input[:name]).to eq "project[name]"
       expect(input[:class]).to include "custom-input"
       expect(input[:class]).not_to include "ignored"
     end
@@ -200,7 +201,7 @@ RSpec.feature "HtmlAttributes", type: :feature do
       visit avo.resources_project_path project
 
       expect(field_wrapper(:name)[:title]).to eq "Show wrapper"
-      expect(field_wrapper(:name)[:id]).not_to eq "ignored"
+      expect(field_wrapper(:name)[:id]).to eq "avo/fields/text_field_name"
       expect(field_wrapper(:name).find('[data-slot="label"]')[:title]).to eq "Show label"
       expect(field_wrapper(:name).find('[data-slot="value"]')[:title]).to eq "Show content"
 

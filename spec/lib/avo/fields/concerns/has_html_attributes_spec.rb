@@ -62,14 +62,22 @@ RSpec.describe Avo::Fields::Concerns::HasHTMLAttributes do
       expect(html_attributes(html, view: :edit, element: :input)).to eq({})
     end
 
-    it "symbolizes the keys so the element's own attributes replace them instead of rendering twice" do
-      expect(html_attributes({edit: {input: {attributes: {"aria-describedby" => "hint"}}}})).to eq("aria-describedby": "hint")
+    it "lowercases and symbolizes the keys so the element's own attributes replace them instead of rendering twice" do
+      expect(html_attributes({edit: {input: {attributes: {"Aria-DescribedBy" => "hint"}}}})).to eq("aria-describedby": "hint")
     end
 
-    it "drops class, style and data, which come from their own keys" do
-      html = {edit: {input: {attributes: {"class" => "x", :style => "color: red;", :data => {foo: "bar"}, :spellcheck => false}}}}
+    it "flattens an aria hash, so it survives on the select fields that pass their own" do
+      html = {edit: {input: {attributes: {aria: {describedby: "hint", live: "polite"}}}}}
 
-      expect(html_attributes(html)).to eq(spellcheck: false)
+      expect(html_attributes(html)).to eq("aria-describedby": "hint", "aria-live": "polite")
+    end
+
+    it "drops the attributes Avo and the Rails form helpers set, in any case" do
+      reserved = {"class" => "x", :style => "color: red;", :data => {foo: "bar"}, "data-action" => "x", "Data-Controller" => "x",
+                  "ID" => "x", :name => "x", "Value" => "x", :type => "x", :checked => true, :multiple => true, :form => "x",
+                  :required => true, :escape => false, :include_hidden => false}
+
+      expect(html_attributes({edit: {input: {attributes: reserved.merge(spellcheck: false)}}})).to eq(spellcheck: false)
     end
 
     it "ignores attributes that aren't a Hash" do

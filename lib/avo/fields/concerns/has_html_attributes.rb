@@ -4,6 +4,13 @@ module Avo
       module HasHTMLAttributes
         extend ActiveSupport::Concern
 
+        # Set by Avo or read as options by the Rails form helpers, so `attributes` can't replace them. A required
+        # select with no blank option raises; Avo forms are novalidate anyway, and `aria-required` still works.
+        RESERVED_HTML_ATTRIBUTES = %i[
+          class style data id name value type checked multiple form required
+          escape index namespace include_hidden skip_default_ids direct_upload
+        ].freeze
+
         attr_reader :html
 
         # Used to get attributes for elements and views
@@ -62,17 +69,19 @@ module Avo
           hash_attribute?(name) ? {} : nil
         end
 
-        # `data` and `attributes` take a Hash, `style` and `classes` take a String.
         def hash_attribute?(name)
           name.in? [:data, :attributes]
         end
 
-        # `class`, `style`, and `data` come from their own keys, so they're dropped here.
-        # Symbol keys let an attribute the element already sets win over these instead of rendering twice.
+        # Lowercase symbol keys let an attribute the element sets itself replace these instead of rendering twice
+        # (browsers keep the first copy). `aria:` is flattened because the select fields pass their own `aria:` hash.
         def normalize_html_attributes(attributes)
           return {} unless attributes.is_a?(Hash)
 
-          attributes.symbolize_keys.except(:class, :style, :data)
+          attributes = attributes.to_h { |key, value| [key.to_s.downcase.to_sym, value] }
+          aria = attributes.delete(:aria)
+          attributes.merge!(aria.to_h { |key, value| [:"aria-#{key.to_s.dasherize.downcase}", value] }) if aria.is_a?(Hash)
+          attributes.reject { |key, _| key.in?(RESERVED_HTML_ATTRIBUTES) || key.start_with?("data-") }
         end
 
         def add_action_data_attributes(attributes, name, element)
