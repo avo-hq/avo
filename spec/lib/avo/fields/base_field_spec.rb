@@ -7,6 +7,16 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
     described_class.new(id, **args).hydrate(resource: product_resource, view: Avo::ViewInquirer.new(:show))
   end
 
+  describe "#visible?" do
+    it "runs the formatter once per blank check" do
+      calls = 0
+      field = build_field(:title, hide_if_blank: :show, format_using: -> { calls += 1 })
+
+      expect(field).to be_visible
+      expect(calls).to eq 1
+    end
+  end
+
   describe "#translation_key" do
     it "returns the resource-scoped key by default when a resource is present" do
       field = build_field(:title)
