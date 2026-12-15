@@ -2,6 +2,7 @@ module Avo
   module Fields
     class EasyMdeField < BaseField
       resizable_editor target: ".CodeMirror"
+      self.value_format = "Markdown"
 
       attr_reader :options
       attr_reader :always_show

@@ -70,6 +70,9 @@ module Avo
 
       class_attribute :field_name_attribute
 
+      # What the stored value is written in ("HTML", "Markdown"), for a writer that never sees the form's editor.
+      class_attribute :value_format, instance_accessor: false
+
       def initialize(id, **args, &block)
         @id = id
         @name = args[:name]
@@ -98,6 +101,7 @@ module Avo
         @label_help = args[:label_help]
         @tooltip = args[:tooltip]
         @label_tooltip = args[:label_tooltip]
+        @value_format = args[:value_format]
         @default = args[:default]
         @visible = args[:visible]
         @hide_if_blank = args[:hide_if_blank]
@@ -133,6 +137,10 @@ module Avo
 
       def width_option
         @width_option ||= execute_context(@width)
+      end
+
+      def value_format
+        (@value_format || self.class.value_format).presence&.to_s
       end
 
       def translation_key
