@@ -20,7 +20,7 @@
       <% component.with_items do %>
         <%= render Avo::UI::DropdownCardComponent.new(classes: "color-scheme-switcher__theme-popover") do |card| %>
           <% card.with_body do %>
-            <%= turbo_frame_tag "appearance_themes_inline", src: avo.appearance_themes_path(close_on_pick: true), loading: :lazy, data: {action: "turbo:frame-load->dropdown-menu#focusActiveItem"} %>
+            <%= turbo_frame_tag "appearance_themes_inline", src: avo.appearance_themes_path(close_on_pick: true), loading: :lazy, data: {action: "turbo:frame-load->dropdown-menu#maybeFlip turbo:frame-load->dropdown-menu#focusActiveItem"} %>
           <% end %>
         <% end %>
       <% end %>
