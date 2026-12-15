@@ -18,6 +18,7 @@ The whole run is: **record versions → update → diff the lock → apply the c
 
 - Upgrade guide, Avo 4.x (the section list you work through): https://docs.avohq.io/4.0/upgrade.md
 - Avo 3 → Avo 4 major upgrade (a different, much bigger job): https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.md
+- Avo 2 to Avo 3 major upgrade: https://docs.avohq.io/3.0/avo-2-avo-3-upgrade.md. An app still on Avo 2 applies it and the 3.x guide first, then the Avo 3 to Avo 4 guide.
 - Avo 3.x upgrade guide (for jumps still inside 3.x): https://docs.avohq.io/3.0/upgrade.md
 - Docs map (find any page a guide section links to): https://docs.avohq.io/4.0/docs-map.md
 
@@ -86,7 +87,7 @@ If a gem didn't move as far as expected, the Gemfile constraint from step 2 is c
 
 ### 5. Apply the crossed guide sections, oldest first
 
-Fetch the upgrade guide for the major version you're on (4.x → `upgrade.md`; a jump still inside 3.x → the 3.0 page; **3.x → 4.x → stop and use the Avo 3 → Avo 4 guide instead**, that's a much bigger, chapter-by-chapter job with its own procedure).
+Fetch the upgrade guide for the major version you're on (4.x: `upgrade.md`; a jump still inside 3.x: the 3.0 page; **3.x to 4.x: stop and use the Avo 3 to Avo 4 guide instead**, that's a much bigger, chapter-by-chapter job with its own procedure; **2.x: apply the Avo 2 to Avo 3 guide and the 3.x guide first**, then the Avo 3 to Avo 4 guide).
 
 In the 4.x guide each `##` heading names the gem and the version that shipped the change (`` `avo` 4.3.11 ``, `` `avo-audit_logging` 4.5.0 ``), with its release date beside it, and machine-readable `data-gems` and `data-version` (or `data-releases`, for a heading that names several gems) on the heading. Add-on sections are interleaved with core's in release order rather than grouped at the end, so match each heading against **your whole lock diff**, gem by gem, not just the core row. The 3.0 guide is headed by version alone (`## Upgrade to 3.22.0`, `## Upgrade from 3.16.2 to 3.16.3`), and there too read each section's content against every gem that moved. A section may hold **several named changes**, each with its own "Action required" note — work them all, not just the first. A section dated **Unreleased** describes changes that have landed on `main` but aren't in a released gem yet; skip it unless the app tracks Avo from git. Newest is at the top — **read up, then apply down.**
 

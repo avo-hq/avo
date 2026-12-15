@@ -69,7 +69,7 @@ grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 ### 4. Two reflexes that resolve a surprising number of reports
 
 - **Restart the server** after editing `config/initializers/avo.rb`, adding a Pundit policy, or setting `current_user_method`. Initializer and auth wiring changes don't hot-reload.
-- **Never silently flip a security default to "fix" a symptom.** Setting `config.explicit_authorization = false` will make hidden fields/actions reappear — because it re-opens the insecure v3 default and authorizes everything with a missing policy. The fix is the missing policy method, not disabling the check. Only revert the default deliberately, with the user's informed sign-off.
+- **Never silently flip a security default to "fix" a symptom.** Setting `config.explicit_authorization = false` makes controls with a missing policy class or association rule reappear, because it re-opens the insecure v3 default for those. It does not bring back a missing resource method (`index?`, `show?`, `search?`, `reorder?`, `destroy?`...) or file rule: a Pundit policy without one refuses either way. The fix is the missing policy method, not disabling the check. Only revert the default deliberately, with the user's informed sign-off.
 
 ---
 
@@ -116,7 +116,7 @@ Work through these in order — the first two are by far the most common.
 
    → `guides/best-practices.html`
 
-2. **A missing policy under v4's stricter default.** In Avo 4, `config.explicit_authorization` defaults to `true`: a resource/field/action whose policy **class or method** is missing is **denied silently** — no error, it just doesn't render. **Fix:** add the policy method for what's hidden, don't disable the check. Button/field visibility maps to policy methods:
+2. **A missing policy under v4's stricter default.** In Avo 4, `config.explicit_authorization` defaults to `true`: a resource without a policy **class**, or a control whose **association rule** (`view_comments?`, `attach_comments?`...) is missing, is **denied silently**: no error, it just doesn't render. A missing **resource method** (`search?`, `reorder?`, `destroy?`...) or file rule is denied with a Pundit policy whatever the setting says (Action Policy answers it with `default_rule`). **Fix:** add the policy method for what's hidden, don't disable the check. Button/field visibility maps to policy methods:
 
    - Show → `show?`, Edit → `edit?`, Delete → `destroy?`, Index → `index?`
    - Upload/Download/Delete attachment → `upload_{FIELD}?` / `download_{FIELD}?` / `delete_{FIELD}?`. A Pundit policy without `upload_{FIELD}?` refuses even with `explicit_authorization` off, and the refusal also drops a file sent with a create, an update, an action or the REST API (avo 4.5.15+) — a file that "doesn't save" is often this.
@@ -131,9 +131,9 @@ Work through these in order — the first two are by far the most common.
 
 ### Authorization suddenly denies everything
 
-Almost always a v3 → v4 upgrade side effect: `config.explicit_authorization` flipped from `false` to `true`. Under v3, a missing policy method fell back to **authorized**; under v4 it falls back to **denied**. Incomplete policies that "worked" on v3 now hide records, fields, and actions.
+Almost always a v3 to v4 upgrade side effect: `config.explicit_authorization` flipped from `false` to `true`. Under v3, a missing policy class or association rule fell back to **authorized**; under v4 it falls back to **denied**. Incomplete policies that "worked" on v3 now hide records, fields, and actions.
 
-**Fix:** audit your policies and add the methods that are now required (see the mapping above). The escape hatch `config.explicit_authorization = false` restores the old behavior, but it re-opens the insecure default across the whole app — treat it as a deliberate, user-approved choice, not a quick unblock. → `authorization.html`, upgrade section below.
+**Fix:** audit your policies and add the methods that are now required (see the mapping above). The escape hatch `config.explicit_authorization = false` restores the old behavior for missing classes and association rules only (a Pundit policy missing `search?` or `destroy?` still refuses, so search stays empty until you add the method), and it re-opens the insecure default across the whole app: treat it as a deliberate, user-approved choice, not a quick unblock. See `authorization.html` and the upgrade section below.
 
 ### 500 on save / create / update / destroy
 
@@ -345,7 +345,7 @@ Apply, per chapter
 - When a chapter links a sub-page (appearance, global search, badge, etc.), fetch and follow it rather than guessing the new API.
 
 ⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
-- `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
+- `explicit_authorization` now defaults to true, so a missing policy class or association rule is now DENIED. `false` brings those back but not a missing resource method or file rule, which a Pundit policy refuses either way. Audit policies and define the missing methods.
 - Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
 - `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`, guarded with `defined?(search_type)`: only avo-advanced_search and avo-kanban inject it.
 - Dynamic filters `always_expanded` now defaults to true.
@@ -361,7 +361,7 @@ Don't invent APIs — if the guide doesn't cover a case, stop and ask.
 
 These are the ones that break a "working" app without any error:
 
-- **`explicit_authorization` now defaults to `true`** — missing policy methods now **deny**. → [Authorization suddenly denies everything](#authorization-suddenly-denies-everything).
+- **`explicit_authorization` now defaults to `true`**: a missing policy class or association rule now **denies**. A missing resource method (`search?`, `destroy?`...) refuses with Pundit either way. See [Authorization suddenly denies everything](#authorization-suddenly-denies-everything).
 - **Action `no_confirmation` → `confirmation`, default flipped.** v3 skipped the modal by default; v4 **shows** it by default. `self.no_confirmation = true` becomes `self.confirmation = false`.
 - **`params[:via_association]` removed.** The v4 searchable-association picker no longer sets it, so any `if params[:via_association] == 'has_many'` branch silently falls through to `else` (wrong scope, no error). Migrate to the `search_type` local (`:global` / `:resource` / `:association` / `:kanban`). Only avo-advanced_search and avo-kanban inject it; core search without avo-advanced_search, avo-ai and avo-mcp_server run the proc without it, and a bare reference raises there, so guard it: `defined?(search_type) && search_type == :association`. `params[:for_kanban_board]` is likewise gone → the same guarded check against `:kanban`.
 - **Field `help` / `label_help` render as text** (avo 4.5.1+). v3 rendered (sanitized) HTML; v4 shows the tags unless the value is a safe string. Append `.html_safe` to help markup you wrote yourself, or build it with `link_to`/`safe_join`; never `.html_safe` a string that interpolates record data.

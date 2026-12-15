@@ -42,10 +42,8 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   end
 
   def create_path
-    association_id = @field.resource.model_class.reflect_on_association(@field.association_name).inverse_of.name
-
     args = {
-      via_relation: association_id,
+      via_relation: via_relation,
       via_relation_class: @resource.model_class.to_s,
       via_resource_class: @resource.class,
       via_record_id: @resource.record_param,
@@ -53,5 +51,20 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
     }
 
     helpers.new_resource_path(resource: @field.target_resource, **args)
+  end
+
+  private
+
+  # Avo 2 needed no inverse, so many has_ones declared with `foreign_key:` have none. Create can link through the
+  # child's belongs_to on that key instead, writing the parent's `id`, so not over a join or a custom `primary_key:`.
+  def via_relation
+    reflection = @field.resource.model_class.reflect_on_association(@field.association_name)
+    return reflection.inverse_of.name if reflection.inverse_of
+    return if reflection.options[:through] || reflection.options[:primary_key]
+
+    reflection.klass.reflect_on_all_associations(:belongs_to).find { |belongs_to|
+      [belongs_to.foreign_key, (belongs_to.foreign_type if belongs_to.polymorphic?)].map(&:to_s) ==
+        [reflection.foreign_key, reflection.type].map(&:to_s)
+    }&.name
   end
 end
