@@ -233,7 +233,7 @@ module Avo
     end
 
     def search
-      # Do not remove this method, it is implemented on avo-pro
+      # Do not remove this method, it is implemented on avo-advanced_search
       # Just a placeholder to avoid:
       # The search action could not be found for the :authorize_base_action
       # callback on Avo::UsersController, but it is listed in the controller's
