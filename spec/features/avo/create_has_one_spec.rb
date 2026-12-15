@@ -75,4 +75,30 @@ RSpec.feature "CreateHasOne", type: :feature do
       expect(page).not_to have_link "Create new admin"
     end
   end
+
+  describe "a has_one field on a belongs_to" do
+    let!(:link) { create :course_link, course: nil }
+
+    before do
+      Avo::Resources::CourseLink.with_temporary_items do
+        field :link, as: :text
+        field :course, as: :has_one
+      end
+    end
+
+    after { Avo::Resources::CourseLink.restore_items_from_backup }
+
+    it "sets the created record on the parent, which holds the key" do
+      expect(Course::Link.reflect_on_association(:course).inverse_of).to be_nil
+
+      visit "/admin/resources/course_links/#{link.to_param}"
+      click_on "Create new course"
+
+      fill_in "course_name", with: "Linked course"
+      save
+
+      expect(page).to have_text "Course created!"
+      expect(link.reload.course&.name).to eq "Linked course"
+    end
+  end
 end
