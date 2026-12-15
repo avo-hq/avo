@@ -276,10 +276,14 @@ export default class extends Controller {
   }
 
   // The tiles load in a frame when the picker first opens, so they may postdate a pick made on this page.
-  appearanceThemeOptionTargetConnected(option) {
-    if (!this.currentAppearanceThemeValue) return
+  appearanceThemeOptionTargetConnected() {
+    if (this.currentAppearanceThemeValue) this.updateActiveAppearanceThemeOption()
+  }
 
-    option.classList.toggle('color-scheme-switcher__theme-option--active', option.dataset.appearanceTheme === this.currentAppearanceThemeValue)
+  // A signed-out user gets the sign-in page in place of the tiles. Show it, instead of leaving the picker empty.
+  visitMissingThemes(event) {
+    event.preventDefault()
+    event.detail.visit(event.detail.response)
   }
 
   updateActiveAppearanceThemeOptionFor(active) {

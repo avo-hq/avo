@@ -200,6 +200,7 @@ RSpec.describe "Themes", type: :request do
 
       expect(Avo.theme_manager.offered.size).to be > 2
       expect(tiles_rendered.call).to eq(with_two_themes)
+      expect(response.body).to include('id="appearance_themes_inline"', 'id="appearance_themes_compact"')
     end
 
     it "lists every offered theme with a tile in the picker's frame" do

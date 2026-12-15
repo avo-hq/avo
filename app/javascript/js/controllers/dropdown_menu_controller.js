@@ -60,20 +60,27 @@ export default class extends Controller {
     this.element.addEventListener('keydown', this.boundHandleKeydown)
     document.body.classList.add('dropdown-open')
     this.dispatch('open', { bubbles: true })
+    this.focusedOnOpen = null
     requestAnimationFrame(() => this.focusActiveItem())
   }
 
-  // Also the action of a lazy frame in the menu: its items arrive after the menu opened.
+  // Also the action of a lazy frame in the menu: its items arrive after the menu opened. Focus the user moved
+  // since then stays where they put it.
   focusActiveItem() {
     if (!this.isOpen) return
+    if (this.focusedOnOpen && document.activeElement !== this.focusedOnOpen) return
 
     const items = this.focusableItems
-    if (items.length === 0) return
+    if (items.length === 0) {
+      this.focusedOnOpen = document.activeElement
+      return
+    }
 
     const activeItem = items.find((el) =>
       [...el.classList].some((cls) => cls.endsWith('--active')) || el.getAttribute('aria-selected') === 'true',
     )
-    ;(activeItem || items[0]).focus()
+    this.focusedOnOpen = activeItem || items[0]
+    this.focusedOnOpen.focus()
   }
 
   close() {
