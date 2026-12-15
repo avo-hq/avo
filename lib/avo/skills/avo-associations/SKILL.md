@@ -92,6 +92,8 @@ If the request is about a scalar attribute (a string, a number, a file, an enum 
 
 `has_one`, `has_many`, and `has_and_belongs_to_many` render only on the **Show** view by default; add `show_on: :edit` to also surface them on the edit form (still rendered with the show-view component — for editable-in-form use `nested`).
 
+An empty `has_one` panel shows **Create** only when Avo can link the new record to the parent (avo 4.5.22+): an `inverse_of`, or a `belongs_to` on the child over the same foreign key. Over a join model (`has_one :through`) or with a custom `primary_key:` it shows **Attach** only, because Avo cannot link a created record there. Create the record from its own resource, then attach it.
+
 ## Key options
 
 Most options are shared across the association fields; a handful are type-specific. Confirm exact behavior against the linked docs before relying on an edge case.

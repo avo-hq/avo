@@ -55,4 +55,24 @@ RSpec.feature "CreateHasOne", type: :feature do
       expect(course.reload.featured_link.link).to eq "https://example.com/featured"
     end
   end
+
+  describe "a has_one through a join model" do
+    let!(:team) { create :team }
+
+    before do
+      Avo::Resources::Team.with_temporary_items do
+        field :name, as: :text
+        field :admin, as: :has_one
+      end
+    end
+
+    after { Avo::Resources::Team.restore_items_from_backup }
+
+    it "offers Attach but no Create, because saving the created record would fail" do
+      visit "/admin/resources/teams/#{team.to_param}"
+
+      expect(page).to have_link "Attach admin"
+      expect(page).not_to have_link "Create new admin"
+    end
+  end
 end
