@@ -186,8 +186,24 @@ RSpec.describe "Themes", type: :request do
   end
 
   describe "picker" do
-    it "lists every offered theme with a tile in the picker" do
-      get "/admin/resources/users"
+    it "leaves the theme tiles out of the page, however many themes are offered" do
+      tiles_rendered = lambda do
+        count = 0
+        counter = ->(*, payload) { count += 1 if payload[:identifier].to_s.end_with?("_theme_tile.html.erb") }
+        ActiveSupport::Notifications.subscribed(counter, "render_partial.action_view") { get "/admin/resources/users" }
+        count
+      end
+
+      allow(appearance).to receive(:themes).and_return([:paper, :nord])
+      with_two_themes = tiles_rendered.call
+      allow(appearance).to receive(:themes).and_call_original
+
+      expect(Avo.theme_manager.offered.size).to be > 2
+      expect(tiles_rendered.call).to eq(with_two_themes)
+    end
+
+    it "lists every offered theme with a tile in the picker's frame" do
+      get "/admin/appearance_settings/themes"
 
       Avo.theme_manager.offered.each do |theme|
         expect(response.body).to include(%(data-appearance-theme="#{theme.id}"))
@@ -237,7 +253,7 @@ RSpec.describe "Themes", type: :request do
       # keeps the configured order inside a group, so Paper leads however the
       # list puts it, and the two dark themes keep their configured order.
       allow(appearance).to receive(:themes).and_return([:nord, :monokai, :paper])
-      get "/admin/resources/users"
+      get "/admin/appearance_settings/themes"
 
       ids = response.body.scan(/data-appearance-theme="([a-z_]+)"/).flatten.uniq
       expect(ids).to eq(%w[paper nord monokai])
