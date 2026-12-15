@@ -5,6 +5,7 @@
         <label class="flex gap-1 items-center">
           <%= @form.check_box @field.id,
             {
+              **@attributes,
               class: @classes,
               data: @data,
               disabled: disabled?,

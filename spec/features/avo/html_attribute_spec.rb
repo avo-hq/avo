@@ -95,11 +95,13 @@ RSpec.feature "HtmlAttributes", type: :feature do
     after do
       Avo::Resources::Project.restore_items_from_backup
       Avo::Resources::Post.restore_items_from_backup
+      Avo::Resources::Playground.restore_items_from_backup
+      Avo::Resources::Comment.restore_items_from_backup
     end
 
-    it "renders the attributes on the edit inputs" do
+    it "renders the attributes on the edit inputs, and the field's own disabled state wins" do
       Avo::Resources::Project.with_temporary_items do
-        attributes = {edit: {input: {attributes: {title: "Custom", "aria-describedby": "custom-hint"}}}}
+        attributes = {edit: {input: {attributes: {title: "Custom", "aria-describedby": "custom-hint", disabled: true}}}}
 
         field :name, as: :text, html: attributes
         field :description, as: :textarea, html: attributes
@@ -129,34 +131,81 @@ RSpec.feature "HtmlAttributes", type: :feature do
 
         expect(input[:title]).to eq("Custom"), selector
         expect(input["aria-describedby"]).to eq("custom-hint"), selector
+        expect(input[:disabled]).to be_falsey, selector
       end
     end
 
-    it "renders the attributes on the edit inputs of the other native fields" do
+    it "renders the attributes on the edit inputs of the other native fields, and the field's own disabled state wins" do
       post = create :post, user: user
 
       Avo::Resources::Post.with_temporary_items do
-        attributes = {edit: {input: {attributes: {title: "Custom", "aria-describedby": "custom-hint"}}}}
+        attributes = {edit: {input: {attributes: {title: "Custom", "aria-describedby": "custom-hint", disabled: true}}}}
 
         field :name, as: :external_image, html: attributes
         field :body, as: :password, html: attributes
         field :slug, as: :status, html: attributes
         field :status, as: :badge, show_on: :edit, html: attributes
         field :is_featured, as: :boolean, html: attributes
-        field :user_id, as: :hidden, html: attributes
         field :cover, as: :file, html: attributes
       end
 
       visit avo.edit_resources_post_path post
 
-      inputs = ["#post_name", "#post_body", "#post_slug", "#post_status", "#post_is_featured", "#post_user_id", "input[type=file][name='post[cover]']"]
+      inputs = ["#post_name", "#post_body", "#post_slug", "#post_status", "#post_is_featured", "input[type=file][name='post[cover]']"]
 
       inputs.each do |selector|
         input = find(selector, visible: :all)
 
         expect(input[:title]).to eq("Custom"), selector
         expect(input["aria-describedby"]).to eq("custom-hint"), selector
+        expect(input[:disabled]).to be_falsey, selector
       end
+    end
+
+    it "renders the attributes on every control of the hidden, choice, location and stars fields" do
+      playground = Playground.create!(name: "Fields")
+
+      Avo::Resources::Playground.with_temporary_items do
+        attributes = {edit: {input: {attributes: {title: "Custom"}}}}
+
+        field :hidden_token, as: :hidden, html: attributes
+        field :radio_value, as: :radio, options: {one: "One", two: "Two"}, html: attributes
+        field :boolean_group_values, as: :boolean_group, options: {one: "One", two: "Two"}, html: attributes
+        field :multi_select_values, as: :checkbox_list, options: [{id: "one", title: "One"}, {id: "two", title: "Two"}], html: attributes
+        field :text_value, as: :location, html: attributes
+        field :location_coordinates, as: :location, stored_as: [:latitude, :longitude], html: attributes
+        field :stars_value, as: :stars, html: attributes
+      end
+
+      visit avo.edit_resources_playground_path playground
+
+      controls = {
+        "#playground_hidden_token" => 1,
+        "input[type=radio][name='playground[radio_value]']" => 2,
+        "input[type=checkbox][name='playground[boolean_group_values][]']" => 2,
+        "input[type=checkbox][name='playground[multi_select_values][]']" => 2,
+        "#playground_text_value" => 1,
+        "input[type=text][name^='playground[location_coordinates]']" => 2,
+        ".rating-group" => 1
+      }
+
+      controls.each do |selector, count|
+        expect(all(selector, visible: :all).map { |control| control[:title] }).to eq(["Custom"] * count), selector
+      end
+    end
+
+    it "renders the attributes on the type and record selects of a polymorphic belongs_to" do
+      Avo::Resources::Comment.with_temporary_items do
+        field :commentable, as: :belongs_to, polymorphic_as: :commentable, types: [::Post, ::Project],
+          html: {edit: {input: {attributes: {title: "Custom"}}}}
+      end
+
+      visit avo.new_resources_comment_path
+
+      # The record selects sit in <template> tags until a type is picked, and Capybara doesn't look inside those.
+      html = Nokogiri::HTML5(page.html)
+      selects = html.css("select[name='comment[commentable_type]'], template[data-type] select[name='comment[commentable_id]']")
+      expect(selects.map { |select| select[:title] }).to eq(["Custom"] * 3)
     end
 
     it "keeps the attributes the input already sets from the field's options" do
