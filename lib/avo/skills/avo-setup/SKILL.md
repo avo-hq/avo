@@ -38,7 +38,7 @@ The default install is every add-on on a 14-day trial, with no card, run by the 
 
 ### Look for a license first
 
-Skip this section when the install has already run (the docs prompt sends you straight to [After install](#after-install-onboard-the-app)): the key in `.env` is the one the installer wrote.
+When the install has already run, skip all of "Full install" and the Workflow and continue at [After install](#after-install-onboard-the-app), where the docs prompt sends you. The key in `.env` is the one the installer wrote.
 
 Look before you create. Each check only tests whether a value is set and prints nothing else. Never read, print, source, copy or pass a key's value, and never ask the user to paste one into the chat.
 
@@ -46,7 +46,7 @@ Look before you create. Each check only tests whether a value is set and prints 
 2. **Only machine-wide.** `AVO_LICENSE_KEY` or `BUNDLE_PACKAGER__DEV` in a shell rc file (`grep -qsE 'AVO_LICENSE_KEY|BUNDLE_PACKAGER__DEV' ~/.zshrc ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile ~/.config/fish/config.fish`), or a token in the global Bundler config (`grep -qsi packager__dev ~/.bundle/config`; Bundler stores the host uppercased, with `__` for the dot). It likely belongs to another app, and a license covers one production URL. Ask once: use it, or start a new trial.
 3. **Nothing found.** Run the agent installer without asking.
 
-On Avo 3, stop and point the user to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. Check the requirements in step 1 of the Workflow before you start. The AI chat needs PostgreSQL (`bin/rails runner 'puts ActiveRecord::Base.connection.adapter_name'`): on another database, tell the user before you start that the chat will not work there.
+On Avo 3, stop and point the user to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. Check the requirements in step 1 of the Workflow before you start. The AI chat needs PostgreSQL (`bin/rails runner 'puts ActiveRecord::Base.connection_db_config.adapter'`): on another database, tell the user before you start that the chat will not work there.
 
 ### Run the agent installer
 
