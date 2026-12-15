@@ -408,8 +408,10 @@ module Avo
         # Containers hydrate their items with the view and resource only.
         hydrate(record: resource.record) if record.nil? && resource.present?
 
+        field_value = value
+
         # Ask a relation with EXISTS instead of loading every row.
-        value.is_a?(ActiveRecord::Relation) ? value.none? : value.blank?
+        field_value.is_a?(ActiveRecord::Relation) ? field_value.none? : field_value.blank?
       end
 
       # Used by Avo to fill the record with the default value on :new and :edit views
