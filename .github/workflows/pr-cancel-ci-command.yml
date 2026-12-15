@@ -76,14 +76,17 @@ jobs:
               if (run.event === "push") return false;
               if (run.pull_requests?.length) return run.pull_requests.some((p) => p.number === prNumber);
               return ["pull_request", "pull_request_target", "workflow_dispatch"].includes(run.event) &&
+                (fromFork || pr.head.ref !== pr.base.repo.default_branch) &&
                 run.head_repository?.full_name === headRepo &&
                 (run.head_sha === pr.head.sha || (fromFork && run.head_branch === pr.head.ref));
             };
 
-            const cancelled = new Map();
+            const handled = new Set();
+            const cancelled = [];
+            const failed = [];
             const cancelActiveRuns = async () => {
               const runs = new Map();
-              for (const status of ["queued", "in_progress", "waiting", "requested", "pending", "action_required"]) {
+              for (const status of ["queued", "in_progress", "waiting", "requested", "pending"]) {
                 const page = await actions.paginate(actions.rest.actions.listWorkflowRunsForRepo, {
                   owner,
                   repo,
@@ -92,32 +95,34 @@ jobs:
                   per_page: 100,
                 });
                 for (const run of page) {
-                  if (run.id !== context.runId && !cancelled.has(run.id) && belongsToPr(run)) runs.set(run.id, run);
+                  if (run.id !== context.runId && !handled.has(run.id) && belongsToPr(run)) runs.set(run.id, run);
                 }
               }
               for (const run of runs.values()) {
+                handled.add(run.id);
                 try {
                   await actions.rest.actions.cancelWorkflowRun({ owner, repo, run_id: run.id });
-                  cancelled.set(run.id, run);
+                  cancelled.push(run);
                 } catch (error) {
                   // 409: the run finished between listing and cancelling.
-                  if (error.status !== 409) throw error;
+                  if (error.status !== 409) failed.push(`- [${run.name}](${run.html_url}): ${error.message}`);
                 }
               }
+              return [...runs.values()].some((run) => run.event === "issue_comment");
             };
 
-            await cancelActiveRuns();
-            // A comment command cancelled mid-script, such as /full-suite, may already have started a run that the
-            // first scan missed. Scan once more after that run has had time to appear.
-            if ([...cancelled.values()].some((run) => run.event === "issue_comment")) {
+            // A comment command such as /full-suite may already have started a run that the first scan missed, even
+            // when it finished before it could be cancelled. Scan once more after that run has had time to appear.
+            if (await cancelActiveRuns()) {
               await new Promise((resolve) => setTimeout(resolve, 20000));
               await cancelActiveRuns();
             }
 
-            const body = cancelled.size
-              ? `Cancelled ${cancelled.size} CI run${cancelled.size === 1 ? "" : "s"}:\n\n` +
-                [...cancelled.values()].map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n")
+            let body = cancelled.length
+              ? `Cancelled ${cancelled.length} CI run${cancelled.length === 1 ? "" : "s"}:\n\n` +
+                cancelled.map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n")
               : "No queued or running CI runs found for this PR.";
+            if (failed.length) body += `\n\nCould not cancel:\n\n${failed.join("\n")}`;
             core.info(body);
 
             try {
