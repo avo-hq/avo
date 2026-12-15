@@ -44,14 +44,14 @@ RSpec.describe Avo::Fields::Concerns::HasHTMLAttributes do
       expect(html_attributes(-> { edit { input { attributes { {maxlength: 6} } } } })).to eq(maxlength: 6)
     end
 
-    it "merges the attributes declared at every level of the block notation" do
+    it "merges the attributes declared at every level of the block notation, the most specific level winning" do
       html = -> do
-        attributes(title: "Everywhere")
-        input { attributes(inputmode: "numeric") }
-        edit { input { attributes(maxlength: 6) } }
+        attributes(title: "Everywhere", spellcheck: false)
+        input { attributes(inputmode: "numeric", title: "Every input") }
+        edit { input { attributes(maxlength: 6, title: "Edit input") } }
       end
 
-      expect(html_attributes(html)).to eq(title: "Everywhere", inputmode: "numeric", maxlength: 6)
+      expect(html_attributes(html)).to eq(title: "Edit input", spellcheck: false, inputmode: "numeric", maxlength: 6)
     end
 
     it "keeps the attributes of one view and element to that view and element" do

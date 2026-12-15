@@ -94,14 +94,12 @@ module Avo
         end
 
         def get_html_from_block(name = nil, element:, html_builder:, view:)
-          values = []
-
-          # get view ancestor
-          values << html_builder.dig_stack(view, element, name)
-          # get element ancestor
-          values << html_builder.dig_stack(element, name)
-          # get direct ancestor
-          values << html_builder.dig_stack(name)
+          # Least specific first, so on a merge the view's own value wins over the element's and the field-wide one.
+          values = [
+            html_builder.dig_stack(name),
+            html_builder.dig_stack(element, name),
+            html_builder.dig_stack(view, element, name)
+          ]
 
           values_type = if hash_attribute?(name)
             :hash
