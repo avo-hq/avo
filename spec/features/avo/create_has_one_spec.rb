@@ -29,4 +29,30 @@ RSpec.feature "CreateHasOne", type: :feature do
     expect(page).to have_text "Detach main post"
     expect(page).to have_text "Main post name"
   end
+
+  describe "a has_one without an inverse" do
+    let!(:course) { create :course }
+
+    before do
+      Avo::Resources::Course.with_temporary_items do
+        field :name, as: :text
+        field :featured_link, as: :has_one
+      end
+    end
+
+    after { Avo::Resources::Course.restore_items_from_backup }
+
+    it "creates a record linked to the parent through its belongs_to" do
+      expect(Course.reflect_on_association(:featured_link).inverse_of).to be_nil
+
+      visit "/admin/resources/courses/#{course.to_param}"
+      click_on "Create new featured link"
+
+      fill_in "course_link_link", with: "https://example.com/featured"
+      save
+
+      expect(page).to have_text "Course link was successfully created."
+      expect(course.reload.featured_link.link).to eq "https://example.com/featured"
+    end
+  end
 end
