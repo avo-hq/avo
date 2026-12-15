@@ -40,6 +40,14 @@ module Avo
       end
     end
 
+    # turbo_power's app/jobs references ActiveJob, so eager loading it crashes apps without Active Job,
+    # like `rails new --minimal` in production. turbo-rails skips its own jobs the same way.
+    initializer "avo.turbo_power_no_active_job", before: :set_eager_load_paths do
+      unless defined?(ActiveJob)
+        Rails.autoloaders.main.do_not_eager_load(TurboPower::Engine.root.join("app", "jobs").to_s)
+      end
+    end
+
     initializer "avo.tailwindcss", after: :load_config_initializers do
       next unless Rails.env.development?
       next unless defined?(Rails::Server)
