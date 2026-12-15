@@ -31,6 +31,9 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   end
 
   def can_see_the_create_button?
+    # Without a relation back to the parent, the created record would be saved unlinked
+    return false if via_relation.nil?
+
     create = "create_#{@field.id}?"
 
     authorization_service = @resource.authorization
@@ -55,12 +58,12 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
 
   private
 
-  # Avo 2 needed no inverse, so many has_ones declared with `foreign_key:` have none. Create can link through the
-  # child's belongs_to on that key instead, writing the parent's `id`, so not over a join or a custom `primary_key:`.
+  # Create writes the parent's `id` to the child's key, which a custom `primary_key:` does not read, and its save
+  # raises over a join model. Avo 2 needed no inverse, so without one it links through the child's belongs_to.
   def via_relation
     reflection = @field.resource.model_class.reflect_on_association(@field.association_name)
-    return reflection.inverse_of.name if reflection.inverse_of
     return if reflection.options[:through] || reflection.options[:primary_key]
+    return reflection.inverse_of.name if reflection.inverse_of
 
     reflection.klass.reflect_on_all_associations(:belongs_to).find { |belongs_to|
       [belongs_to.foreign_key, (belongs_to.foreign_type if belongs_to.polymorphic?)].map(&:to_s) ==
