@@ -129,7 +129,7 @@ This generates `config/initializers/avo.rb`, adds `mount_avo` to `config/routes.
 bin/rails app:template LOCATION='https://avohq.io/app-template'
 ```
 
-To install the **full stack** (Avo plus every add-on the license includes, AI, the MCP server and the REST API), follow the prompt on the Installation docs page: add `avo` and the add-ons to the Gemfile (a `403` from Bundler for one add-on means the license doesn't include it, so leave it out), run `avo:install`, then each add-on's own installer from its docs page and `bin/rails db:migrate`. An app already on Avo 4 updates with `bin/rails avo:update` and only adds the missing add-ons; an app on Avo 3 goes through the Avo 3 → 4 upgrade first.
+To install the **full stack** (Avo plus every add-on the license includes, AI, the MCP server and the REST API), follow the prompt on the Installation docs page: add `avo` and the add-ons to the Gemfile, run `bin/rails generate avo:install`, then each add-on's own installer from its docs page and `bin/rails db:migrate`. Bundler answering `403` for one add-on while the others bundle means the license doesn't include it: take it out of the Gemfile and tell the user. A `403` on every paid gem is a token problem (step 3), not a license one. An app already on Avo 4 updates with `bin/rails avo:update` (then works through the upgrade guide for the versions crossed — **avo-update**), and each add-on it adds still needs its installer and migrations; an app on Avo 3 goes through the Avo 3 → 4 upgrade first.
 
 Then install the Avo skills, so the coding agent follows the docs for the Avo version the app runs (add-ons that ship skills of their own, such as `avo-ai`, need it too):
 
