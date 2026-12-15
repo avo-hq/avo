@@ -17,7 +17,8 @@ Getting Avo into a Rails app is four moving parts: **install** the right gems, *
 Authoritative docs — fetch on demand rather than guessing, and verify every option name against the docs or the app's installed Avo source before writing it:
 
 - Docs map (start here to discover pages): https://docs.avohq.io/4.0/docs-map.md
-- Installation: https://docs.avohq.io/4.0/installation.md
+- Installation (the full-stack setup prompt a coding agent follows): https://docs.avohq.io/4.0/installation.md
+- Manual installation (requirements, one-command and step-by-step install, starter kits, updating, GitHub installs, subdomains): https://docs.avohq.io/4.0/manual-installation.md
 - Routing / mounting: https://docs.avohq.io/4.0/routing.md
 - Gem server authentication: https://docs.avohq.io/4.0/gem-server-authentication.md
 - Licensing: https://docs.avohq.io/4.0/licensing.md
@@ -128,13 +129,13 @@ This generates `config/initializers/avo.rb`, adds `mount_avo` to `config/routes.
 bin/rails app:template LOCATION='https://avohq.io/app-template'
 ```
 
-To install the **full stack** (Avo plus the add-ons the license includes, starter dashboard, Settings form/page, Avo AI, the MCP server and agent skills), run the agent installer instead:
+To install the **full stack** (Avo plus every add-on the license includes, AI, the MCP server and the REST API), follow the prompt on the Installation docs page: add `avo` and the add-ons to the Gemfile (a `403` from Bundler for one add-on means the license doesn't include it, so leave it out), run `avo:install`, then each add-on's own installer from its docs page and `bin/rails db:migrate`. An app already on Avo 4 updates with `bin/rails avo:update` and only adds the missing add-ons; an app on Avo 3 goes through the Avo 3 → 4 upgrade first.
+
+Then install the Avo skills, so the coding agent follows the docs for the Avo version the app runs (add-ons that ship skills of their own, such as `avo-ai`, need it too):
 
 ```bash
-bin/rails app:template LOCATION=https://avohq.io/install/agent.rb
+bin/rails generate avo:skills
 ```
-
-It prints an activation URL and code: hand both to the user and wait while they sign in on Avo HQ and approve the install, then let it finish and verify the migrations and routes. No license key or gem-server token goes through the chat. It starts a 14-day trial of the all-add-ons bundle (no card required; it converts to paid at the end only if the account has a card on file).
 
 **Installing from GitHub** (not rubygems) means precompiled assets aren't shipped — you must compile them yourself and hook that into deploys:
 
