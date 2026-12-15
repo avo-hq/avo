@@ -275,6 +275,13 @@ export default class extends Controller {
     this.updateActiveAppearanceThemeOptionFor(this.currentAppearanceThemeValue)
   }
 
+  // The tiles load in a frame when the picker first opens, so they may postdate a pick made on this page.
+  appearanceThemeOptionTargetConnected(option) {
+    if (!this.currentAppearanceThemeValue) return
+
+    option.classList.toggle('color-scheme-switcher__theme-option--active', option.dataset.appearanceTheme === this.currentAppearanceThemeValue)
+  }
+
   updateActiveAppearanceThemeOptionFor(active) {
     if (!this.hasAppearanceThemeOptionTarget) return
 

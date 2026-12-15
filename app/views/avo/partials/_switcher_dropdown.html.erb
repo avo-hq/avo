@@ -20,7 +20,7 @@
           <% if show_theme_picker %>
             <div class="color-scheme-switcher__section">
               <div class="color-scheme-switcher__section-label"><%= avo_appearance_t("themes") %></div>
-              <%= render partial: "avo/partials/theme_options", locals: {offered_themes: offered_themes, active_theme: active_theme} %>
+              <%= turbo_frame_tag "appearance_themes_compact", src: avo.appearance_themes_path, loading: :lazy, data: {action: "turbo:frame-load->dropdown-menu#focusActiveItem"} %>
             </div>
           <% end %>
 
