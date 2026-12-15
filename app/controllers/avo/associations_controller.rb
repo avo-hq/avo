@@ -125,6 +125,8 @@ module Avo
           @record.send(association_name).delete @attachment_record
         else
           @record.send(:"#{association_name}=", nil)
+          # A has_one writes on assignment, but a belongs_to only when its owner saves
+          raise ActiveRecord::Rollback if @reflection.belongs_to? && !@record.save
         end
 
         true
