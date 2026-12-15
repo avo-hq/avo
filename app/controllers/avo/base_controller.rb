@@ -5,6 +5,8 @@ module Avo
     include Avo::Concerns::AssociationQueryScope
     include Avo::Concerns::SafeCall
 
+    SEARCH_TEXT_MAX_LENGTH = 200
+
     before_action :set_resource_name
     before_action :set_resource
     before_action :set_record, only: [:show, :edit, :destroy, :update, :preview, :dependents]
@@ -958,6 +960,9 @@ module Avo
 
     def apply_search
       return if @resource.class.search_query.nil? || params[:q].nil?
+
+      # Search procs often run LIKE on several columns, so a very long text costs seconds on a big table.
+      params[:q] = params[:q].first(SEARCH_TEXT_MAX_LENGTH) if params[:q].is_a?(String)
 
       @query = Avo::ExecutionContext.new(
         target: @resource.class.search_query,
