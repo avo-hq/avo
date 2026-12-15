@@ -59,7 +59,7 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   # child's belongs_to on that key instead, writing the parent's `id`, so not over a join or a custom `primary_key:`.
   def via_relation
     reflection = @field.resource.model_class.reflect_on_association(@field.association_name)
-    return reflection.inverse_of.name if reflection.inverse_of.present?
+    return reflection.inverse_of.name if reflection.inverse_of
     return if reflection.options[:through] || reflection.options[:primary_key]
 
     reflection.klass.reflect_on_all_associations(:belongs_to).find { |belongs_to|
