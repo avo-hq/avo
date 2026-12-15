@@ -1,0 +1,122 @@
+name: PR cancel CI command
+
+# issue_comment runs from main. `/cancel-ci` on a PR cancels every queued or running workflow run for that PR. A run
+# belongs to the PR when it lists the PR, runs the PR's head commit or branch (pull_request runs, a
+# `gh workflow run --ref <branch>` dispatch), or is an issue_comment run, which carries the PR's title as its name.
+#
+# This is a copy of avo-hq/workspace's reusable cancel-ci.yml: this repo is public and cannot call a private repo's
+# workflow. Change both together.
+#
+# Only people with write access can cancel. Listing and cancelling use GITHUB_TOKEN; the reply posts as the App bot.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: write
+  issues: write
+  pull-requests: read
+
+jobs:
+  cancel:
+    if: |
+      github.event.issue.pull_request &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(github.event.comment.body, '/cancel-ci')
+    # GitHub-hosted so the App private key never runs on third-party runners.
+    runs-on: ubuntu-latest
+    env:
+      HAS_APP: ${{ secrets.WORKFLOW_BOT_APP_ID != '' && secrets.WORKFLOW_BOT_APP_PRIVATE_KEY != '' }}
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.WORKFLOW_BOT_APP_ID }}
+          private-key: ${{ secrets.WORKFLOW_BOT_APP_PRIVATE_KEY }}
+
+      - uses: actions/github-script@v7
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token || github.token }}
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const command = context.payload.comment.body.trim().split("\n")[0].trim();
+
+            if (command !== "/cancel-ci") {
+              return;
+            }
+
+            const actions = getOctokit(process.env.ACTIONS_TOKEN);
+
+            if (!context.payload.repository.private) {
+              const username = context.payload.comment.user.login;
+              const { data } = await actions.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username });
+              if (!["admin", "write"].includes(data.permission)) {
+                core.info(`${username} has ${data.permission} access; /cancel-ci needs write.`);
+                return;
+              }
+            }
+
+            const prNumber = context.issue.number;
+            const { data: pr } = await actions.rest.pulls.get({ owner, repo, pull_number: prNumber });
+            const headRepo = pr.head.repo?.full_name;
+            const onDefaultBranch = headRepo === `${owner}/${repo}` && pr.head.ref === pr.base.repo.default_branch;
+
+            const belongsToPr = (run) =>
+              run.pull_requests?.some((p) => p.number === prNumber) ||
+              (run.head_repository?.full_name === headRepo && !onDefaultBranch &&
+                (run.head_sha === pr.head.sha || run.head_branch === pr.head.ref)) ||
+              (run.event === "issue_comment" && run.display_title === pr.title);
+
+            const runs = new Map();
+            for (const status of ["queued", "in_progress", "waiting", "requested", "pending"]) {
+              const page = await actions.paginate(actions.rest.actions.listWorkflowRunsForRepo, {
+                owner,
+                repo,
+                status,
+                created: `>=${pr.created_at}`,
+                per_page: 100,
+              });
+              for (const run of page) {
+                if (run.id !== context.runId && belongsToPr(run)) runs.set(run.id, run);
+              }
+            }
+
+            const cancelled = [];
+            for (const run of runs.values()) {
+              try {
+                await actions.rest.actions.cancelWorkflowRun({ owner, repo, run_id: run.id });
+                cancelled.push(run);
+              } catch (error) {
+                // 409: the run finished between listing and cancelling.
+                if (error.status !== 409) throw error;
+              }
+            }
+
+            const body = cancelled.length
+              ? `Cancelled ${cancelled.length} CI run${cancelled.length === 1 ? "" : "s"}:\n\n` +
+                cancelled.map((run) => `- [${run.name}](${run.html_url}) (${run.event})`).join("\n")
+              : "No queued or running CI runs found for this PR.";
+            core.info(body);
+
+            try {
+              await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body });
+            } catch (error) {
+              core.warning(`Could not post ack comment: ${error.message}`);
+            }
+
+            try {
+              await github.rest.reactions.createForIssueComment({
+                owner,
+                repo,
+                comment_id: context.payload.comment.id,
+                content: "+1",
+              });
+            } catch (error) {
+              core.warning(`Could not add +1 reaction: ${error.message}`);
+            }

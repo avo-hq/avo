@@ -43,6 +43,10 @@ Thank you for considering to contribute to Avo. These are our recommendations to
 Thank you!
 
 
+## Cancelling a PR's CI
+
+Maintainers can comment `/cancel-ci` on a PR to cancel all of its queued and running workflow runs. It needs write access to the repo.
+
 ## Getting your local environment set up
 
 NOTE: We're using our local Postgres instance by default.
