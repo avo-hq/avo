@@ -70,6 +70,23 @@ module Avo
     end
   end
 
+  # An error an action's `handle` raised, raised again as a 500. Rails' error page reads `backtrace_locations`, so the
+  # original's are passed on: the page then shows the action's own code.
+  class ActionError < StandardError
+    def initialize(error)
+      @error = error
+      super("#{error.class}: #{error.message}")
+    end
+
+    def backtrace
+      @error.backtrace
+    end
+
+    def backtrace_locations
+      @error.backtrace_locations
+    end
+  end
+
   class NoPolicyError < StandardError; end
 
   class MissingGemError < StandardError; end

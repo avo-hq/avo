@@ -1,6 +1,7 @@
 ---
 pl:
   avo:
+    action_failed: Coś poszło nie tak podczas wykonywania akcji.
     action_ran_successfully: Akcja została pomyślnie wykonana!
     actions: Akcje
     add_filter: Dodaj filtr

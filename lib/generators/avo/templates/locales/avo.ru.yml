@@ -1,6 +1,7 @@
 ---
 ru:
   avo:
+    action_failed: Что-то пошло не так при выполнении действия.
     action_ran_successfully: Действие успешно выполнено!
     actions: Действия
     add_filter: Добавить фильтр

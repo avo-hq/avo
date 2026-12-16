@@ -1,6 +1,7 @@
 ---
 ua:
   avo:
+    action_failed: Під час виконання дії щось пішло не так.
     action_ran_successfully: Дія успішно виконана!
     actions: Дії
     add_filter: Додати фільтр

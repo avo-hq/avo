@@ -1,6 +1,7 @@
 ---
 nn:
   avo:
+    action_failed: Noko gjekk gale under køyring av handlinga.
     action_ran_successfully: Suksess!
     actions: Handlingar
     add_filter: Legg til filter

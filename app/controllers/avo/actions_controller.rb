@@ -66,6 +66,19 @@ module Avo
 
       @response = performed_action.response
       respond
+    rescue => error
+      # Where Rails shows full error pages, the developer sees the error. On a 4xx (RecordInvalid, RecordNotFound) Turbo
+      # reloads without showing it (#4046), so those go out as a 500, with no cause for `rescue_from` to match.
+      if request.get_header("action_dispatch.show_detailed_exceptions")
+        raise if ActionDispatch::ExceptionWrapper.status_code_for_exception(error.class.name) == 500
+        raise ActionError.new(error), cause: nil
+      end
+
+      logger.error error.full_message(highlight: false)
+      Rails.error.report(error, handled: false)
+
+      flash.now[:error] = I18n.t("avo.action_failed")
+      render turbo_stream: [turbo_stream.avo_close_modal, turbo_stream.avo_flash_alerts]
     end
 
     private

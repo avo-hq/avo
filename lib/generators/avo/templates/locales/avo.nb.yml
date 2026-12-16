@@ -1,6 +1,7 @@
 ---
 nb:
   avo:
+    action_failed: Noe gikk galt under kjøring av handlingen.
     action_ran_successfully: Suksess!
     actions: Handlinger
     add_filter: Legg til filter

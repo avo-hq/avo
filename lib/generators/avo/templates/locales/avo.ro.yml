@@ -1,6 +1,7 @@
 ---
 ro:
   avo:
+    action_failed: Ceva nu a mers bine la rularea acțiunii.
     action_ran_successfully: Acțiunea a rulat cu succes!
     actions: Acțiuni
     add_filter: Adăugați filtru

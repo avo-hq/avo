@@ -1,6 +1,7 @@
 ---
 ja:
   avo:
+    action_failed: アクションの実行中にエラーが発生しました。
     action_ran_successfully: アクションは正常に実行されました！
     actions: アクション
     add_filter: フィルターの追加

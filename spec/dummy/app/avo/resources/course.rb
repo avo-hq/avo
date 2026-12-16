@@ -138,5 +138,6 @@ class Avo::Resources::Course < Avo::BaseResource
 
   def actions
     action Avo::Actions::ShowCurrentTime
+    action Avo::Actions::Test::ClearName
   end
 end
