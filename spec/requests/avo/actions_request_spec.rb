@@ -222,7 +222,8 @@ RSpec.describe "Actions", type: :request do
   # avo-hq/avo#3848: with several records selected on the index, or none, the
   # action has no record, and a belongs_to field used to crash the modal.
   describe "belongs_to field without a single selected record" do
-    let!(:user) { create(:user) }
+    # The apostrophe pins the option label's HTML escaping, which a random Faker name only hit now and then.
+    let!(:user) { create(:user, last_name: "O'Conner") }
     let(:fish_ids) { create_list(:fish, 2).map(&:to_param).join(",") }
 
     it "opens the modal with several records selected" do
@@ -234,7 +235,7 @@ RSpec.describe "Actions", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to match(/<select[^>]*name="fields\[user_id\]"/)
-      expect(response.body).to include "<option value=\"#{user.to_param}\">#{user.name}</option>"
+      expect(response.body).to include "<option value=\"#{user.to_param}\">#{ERB::Util.html_escape(user.name)}</option>"
     end
 
     it "opens the modal with no record selected" do
