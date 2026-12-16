@@ -25,6 +25,7 @@ class Avo::Fields::Common::Files::ListViewerComponent < Avo::BaseComponent
     @field.lightbox? && @field.value.attachments.any? { |file| @field.lightbox_for?(file) }
   end
 
+  # The template makes each grid tile a size container, so `100cqw` caps an image's height at its column's width.
   def view_type_component(file)
     @component_class.new(field: @field, resource: @resource, file: file, extra_classes: "w-auto max-h-[100cqw]")
   end
