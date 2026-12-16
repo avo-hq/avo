@@ -40,6 +40,28 @@ RSpec.describe "hide_if_blank", type: :feature do
     expect(page).to have_field "post_body"
   end
 
+  it "applies show defaults to computed and formatted values" do
+    original = Avo.configuration.field_defaults
+    Avo.configuration.field_defaults = {text: {hide_if_blank: :show}}
+    Avo::Resources::Post.with_temporary_items do
+      field :id, as: :id
+      field :docs, as: :text, format_using: -> { link_to record.name, "/docs" }
+      field :summary, as: :text do
+        record.name
+      end
+      field :body, as: :text
+      field :name, as: :text, format_using: -> { "" }
+    end
+
+    visit avo.resources_post_path(blank_post)
+    expect(page).to have_css '[data-field-id="docs"] a[href="/docs"]', text: blank_post.name
+    expect(page).to have_css '[data-field-id="summary"]', text: blank_post.name
+    expect(page).not_to have_css '[data-field-id="body"]'
+    expect(page).not_to have_css '[data-field-id="name"]'
+  ensure
+    Avo.configuration.field_defaults = original
+  end
+
   it "hides a blank field on edit, also after a failed update, and keeps a filled one" do
     body_field hide_if_blank: :edit
 

@@ -6,6 +6,7 @@ class Avo::Fields::CheckboxListField::EditComponent < Avo::Fields::EditComponent
 
     @data = @field.get_html(:data, view: view, element: :input)
     @style = @field.get_html(:style, view: view, element: :input)
+    @attributes = @field.get_html(:attributes, view: view, element: :input)
     @form_scope = @form.object_name
     @options = @field.options
     @inline_search = @field.inline_search?

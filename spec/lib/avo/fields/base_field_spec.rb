@@ -7,6 +7,16 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
     described_class.new(id, **args).hydrate(resource: product_resource, view: Avo::ViewInquirer.new(:show))
   end
 
+  describe "#visible?" do
+    it "runs the formatter once per blank check" do
+      calls = 0
+      field = build_field(:title, hide_if_blank: :show, format_using: -> { calls += 1 })
+
+      expect(field).to be_visible
+      expect(calls).to eq 1
+    end
+  end
+
   describe "#translation_key" do
     it "returns the resource-scoped key by default when a resource is present" do
       field = build_field(:title)
@@ -327,6 +337,33 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
 
         expect(field.tooltip_anchor).to eq(:block), "expected #{type} to anchor as a block"
       end
+    end
+  end
+
+  describe "#value_format" do
+    it "is stated by the built-in rich text fields" do
+      expect(Avo::Fields::TrixField.new(:body).value_format).to eq "HTML"
+      expect(Avo::Fields::TiptapField.new(:body).value_format).to eq "HTML"
+      expect(Avo::Fields::EasyMdeField.new(:body).value_format).to eq "Markdown"
+    end
+
+    it "is nil for a field that states none" do
+      expect(Avo::Fields::TextField.new(:title).value_format).to be_nil
+    end
+
+    it "takes the field's own option over its type's" do
+      field = Avo::Fields::TrixField.new(:body, value_format: "HTML. Keep the existing tags.")
+
+      expect(field.value_format).to eq "HTML. Keep the existing tags."
+    end
+
+    it "is inherited by a custom field type and can be stated by one" do
+      inheriting = Class.new(Avo::Fields::TrixField)
+      stating = Class.new(described_class) { self.value_format = "Markdown" }
+
+      expect(inheriting.new(:body).value_format).to eq "HTML"
+      expect(stating.new(:body).value_format).to eq "Markdown"
+      expect(described_class.new(:body).value_format).to be_nil
     end
   end
 end

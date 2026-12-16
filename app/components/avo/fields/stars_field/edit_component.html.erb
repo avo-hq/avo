@@ -7,7 +7,8 @@
       data-component="avo/fields/common/stars_component"
       data-stars-field-target="starsContainer"
       data-max="<%= @field.max %>"
-      data-current-value="<%= @field.value || 0 %>">
+      data-current-value="<%= @field.value || 0 %>"
+      <%= tag.attributes(@field.get_html(:attributes, view: view, element: :input)) %>>
       <% (1..@field.max).each do |rating_value| %>
         <%= helpers.svg('tabler/filled/star',
           class: class_names("star inline-block me-0.5", filled: rating_value <= (@value || 0)),

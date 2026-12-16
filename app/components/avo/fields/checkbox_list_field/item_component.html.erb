@@ -1,5 +1,6 @@
 <%= tag.label class: "checkbox-list__row", for: @input_html_id, data: row_data do %>
   <%= tag.input(
+    **@input_attributes,
     type: "checkbox",
     id: @input_html_id,
     name: @name,

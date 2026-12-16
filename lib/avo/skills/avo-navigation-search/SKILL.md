@@ -86,7 +86,7 @@ class Avo::Resources::User < Avo::BaseResource
 end
 ```
 
-- `q` — the stripped search string. (`params[:q]` for the raw value.)
+- `q` — the stripped search string. (`params[:q]` for the raw value.) Both hold at most the first 200 characters (4.5.23+).
 - `query` — the base scope **with authorization scopes already applied**; always search off it.
 - Avo recommends [ransack](https://github.com/activerecord-hackery/ransack) but it isn't mandatory — the proc can run any query. If using ransack, add `gem "ransack"`.
 - The examples match text with `_i_cont`, for PostgreSQL. Since ransack 6.0, `_cont` there is a case-sensitive `LIKE`, so "open" does not find "OpenAI". On SQLite, write `_cont` instead: its `LIKE` already ignores ASCII case, and `_i_cont` wraps the column in `LOWER()`, which leaves accented capitals alone, so values holding one stop matching. MySQL ignores case with either under its default collations.
@@ -153,7 +153,7 @@ end
 
 ### Limit results
 
-Avo caps each resource's results at `config.search_results_count` (default `8`) — **unless your proc already calls `.limit()`, in which case your limit wins**. The dedicated global results page ignores the cap.
+Avo caps each resource's results at `config.search_results_count` (default `8`) — **unless your proc already calls `.limit()`, in which case your limit wins**. The dedicated global results page (avo-advanced_search) lists up to 100 per resource instead (4.5.3+; before that, every match).
 
 ```ruby
 config.search_results_count = 16   # global, in the initializer
@@ -176,7 +176,7 @@ query: -> {
   when :global, :association
     [
       { _id: 1, _label: "Record One", _url: "https://example.com/1", _description: "…", _avatar: "https://…", _avatar_type: :rounded }
-    ].first(20)   # array results are NOT auto-capped — cap yourself
+    ].first(20)   # limit it yourself: Avo trims an Array only after your proc built it
   else # the resource index and the kanban card picker — these require a relation
     query.ransack(name_i_cont: params[:q], m: "or").result(distinct: false)
   end
@@ -264,7 +264,7 @@ Jump-to-menu-item shortcuts go through the menu `hotkey:` option, or `self.hotke
 - **`icon:` isn't universal.** It works on `section` and individual items, **not** on `group` or on sub-items nested inside a `resource` or `link_to` block. (`link_to` takes a block for sub-items too, not just `resource` — the parent link stays clickable and Avo forces it active while a child is.)
 - **Ransack v4+ needs an allowlist.** Add `ransackable_attributes` (and often `ransackable_associations`) to any model you search, or the query raises.
 - **`search_type` is undefined on Community-only installs and for avo-ai and the MCP server.** Only avo-advanced_search (index/global/association) and avo-kanban (`:kanban`) inject it. Guard with `defined?(search_type) && search_type == :global`; detect the kanban picker the same way with `:kanban`, since `params[:for_kanban_board]` is no longer set.
-- **Custom array-result providers aren't auto-capped.** `config.search_results_count` only applies to relations without their own `.limit()` — cap arrays yourself with `.first(N)`.
+- **Limit an array-result provider yourself.** avo-advanced_search 4.5.3+ trims the Array to `config.search_results_count` (100 on the results page), but only after your proc has built every item, so limit the relation before mapping it. Older versions never trim it.
 - **`.limit()` in your `query:` proc always wins** over `config.search_results_count`.
 - **`search_on_type` can't be a lambda.** Any Proc is truthy, so it behaves as `true`; use a plain boolean. (`enabled` and `navigation_section` do accept lambdas.)
 - **`self.description` and search `item` titles can render raw HTML** in adjacent surfaces — never interpolate user-editable content (stored-XSS). See **avo-resources**.

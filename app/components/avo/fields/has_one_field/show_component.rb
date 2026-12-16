@@ -31,6 +31,9 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   end
 
   def can_see_the_create_button?
+    # Without a relation back to the parent, the created record would be saved unlinked
+    return false if via_relation.nil?
+
     create = "create_#{@field.id}?"
 
     authorization_service = @resource.authorization
@@ -42,16 +45,35 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   end
 
   def create_path
-    association_id = @field.resource.model_class.reflect_on_association(@field.association_name).inverse_of.name
-
     args = {
-      via_relation: association_id,
+      via_relation: via_relation,
       via_relation_class: @resource.model_class.to_s,
       via_resource_class: @resource.class,
       via_record_id: @resource.record_param,
-      via_association_type: :has_one
+      via_association_type: association_reflection.belongs_to? ? :belongs_to : :has_one
     }
 
     helpers.new_resource_path(resource: @field.target_resource, **args)
+  end
+
+  private
+
+  def association_reflection
+    @association_reflection ||= @field.resource.model_class.reflect_on_association(@field.association_name)
+  end
+
+  # Create writes the parent's `id` to the child's key, which a custom `primary_key:` does not read, and its save
+  # raises over a join model. Avo 2 needed no inverse, so without one it links through the child's belongs_to.
+  def via_relation
+    reflection = association_reflection
+    # The parent holds this key, so the create action sets the new record on the parent itself
+    return (reflection.name unless reflection.polymorphic?) if reflection.belongs_to?
+    return if reflection.options[:through] || reflection.options[:primary_key]
+    return reflection.inverse_of.name if reflection.inverse_of
+
+    reflection.klass.reflect_on_all_associations(:belongs_to).find { |belongs_to|
+      [belongs_to.foreign_key, (belongs_to.foreign_type if belongs_to.polymorphic?)].map(&:to_s) ==
+        [reflection.foreign_key, reflection.type].map(&:to_s)
+    }&.name
   end
 end

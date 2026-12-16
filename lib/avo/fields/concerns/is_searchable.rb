@@ -4,7 +4,7 @@ module Avo
       module IsSearchable
         extend ActiveSupport::Concern
 
-        # Don't remove, avo-pro hooks into this method to check if the field is searchable.
+        # Don't remove, avo-advanced_search hooks into this method to check if the field is searchable.
         def is_searchable? = false
       end
     end

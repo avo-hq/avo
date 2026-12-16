@@ -2,6 +2,7 @@ module Avo
   module Fields
     class TiptapField < BaseField
       resizable_editor target: ".tiptap.ProseMirror"
+      self.value_format = "HTML"
 
       attr_reader :always_show
 

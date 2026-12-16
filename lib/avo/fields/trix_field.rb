@@ -2,6 +2,7 @@ module Avo
   module Fields
     class TrixField < BaseField
       resizable_editor target: "trix-editor.trix-content"
+      self.value_format = "HTML"
 
       attr_reader :always_show
       attr_reader :attachment_key

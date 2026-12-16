@@ -4,6 +4,13 @@ module Avo
       module HasHTMLAttributes
         extend ActiveSupport::Concern
 
+        # Set by Avo or read as options by the Rails form helpers, so `attributes` can't replace them. A required
+        # select with no blank option raises; Avo forms are novalidate anyway, and `aria-required` still works.
+        RESERVED_HTML_ATTRIBUTES = %i[
+          class style data id name value type checked multiple form required
+          escape index namespace include_hidden skip_default_ids direct_upload
+        ].freeze
+
         attr_reader :html
 
         # Used to get attributes for elements and views
@@ -12,6 +19,7 @@ module Avo
         # get_html :data, view: :edit, element: :input
         # get_html :classes, view: :show, element: :wrapper
         # get_html :styles, view: :index, element: :wrapper
+        # get_html :attributes, view: :edit, element: :input
         def get_html(name = nil, element:, view:)
           view = view.to_sym if view.present?
 
@@ -32,6 +40,8 @@ module Avo
 
           add_action_data_attributes(attributes, name, element)
           add_resource_data_attributes(attributes, name, element, view)
+
+          attributes = normalize_html_attributes(attributes) if name == :attributes
 
           value_or_default name, attributes
         end
@@ -56,7 +66,22 @@ module Avo
         end
 
         def default_attribute_value(name)
-          (name == :data) ? {} : nil
+          hash_attribute?(name) ? {} : nil
+        end
+
+        def hash_attribute?(name)
+          name.in? [:data, :attributes]
+        end
+
+        # Lowercase symbol keys let an attribute the element sets itself replace these instead of rendering twice
+        # (browsers keep the first copy). `aria:` is flattened because the select fields pass their own `aria:` hash.
+        def normalize_html_attributes(attributes)
+          return {} unless attributes.is_a?(Hash)
+
+          attributes = attributes.to_h { |key, value| [key.to_s.downcase.to_sym, value] }
+          aria = attributes.delete(:aria)
+          attributes.merge!(aria.to_h { |key, value| [:"aria-#{key.to_s.dasherize.downcase}", value] }) if aria.is_a?(Hash)
+          attributes.reject { |key, _| key.in?(RESERVED_HTML_ATTRIBUTES) || key.start_with?("data-") }
         end
 
         def add_action_data_attributes(attributes, name, element)
@@ -78,16 +103,14 @@ module Avo
         end
 
         def get_html_from_block(name = nil, element:, html_builder:, view:)
-          values = []
+          # Least specific first, so on a merge the view's own value wins over the element's and the field-wide one.
+          values = [
+            html_builder.dig_stack(name),
+            html_builder.dig_stack(element, name),
+            html_builder.dig_stack(view, element, name)
+          ]
 
-          # get view ancestor
-          values << html_builder.dig_stack(view, element, name)
-          # get element ancestor
-          values << html_builder.dig_stack(element, name)
-          # get direct ancestor
-          values << html_builder.dig_stack(name)
-
-          values_type = if name == :data
+          values_type = if hash_attribute?(name)
             :hash
           else
             :string
@@ -115,7 +138,9 @@ module Avo
               value.is_a? String
             end.join " "
           elsif as == :hash
-            values.reduce({}, :merge)
+            values.select do |value|
+              value.is_a? Hash
+            end.reduce({}, :merge)
           end
 
           result if result.present?

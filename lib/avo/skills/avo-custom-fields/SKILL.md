@@ -216,6 +216,19 @@ end
 
 The selector is resolved inside the field wrapper *after* the editor boots, so client-rendered editors work too.
 
+### State the format of the value
+
+If the field stores formatted text, state the format on the field class (avo 4.5.20+). A writer that never sees the form's editor reads it: Avo AI's chat is told the format before it proposes or saves a value, so it sends HTML to an HTML field instead of Markdown.
+
+```ruby
+# app/avo/fields/my_editor_field.rb
+class Avo::Fields::MyEditorField < Avo::Fields::BaseField
+  self.value_format = "HTML"
+end
+```
+
+It is short free text, so it can say more (`"HTML. Keep the existing tags."`), and it is sent to the AI model provider, so put no secret in it. A single field overrides its type with the `value_format:` option: `field :body, as: :my_editor, value_format: "Markdown"`. Subclasses inherit it. A type that states none reports `nil`, and nothing changes for it.
+
 ### Pre-built Stimulus controllers
 
 Avo bundles reusable controllers so you don't have to ship JS for common patterns — e.g. `hidden-input`, a **one-way** reveal that hides content behind a trigger and makes no assumptions about how tall it is (for the height-aware two-way version, use `collapsable` above). Wire it in ERB: put `data-controller="hidden-input"` on a wrapper, add a link with `data: { action: "click->hidden-input#showContent" }`, and mark the collapsible div with `data-hidden-input-target="content"` plus the `hidden` class when `always_show` is `false`. See the custom-fields doc for the full markup.

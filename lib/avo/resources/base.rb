@@ -437,8 +437,7 @@ module Avo
       end
 
       # Renderable items for the resource view. Injects a header if none is
-      # defined and, when the user hasn't taken control by declaring at least
-      # one panel, wraps standalone field groups in a Panel + Card so they
+      # defined and wraps standalone field groups in a Panel + Card so they
       # render with the expected chrome at the top level.
       def get_items
         grouped_items = visible_items.slice_when do |prev, curr|
@@ -453,18 +452,16 @@ module Avo
           grouped_items.unshift({elements: [header], is_standalone: false})
         end
 
-        if items.none? { |item| item.is_panel? }
-          grouped_items.select { |group| group[:is_standalone] }.each do |group|
-            calculated_panel = Avo::Resources::Items::Panel.new
-            hydrate_item calculated_panel
+        grouped_items.select { |group| group[:is_standalone] }.each do |group|
+          calculated_panel = Avo::Resources::Items::Panel.new
+          hydrate_item calculated_panel
 
-            card = Avo::Resources::Items::Card.new
-            hydrate_item card
-            card.items_holder.items = group[:elements]
-            calculated_panel.items_holder.items = [card]
+          card = Avo::Resources::Items::Card.new
+          hydrate_item card
+          card.items_holder.items = group[:elements]
+          calculated_panel.items_holder.items = [card]
 
-            group[:elements] = calculated_panel
-          end
+          group[:elements] = calculated_panel
         end
 
         grouped_items.flat_map { |group| group[:elements] }

@@ -10,6 +10,7 @@ class Avo::Fields::CheckboxListField::ItemComponent < Avo::BaseComponent
   prop :name
   prop :checked, default: false
   prop :disabled, default: false
+  prop :input_attributes, default: {}.freeze
   prop :input_classes, default: nil
   prop :input_data, default: {}.freeze
   prop :input_html_id, default: nil

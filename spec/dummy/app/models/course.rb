@@ -26,6 +26,9 @@ class Course < ApplicationRecord
     # raise "raised"
   end
 
+  # `foreign_key:` stops Rails inferring an inverse, as in the Avo 2 apps of AVO-2089
+  has_one :featured_link, class_name: "Course::Link", foreign_key: :course_id
+
   def has_skills
     true
   end
