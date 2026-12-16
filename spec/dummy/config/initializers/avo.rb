@@ -55,7 +55,9 @@ Avo.configure do |config|
   config.click_row_to_view_record = true
 
   config.turbo = {
-    instant_click: true
+    # Nothing on the page shows a hover prefetch, so a spec can't wait for one; one fired as an example ends reaches
+    # the server during the rollback, shares the test's DB connection with no lock and can hang there for good.
+    instant_click: !Rails.env.test?
   }
 
   # config.resource_row_controls_config = {
