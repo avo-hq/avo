@@ -7,6 +7,7 @@ class Avo::Resources::Volunteer < Avo::BaseResource
 
     field :department, as: :select, grouped_options: Volunteer::DEPARTMENT_OPTIONS
     field :skills, as: :select, multiple: true, grouped_options: Volunteer::SKILLS_OPTIONS
+    field :interests, as: :tags, acts_as_taggable_on: :interests
   end
 
   def filters

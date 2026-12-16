@@ -45,6 +45,7 @@ module Avo
         set_query
         build_index_query
         apply_pagination
+        preload_table_tags
 
         # Create resources for each record
         # Duplicate the @resource before hydration to avoid @resource keeping last record.
@@ -728,6 +729,37 @@ module Avo
       safe_call :apply_dynamic_filters
 
       @query
+    end
+
+    # A tags field reads an association, so each table row would query its own tags. `preload`, as taggings are
+    # polymorphic and `includes` could turn into a JOIN. Computed fields and array columns have nothing to preload.
+    def preload_table_tags
+      return unless @resource.view_type.table? && @query.respond_to?(:preload)
+
+      associations = @resource.only_fields(only_root: true).filter_map do |field|
+        next unless field.is_a?(Avo::Fields::TagsField) && !field.computed && field.visible_in_view?(view: @resource.view)
+
+        reflection = @resource.model_class.reflect_on_association(field.attribute_id)
+        next if reflection.nil?
+
+        scope = reflection.scope
+        # A preload reorders tags sorted on the join table (acts_as_ordered_taggable_on) and refuses instance scopes.
+        next if scope && (scope.arity.nonzero? || reflection.klass.unscoped.instance_exec(&scope).order_values.any?)
+
+        field.attribute_id.to_sym
+      end
+
+      associations -= Array.wrap(@resource.includes)
+      return if associations.empty?
+
+      # The page only: @query is also the select-all query actions run on. Countless pagination returns an Array.
+      if @records.is_a?(ActiveRecord::Relation)
+        @records = @records.preload(*associations)
+      elsif ActiveRecord.version >= Gem::Version.new("7.0")
+        ActiveRecord::Associations::Preloader.new(records: @records, associations:).call
+      else
+        ActiveRecord::Associations::Preloader.new.preload(@records, associations)
+      end
     end
 
     def apply_sorting
