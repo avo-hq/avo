@@ -26,6 +26,6 @@ class Avo::Fields::Common::Files::ListViewerComponent < Avo::BaseComponent
   end
 
   def view_type_component(file)
-    @component_class.new(field: @field, resource: @resource, file: file)
+    @component_class.new(field: @field, resource: @resource, file: file, extra_classes: "w-auto max-h-[100cqw]")
   end
 end

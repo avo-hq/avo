@@ -6,6 +6,7 @@ class Avo::Fields::Common::Files::ViewType::GridItemComponent < Avo::BaseCompone
   prop :field
   prop :resource
   prop :file
+  prop :extra_classes
 
   def id
     @field.id
@@ -82,7 +83,7 @@ class Avo::Fields::Common::Files::ViewType::GridItemComponent < Avo::BaseCompone
 
   def image_arguments
     {
-      class: "rounded-lg max-w-full h-auto self-start object-cover",
+      class: "rounded-lg max-w-full h-auto self-start object-cover #{@extra_classes}",
       loading: :lazy,
       width: file.metadata["width"],
       height: file.metadata["height"]

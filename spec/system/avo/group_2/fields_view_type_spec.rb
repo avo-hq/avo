@@ -27,7 +27,7 @@ RSpec.feature "Fields view types", type: :system do
   end
 
   # https://github.com/avo-hq/avo/discussions/834#discussioncomment-14435596
-  it "grid keeps a portrait image's aspect ratio" do
+  it "grid shows a portrait image whole, no taller than its column is wide" do
     project.files.attach(io: Rails.root.join("db", "seed_files", "portrait.jpg").open, filename: "portrait.jpg")
     Avo::Resources::Project.with_temporary_items do
       field :files, as: :files, view_type: :grid
@@ -35,18 +35,20 @@ RSpec.feature "Fields view types", type: :system do
 
     visit "/admin/resources/projects/#{project.id}"
 
-    image = find("##{ActionView::RecordIdentifier.dom_id(project.files.last)} img")
-    natural_ratio, rendered_ratio = page.evaluate_async_script(<<~JS, image)
-      const [image, done] = arguments
+    tile = find("##{ActionView::RecordIdentifier.dom_id(project.files.last)}")
+    size = page.evaluate_async_script(<<~JS, tile, tile.find("img"))
+      const [tile, image, done] = arguments
       const measure = () => {
         const box = image.getBoundingClientRect()
-        done([image.naturalWidth / image.naturalHeight, box.width / box.height])
+        done({natural_ratio: image.naturalWidth / image.naturalHeight, ratio: box.width / box.height,
+          height: box.height, column_width: tile.getBoundingClientRect().width})
       }
       image.complete && image.naturalWidth ? measure() : image.addEventListener("load", measure)
     JS
 
-    expect(natural_ratio).to be < 1
-    expect(rendered_ratio).to be_within(0.01).of(natural_ratio)
+    expect(size["natural_ratio"]).to be < 1
+    expect(size["ratio"]).to be_within(0.01).of(size["natural_ratio"])
+    expect(size["height"]).to be <= size["column_width"] + 1
   end
 
   it "hide view type switcher" do
