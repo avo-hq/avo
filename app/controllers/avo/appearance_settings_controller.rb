@@ -19,5 +19,9 @@ module Avo
 
       render json: {ok: true}
     end
+
+    def themes
+      render layout: false
+    end
   end
 end

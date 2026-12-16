@@ -1,0 +1,4 @@
+<% close_on_pick = params[:close_on_pick].present? %>
+<%= turbo_frame_tag close_on_pick ? "appearance_themes_inline" : "appearance_themes_compact" do %>
+  <%= render partial: "avo/partials/theme_options", locals: {offered_themes: Avo.theme_manager.offered, active_theme: current_theme, close_on_pick: close_on_pick} %>
+<% end %>

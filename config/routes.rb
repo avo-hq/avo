@@ -12,6 +12,7 @@ Avo::Engine.routes.draw do
   post "/rails/active_storage/direct_uploads", to: "/active_storage/direct_uploads#create"
 
   patch "appearance_settings", to: "appearance_settings#update"
+  get "appearance_settings/themes", to: "appearance_settings#themes", as: :appearance_themes
   patch "locale", to: "locales#update", as: :locale
   delete "site_data", to: "site_data#destroy"
 

@@ -19,6 +19,7 @@ RSpec.describe "Themes", type: :system do
 
   def open_theme_panel
     find(".color-scheme-switcher--compact .color-scheme-switcher__compact-trigger", visible: :all).click
+    expect(page).to have_css("#appearance_themes_compact[complete]")
   end
 
   def picker(target)
@@ -168,19 +169,25 @@ RSpec.describe "Themes", type: :system do
   end
 
   it "keeps the compact panel in step with a theme picked in the desktop pill" do
+    # The pick is not saved, so the compact tiles, loaded after it, can only learn it from the page.
+    allow(Avo.configuration.appearance).to receive(:save_settings_block).and_return(-> {})
     page.driver.browser.resize(width: 1400, height: 900)
     visit avo.resources_users_path
     find(".color-scheme-switcher--inline .color-scheme-switcher__button--theme", match: :first).click
     find(".color-scheme-switcher--inline [data-appearance-theme='dracula']").click
 
     expect(page).to have_css("html.avo-theme-dracula")
-    expect(page).to have_css(".color-scheme-switcher--compact .color-scheme-switcher__theme-option--active[data-appearance-theme='dracula']", visible: :all)
+    page.driver.browser.resize(width: 900, height: 900)
+    open_theme_panel
+    expect(page).to have_css(".color-scheme-switcher--compact .color-scheme-switcher__theme-option--active[data-appearance-theme='dracula']")
   end
 
   it "lists themes in three groups: both schemes, light, dark" do
     page.driver.browser.resize(width: 900, height: 900)
     visit avo.resources_users_path
     open_theme_panel
+    # The tiles arrive after the panel opened, and the keyboard still starts on the active one.
+    expect(page).to have_css("[data-appearance-theme='paper']:focus")
 
     groups = all(".color-scheme-switcher__theme-group")
     expect(groups.map { |g| g.find(".color-scheme-switcher__theme-group-label").text }).to eq(["LIGHT & DARK", "LIGHT", "DARK"])
