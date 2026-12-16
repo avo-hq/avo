@@ -265,6 +265,8 @@ class Avo::ResourceComponent < Avo::BaseComponent
   def render_detach_button(control)
     return unless is_a_related_resource? && can_detach?
 
+    item = has_one_field? ? field.sentence_name : reflection_resource.sentence_name
+
     a_link detach_path,
       icon: "tabler/outline/unlink",
       style: :text,
@@ -272,7 +274,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
         turbo_method: :delete,
         turbo_confirm: "Are you sure you want to detach this #{title}."
       } do
-      control.label || t("avo.detach_item", item: title).humanize
+      control.label || t("avo.detach_item", item: item).upcase_first
     end
   end
 

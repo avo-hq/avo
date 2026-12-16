@@ -43,9 +43,9 @@ class Avo::Index::ResourceControlsComponent < Avo::ResourceComponent
 
   def singular_resource_name
     if @reflection.present?
-      field&.name&.singularize || reflection_resource.name
+      field&.sentence_name&.singularize || reflection_resource.sentence_name
     else
-      @resource.singular_name.present? ? @resource.singular_name : @resource.model_class.model_name.name.downcase
+      @resource.sentence_name.presence || @resource.model_class.model_name.name.downcase
     end
   end
 

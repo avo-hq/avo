@@ -85,6 +85,17 @@ RSpec.feature "i18n", type: :feature do
       end
     end
 
+    describe "resource show (has_one)" do
+      it "interpolates the translated field name into the detach button" do
+        I18n.backend.store_translations(:en, avo: {field_translations: {fish: {one: "API Fish", other: "API Fish"}}})
+        fish = create :fish, user: user
+
+        visit "/admin/resources/users/#{user.id}/fish/#{fish.id}?turbo_frame=has_one_field_show_fish"
+
+        expect(page).to have_link "Detach API Fish"
+      end
+    end
+
     describe "resource-scoped field translations" do
       it "uses the resource-scoped translation with shared fallback" do
         visit avo.new_resources_product_path
@@ -171,6 +182,24 @@ RSpec.feature "i18n", type: :feature do
       visit avo.resources_products_path
 
       expect(page).to have_link("Create new API Product")
+    end
+
+    it "interpolates the translated resource name into the index row controls" do
+      create :product
+
+      visit avo.resources_products_path(view_type: :table)
+
+      expect(page).to have_css "[data-control='show'][aria-label='View API Product']"
+      expect(page).to have_css "[data-control='edit'][aria-label='Edit API Product']"
+      expect(page).to have_css "[data-control='destroy'][aria-label='Delete API Product']"
+    end
+
+    it "lowercases a generated resource name inside the index row controls" do
+      create :course
+
+      visit avo.resources_courses_path
+
+      expect(page).to have_css "[data-control='edit'][aria-label='Edit course']"
     end
 
     it "still capitalizes Avo's own chrome strings" do

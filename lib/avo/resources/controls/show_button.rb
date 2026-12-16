@@ -6,7 +6,7 @@ module Avo
           super
 
           if args[:item].present?
-            @title = I18n.t("avo.view_item", item: args[:item]).humanize if title.nil?
+            @title = I18n.t("avo.view_item", item: args[:item]).upcase_first if title.nil?
           end
         end
       end
