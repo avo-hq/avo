@@ -46,7 +46,8 @@ class Avo::Resources::<%= resource_class %> < <%= parent_resource %><% if option
   #   source: :avatar
   # }
   # self.includes = []
-  # self.attachments = []<%= model_class_from_args %>
+  # self.attachments = []
+  # self.external_link = -> { main_app.<%= model_route_key %>_path(record) }<%= model_class_from_args %>
   # self.search = {
   #   query: -> { query.ransack(id_eq: q, m: "or").result(distinct: false) }
   # }
