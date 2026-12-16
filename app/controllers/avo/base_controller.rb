@@ -44,6 +44,7 @@ module Avo
       if @index_view_loaded
         set_query
         build_index_query
+        preload_table_tags
         apply_pagination
 
         # Create resources for each record
@@ -709,8 +710,6 @@ module Avo
       if @resource.includes.present?
         @query = @query.includes(*@resource.includes)
       end
-
-      preload_table_tags
 
       # Apply the search query if configured on the resource
       apply_search
