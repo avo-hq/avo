@@ -3,43 +3,43 @@ module Avo
   module Concerns
     module HasItemType
       def is_field?
-        self.class.ancestors.include?(Avo::Fields::BaseField)
+        is_a?(Avo::Fields::BaseField)
       end
 
       def is_heading?
-        self.class.ancestors.include?(Avo::Fields::HeadingField)
+        is_a?(Avo::Fields::HeadingField)
       end
 
       def is_panel?
-        self.class.ancestors.include?(Avo::Resources::Items::Panel)
+        is_a?(Avo::Resources::Items::Panel)
       end
 
       def is_card?
-        self.class.ancestors.include?(Avo::Resources::Items::Card)
+        is_a?(Avo::Resources::Items::Card)
       end
 
       def is_header?
-        self.class.ancestors.include?(Avo::Resources::Items::Header)
+        is_a?(Avo::Resources::Items::Header)
       end
 
       def is_tool?
-        self.class.ancestors.include?(Avo::BaseResourceTool)
+        is_a?(Avo::BaseResourceTool)
       end
 
       def is_tab?
-        self.class.ancestors.include?(Avo::Resources::Items::Tab)
+        is_a?(Avo::Resources::Items::Tab)
       end
 
       def is_tab_group?
-        self.class.ancestors.include?(Avo::Resources::Items::TabGroup)
+        is_a?(Avo::Resources::Items::TabGroup)
       end
 
       def is_sidebar?
-        self.class.ancestors.include?(Avo::Resources::Items::Sidebar)
+        is_a?(Avo::Resources::Items::Sidebar)
       end
 
       def is_collaboration?
-        self.class.ancestors.include?(Avo::Resources::Items::Collaboration)
+        is_a?(Avo::Resources::Items::Collaboration)
       end
     end
   end

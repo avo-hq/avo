@@ -68,7 +68,7 @@ module Avo
 
       def resources=(resources)
         @resources = resources
-        @valid_resources = nil
+        @valid_resources = @resources_by_name = @resources_by_model_class = nil
       end
 
       def check_bad_resources
@@ -103,8 +103,12 @@ module Avo
       def get_resource(resource)
         resource = "Avo::Resources::#{resource}" unless resource.to_s.starts_with?("Avo::Resources::")
 
-        resources.find do |available_resource|
-          resource.to_s == available_resource.to_s
+        # Kept for the request, misses included: a page looks the same names up once per row.
+        @resources_by_name ||= {}
+        @resources_by_name.fetch(resource.to_s) do
+          @resources_by_name[resource.to_s] = resources.find do |available_resource|
+            resource.to_s == available_resource.to_s
+          end
         end
       end
 
@@ -131,15 +135,19 @@ module Avo
       # get_resource_by_name(User) => instance of Avo::Resources::User
 
       def get_resource_by_model_class(klass)
-        # Fetch the mappings imposed by the user.
-        # If they are present, use those ones.
-        mapping = get_mapping_for_model klass
-        return get_resource(mapping) if mapping.present?
+        # Per locale, because valid_resources is sorted by translated names and the first match wins.
+        @resources_by_model_class ||= {}
+        @resources_by_model_class.fetch([I18n.locale, klass.to_s]) do
+          # Fetch the mappings imposed by the user.
+          # If they are present, use those ones.
+          mapping = get_mapping_for_model klass
 
-        valid_resources
-          .find do |resource|
-            resource.model_class.model_name.name == klass.to_s
+          @resources_by_model_class[[I18n.locale, klass.to_s]] = if mapping.present?
+            get_resource(mapping)
+          else
+            valid_resources.find { |resource| resource.model_class.model_name.name == klass.to_s }
           end
+        end
       end
 
       # The resources that speak for a row whose polymorphic type names this class: its own and its subclasses',
