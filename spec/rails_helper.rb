@@ -76,8 +76,12 @@ end
 Capybara.save_path = if Rails::VERSION::MAJOR == 6 && Rails::VERSION::MINOR == 1
   DownloadHelpers::PATH
 else
-  "tmp/screenshots#{ENV.fetch("TEST_ENV_NUMBER", "")}"
+  "tmp/screenshots"
 end
+
+# A port Capybara picks by binding port 0 can be taken by another parallel worker before Puma binds it (EADDRINUSE).
+# Ports below the ephemeral range are never handed out that way. Only on CI, where each job has the machine to itself.
+Capybara.server_port = 3300 + ENV["TEST_ENV_NUMBER"].to_i if ENV["CI"]
 
 Capybara.default_max_wait_time = 5
 
