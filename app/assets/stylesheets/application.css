@@ -192,10 +192,6 @@
 
   }
 
-  .will-change-transform {
-    will-change: transform;
-  }
-
   .fade-enter-active,
   .fade-leave-active {
     will-change: opacity;

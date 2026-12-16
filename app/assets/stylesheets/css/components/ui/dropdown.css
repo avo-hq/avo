@@ -40,10 +40,6 @@
   @apply overflow-y-auto;
 }
 
-.dropdown-menu--standalone {
-  box-shadow: var(--box-shadow-card);
-}
-
 /* When the popover hosts a dropdown card, the card provides the visual
    chrome — drop the surrounding background, border, and shadow so we don't
    render two stacked cards. Mirrors the popover-menu equivalent. */

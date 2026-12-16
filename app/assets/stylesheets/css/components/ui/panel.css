@@ -66,16 +66,3 @@
     grid-area: sidebar;
   }
 }
-
-.panel__cover-photo {
-  @apply w-full;
-}
-
-.panel--floating-sidebar {
-}
-
-.panel--full-width {
-  .panel__body {
-    @apply w-full;
-  }
-}

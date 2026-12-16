@@ -45,7 +45,3 @@
 .distribution-chart__percentage {
   @apply opacity-60 whitespace-nowrap text-end;
 }
-
-.distribution-chart__footer {
-  @apply flex items-center justify-center px-4 py-2 text-sm;
-}
