@@ -1,6 +1,7 @@
 ---
 ar:
   avo:
+    action_failed: حدث خطأ أثناء تنفيذ الأمر.
     action_ran_successfully: تم تنفيذ الأمر بنجاح!
     actions: أوامر
     add_filter: إضافة عامل تصفية

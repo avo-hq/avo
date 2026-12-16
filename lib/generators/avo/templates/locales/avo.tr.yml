@@ -1,6 +1,7 @@
 ---
 tr:
   avo:
+    action_failed: Eylem çalıştırılırken bir şeyler ters gitti.
     action_ran_successfully: Eylem başarıyla gerçekleşti!
     actions: Aksiyonlar
     add_filter: Filtre ekle

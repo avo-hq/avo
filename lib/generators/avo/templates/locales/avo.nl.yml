@@ -1,6 +1,7 @@
 ---
 nl:
   avo:
+    action_failed: Er is iets misgegaan bij het uitvoeren van de actie.
     action_ran_successfully: Actie succesvol uitgevoerd!
     actions: Acties
     add_filter: Filter toevoegen

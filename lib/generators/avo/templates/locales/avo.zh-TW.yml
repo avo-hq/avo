@@ -1,6 +1,7 @@
 ---
 zh-TW:
   avo:
+    action_failed: 執行操作時發生錯誤。
     action_ran_successfully: 操作成功執行！
     actions: 操作
     add_filter: 新增篩選器
