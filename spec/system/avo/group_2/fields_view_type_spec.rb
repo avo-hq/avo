@@ -26,6 +26,29 @@ RSpec.feature "Fields view types", type: :system do
     end
   end
 
+  # https://github.com/avo-hq/avo/discussions/834#discussioncomment-14435596
+  it "grid keeps a portrait image's aspect ratio" do
+    project.files.attach(io: Rails.root.join("db", "seed_files", "portrait.jpg").open, filename: "portrait.jpg")
+    Avo::Resources::Project.with_temporary_items do
+      field :files, as: :files, view_type: :grid
+    end
+
+    visit "/admin/resources/projects/#{project.id}"
+
+    image = find("##{ActionView::RecordIdentifier.dom_id(project.files.last)} img")
+    natural_ratio, rendered_ratio = page.evaluate_async_script(<<~JS, image)
+      const [image, done] = arguments
+      const measure = () => {
+        const box = image.getBoundingClientRect()
+        done([image.naturalWidth / image.naturalHeight, box.width / box.height])
+      }
+      image.complete && image.naturalWidth ? measure() : image.addEventListener("load", measure)
+    JS
+
+    expect(natural_ratio).to be < 1
+    expect(rendered_ratio).to be_within(0.01).of(natural_ratio)
+  end
+
   it "hide view type switcher" do
     Avo::Resources::Project.with_temporary_items do
       field :files, as: :files, hide_view_type_switcher: true
