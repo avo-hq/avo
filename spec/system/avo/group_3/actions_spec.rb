@@ -873,6 +873,24 @@ RSpec.describe "Actions", type: :system do
     expect(page).to have_no_css(".modal:popover-open")
   end
 
+  # The picker's display input posted as `fake_probe_date`, outside `fields`, so the action's params called it
+  # unpermitted (https://github.com/avo-hq/avo/discussions/2013). The suite raises on unpermitted params.
+  it "sends a date field's value to the action and nothing from its picker" do
+    create :review
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:fields) do |action|
+      action.field :probe_date, as: :date, default: Date.new(2024, 2, 11)
+    end
+    allow_any_instance_of(Avo::Actions::Test::ShowView).to receive(:handle) do |action, fields:, **|
+      action.succeed "probe_date=#{fields[:probe_date]}"
+    end
+
+    visit "/admin/resources/reviews"
+    open_panel_action(action_name: "Show view")
+    run_action
+
+    expect(page).to have_text "probe_date=2024-02-11"
+  end
+
   # An action's form has no record, so the editor has to take the field's value instead of reading it off one (AVO-2035).
   it "shows a markdown field's default and sends what was typed to the action" do
     create :review
