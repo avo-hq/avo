@@ -710,6 +710,8 @@ module Avo
         @query = @query.includes(*@resource.includes)
       end
 
+      preload_table_tags
+
       # Apply the search query if configured on the resource
       apply_search
 
@@ -728,6 +730,28 @@ module Avo
       safe_call :apply_dynamic_filters
 
       @query
+    end
+
+    # A tags field reads an association, so each table row would query its own tags. `preload`, as taggings are
+    # polymorphic and `includes` could turn into a JOIN. Computed fields and array columns have nothing to preload.
+    def preload_table_tags
+      return unless @resource.view_type.table? && @query.respond_to?(:preload)
+
+      associations = @resource.only_fields(only_root: true).filter_map do |field|
+        next unless field.is_a?(Avo::Fields::TagsField) && !field.computed && field.visible_in_view?(view: @resource.view)
+
+        reflection = @resource.model_class.reflect_on_association(field.attribute_id)
+        next if reflection.nil?
+
+        scope = reflection.scope
+        # A preload reorders tags sorted on the join table (acts_as_ordered_taggable_on) and refuses instance scopes.
+        next if scope && (scope.arity.nonzero? || reflection.klass.unscoped.instance_exec(&scope).order_values.any?)
+
+        field.attribute_id.to_sym
+      end
+
+      associations -= Array.wrap(@resource.includes)
+      @query = @query.preload(*associations) if associations.any?
     end
 
     def apply_sorting
