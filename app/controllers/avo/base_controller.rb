@@ -44,8 +44,8 @@ module Avo
       if @index_view_loaded
         set_query
         build_index_query
-        preload_table_tags
         apply_pagination
+        preload_table_tags
 
         # Create resources for each record
         # Duplicate the @resource before hydration to avoid @resource keeping last record.
@@ -750,7 +750,16 @@ module Avo
       end
 
       associations -= Array.wrap(@resource.includes)
-      @query = @query.preload(*associations) if associations.any?
+      return if associations.empty?
+
+      # The page only: @query is also the select-all query actions run on. Countless pagination returns an Array.
+      if @records.is_a?(ActiveRecord::Relation)
+        @records = @records.preload(*associations)
+      elsif ActiveRecord.version >= Gem::Version.new("7.0")
+        ActiveRecord::Associations::Preloader.new(records: @records, associations:).call
+      else
+        ActiveRecord::Associations::Preloader.new.preload(@records, associations)
+      end
     end
 
     def apply_sorting
