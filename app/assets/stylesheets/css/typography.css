@@ -27,6 +27,24 @@ h5:not(:where(.marksmith-rendered-body *)) {
   @apply text-lg;
 }
 
+/* Match Inter's capital height on compact labels without rescaling body copy. */
+.sidebar-section__title,
+.sidebar-group__title,
+.sidebar-link__label,
+.dropdown-menu__list :is(a, button):not(.dropdown-card *) > span.truncate,
+.button__label:not(:has(*)),
+.badge__label {
+  font-size-adjust: cap-height 0.727;
+
+  /* Center the capitals while keeping a full line for accents and descenders
+     inside labels that clip overflow for the ellipsis. */
+  @supports (text-box: trim-both cap alphabetic) {
+    text-box: trim-both cap alphabetic;
+    padding-block: calc((1lh - 1cap) / 2);
+    min-block-size: 1lh;
+  }
+}
+
 kbd {
   @apply inline-flex min-w-5 items-center justify-center rounded-sm border border-tertiary bg-tertiary px-1 py-px text-[10px] leading-[14px] font-medium text-content-secondary;
 

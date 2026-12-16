@@ -14,6 +14,28 @@ RSpec.describe "sidebar", type: :system do
       expect(page).to have_selector "div.sidebar-open"
     end
 
+    it "keeps the same row height and text baseline across fonts" do
+      metrics = page.evaluate_script(<<~JS)
+        (() => {
+          const label = document.querySelector('.sidebar-link__label')
+          const row = label.closest('.sidebar-link')
+          // An empty inline block sits on the text baseline.
+          const marker = label.appendChild(document.createElement('span'))
+          marker.style.display = 'inline-block'
+          return ['Inter', 'serif', 'monospace'].map(font => {
+            label.style.fontFamily = font
+            const rect = row.getBoundingClientRect()
+            return [rect.height, marker.getBoundingClientRect().top - rect.top]
+          })
+        })()
+      JS
+
+      metrics.each do |height, baseline|
+        expect(height).to eq 32
+        expect(baseline).to be_within(0.1).of(metrics.first.last)
+      end
+    end
+
     it "toggles between open and closed" do
       sidebar_button = page.find(sidebar_toggle_selector)
       expect(page).to have_selector "div.sidebar-open"
