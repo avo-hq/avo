@@ -12,11 +12,15 @@ RSpec.describe "Persist sorting", type: :system do
     first("tr[data-record-id] td[data-field-id='name']").text
   end
 
+  # A sort URL visited before shows Turbo's cached copy and its URL at once, while the request that stores the sort
+  # is still out. Turbo keeps <html> aria-busy until the server's page is in.
   def sort_name_ascending
     find('svg[data-tippy-content="Sort descending"]', match: :first).click
     expect(page).to have_current_path(/sort_direction=desc/)
+    expect(page).to have_css("html:not([aria-busy])")
     find('svg[data-tippy-content="Sort ascending"]', match: :first).click
     expect(page).to have_current_path(/sort_direction=asc/)
+    expect(page).to have_css("html:not([aria-busy])")
   end
 
   context "with session persistence" do
