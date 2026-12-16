@@ -186,6 +186,8 @@ RSpec.describe "Tabs", type: :system do
     visit avo.resources_user_path user
 
     find('a[data-selected="false"][data-tabs-tab-name-param="Projects"]').click
+    # Turbo ignores navigation inside a lazy frame until its first load finishes and sets [complete].
+    expect(page).to have_css("#has_and_belongs_to_many_field_show_projects[complete]")
     expect(page).to have_css('a[role="link"][aria-disabled="true"][aria-current="page"]', text: "1")
     expect(page).to have_text "Displaying items 1-8 of 9 in total"
 
@@ -211,7 +213,8 @@ RSpec.describe "Tabs", type: :system do
     visit avo.resources_user_path user
 
     find('a[data-selected="false"][data-tabs-tab-name-param="Projects"]').click
-    within("#has_and_belongs_to_many_field_show_projects") do
+    # Turbo ignores navigation inside a lazy frame until its first load finishes and sets [complete].
+    within("#has_and_belongs_to_many_field_show_projects[complete]") do
       expect(page).to have_text "Displaying items 1-8 of 9 in total"
       find("select#per_page.appearance-none").select("24")
     end
