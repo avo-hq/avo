@@ -127,6 +127,22 @@ RSpec.describe "Actions", type: :request do
     end
   end
 
+  # Rails answers UnknownFormat with a 406. A host's request spec that posts without Turbo got an Avo::ActionError instead.
+  describe "a request that does not accept a Turbo Stream" do
+    it "runs the action and leaves Rails' UnknownFormat as it is" do
+      target = create(:user, roles: {})
+
+      expect {
+        post "/admin/resources/users/actions",
+          params: {
+            action_id: "Avo::Actions::ToggleAdmin",
+            fields: {avo_resource_ids: target.id.to_s}
+          }
+      }.to raise_error(ActionController::UnknownFormat)
+      expect(target.reload.roles["admin"]).to be true
+    end
+  end
+
   # avo-hq/avo#5098
   describe "when the app defines its own turbo_stream.redirect_to" do
     before do

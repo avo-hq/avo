@@ -66,6 +66,9 @@ module Avo
 
       @response = performed_action.response
       respond
+    rescue ActionController::UnknownFormat
+      # The client asked for something other than a Turbo Stream. That is no error in the action, so Rails answers 406.
+      raise
     rescue => error
       # Where Rails shows full error pages, the developer sees the error. On a 4xx (RecordInvalid, RecordNotFound) Turbo
       # reloads without showing it (#4046), so those go out as a 500, with no cause for `rescue_from` to match.
