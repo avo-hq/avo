@@ -27,7 +27,9 @@ RSpec.describe "Tags field markup", type: :system do
 
   it "shows a stored tag as text, with its special characters once" do
     markup = %(<img src onerror="window.tagPayloadRan = true">)
-    allow(Post).to receive(:tags_suggestions).and_return([{value: "one", label: "One"}])
+    # Post enforces its suggestions, and Tagify drops a stored tag that isn't one a second after it draws it.
+    # Suggestions without a label keep the tag's text coming from its stored value.
+    allow(Post).to receive(:tags_suggestions).and_return([{value: "R&D"}, {value: markup}])
     post.update!(tag_list: ["R&D", markup])
 
     open_field

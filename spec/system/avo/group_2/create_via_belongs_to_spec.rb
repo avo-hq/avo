@@ -356,14 +356,12 @@ RSpec.describe "Create Via Belongs to", type: :system do
             fill_in "user_password", with: "password"
             fill_in "user_password_confirmation", with: "password"
             click_on "Save"
-            sleep 0.2
           end
+          expect(page).to have_select("fish_user_id", selected: "FirstName LastName")
         end.to change(User, :count).by(1)
 
-        expect(page).to have_select("fish_user_id", selected: User.last.name)
-
         click_on "Save"
-        sleep 0.2
+        expect(page).to have_current_path("/admin/resources/fish/#{fish.to_param}")
 
         expect(fish.reload.user).to eq User.last
       end
@@ -382,14 +380,12 @@ RSpec.describe "Create Via Belongs to", type: :system do
           within("turbo-frame#modal_frame") do
             fill_in "post_name", with: "Test post"
             click_on "Save"
-            sleep 0.2
           end
+          expect(page).to have_select("comment_commentable_id", selected: "Test post")
         end.to change(Post, :count).by(1)
 
-        expect(page).to have_select("comment_commentable_id", selected: Post.last.name)
-
         click_on "Save"
-        sleep 0.2
+        expect(page).to have_current_path("/admin/resources/comments", ignore_query: true)
 
         expect(comment.reload.commentable).to eq Post.last
       end
@@ -410,18 +406,17 @@ RSpec.describe "Create Via Belongs to", type: :system do
           fill_in "user_password", with: "password"
           fill_in "user_password_confirmation", with: "password"
           click_on "Save"
-          sleep 0.2
         end
+        expect(page).to have_select("fish_user_id", selected: "FirstName LastName")
       end.to change(User, :count).by(1)
       expect(User.last).to have_attributes(
         first_name: "FirstName",
         last_name: "LastName"
       )
-      expect(page).to have_select("fish_user_id", selected: User.last.name)
 
       expect do
         click_on "Save"
-        sleep 0.2
+        expect(page).to have_current_path(%r{/admin/resources/fish/\d+})
       end.to change(Fish, :count).by(1)
 
       expect(Fish.last.user).to eq User.last
@@ -467,16 +462,14 @@ RSpec.describe "Create Via Belongs to", type: :system do
         within("turbo-frame#modal_frame") do
           fill_in "post_name", with: "Test post"
           click_on "Save"
-          sleep 0.2
         end
+        expect(page).to have_select("comment_commentable_id", selected: "Test post")
       end.to change(Post, :count).by(1)
-
-      expect(page).to have_select("comment_commentable_id", selected: Post.last.name)
 
       expect do
         fill_in "comment_body", with: "Test Comment"
         click_on "Save"
-        sleep 0.2
+        expect(page).to have_current_path("/admin/resources/comments", ignore_query: true)
       end.to change(Comment, :count).by(1)
 
       expect(Comment.last).to have_attributes(
@@ -513,15 +506,13 @@ RSpec.describe "Create Via Belongs to", type: :system do
         within("turbo-frame#modal_frame") do
           fill_in "course_name", with: "Test course"
           click_on "Save"
-          sleep 0.2
         end
+        expect(page).to have_select("course_link_course_id", selected: "Test course")
       end.to change(Course, :count).by(1)
-
-      expect(page).to have_select("course_link_course_id", selected: Course.last.name)
 
       expect do
         click_on "Save"
-        sleep 0.2
+        expect(page).to have_current_path(%r{/admin/resources/course_links/course_link_})
       end.to change(Course::Link, :count).by(1)
 
       expect(Course::Link.last).to have_attributes(
