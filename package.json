@@ -70,7 +70,7 @@
     "tailwindcss": "^4.3.5",
     "tailwindcss-stimulus-components": "^3.0.4",
     "tippy.js": "^6.3.7",
-    "trix": "^2.1.20",
+    "trix": "^2.1.21",
     "turbo_power": "^0.6.2",
     "urijs": "^1.19.11"
   },
