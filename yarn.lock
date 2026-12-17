@@ -1330,10 +1330,9 @@
     "@hotwired/turbo" "^8.0.23"
     "@rails/actioncable" ">=7.0"
 
-"@hotwired/turbo@^8.0.23":
+"@hotwired/turbo@^8.0.23", "@hotwired/turbo@https://github.com/hotwired/dev-builds/archive/refs/tags/@hotwired/turbo/5fef20d.tar.gz":
   version "8.0.23"
-  resolved "https://registry.yarnpkg.com/@hotwired/turbo/-/turbo-8.0.23.tgz#a6eebc9ab4a5faadae265a4cbec8cfcb5731e77c"
-  integrity sha512-GZ7cijxEZ6Ig71u7rD6LHaRv/wcE/hNsc+nEfiWOkLNqUgLOwo5MNGWOy5ZV9ZUDSiQx1no7YxjTNnT4O6//cQ==
+  resolved "https://github.com/hotwired/dev-builds/archive/refs/tags/@hotwired/turbo/5fef20d.tar.gz#ee0e615461413c1c547ae2753ebf5cd0cadbf98c"
 
 "@humanfs/core@^0.19.2":
   version "0.19.2"
