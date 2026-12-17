@@ -266,6 +266,7 @@ Jump-to-menu-item shortcuts go through the menu `hotkey:` option, or `self.hotke
 - **`search_type` is undefined on Community-only installs and for avo-ai and the MCP server.** Only avo-advanced_search (index/global/association) and avo-kanban (`:kanban`) inject it. Guard with `defined?(search_type) && search_type == :global`; detect the kanban picker the same way with `:kanban`, since `params[:for_kanban_board]` is no longer set.
 - **Limit an array-result provider yourself.** avo-advanced_search 4.5.3+ trims the Array to `config.search_results_count` (100 on the results page), but only after your proc has built every item, so limit the relation before mapping it. Older versions never trim it.
 - **`.limit()` in your `query:` proc always wins** over `config.search_results_count`.
+- **Preload in `query:` what `item:` reads.** A `self.search[:item]` that shows an attachment or an association runs its own queries per result row; add `with_attached_cover_photo` / `includes(...)` to the relation the `query:` proc returns.
 - **`search_on_type` can't be a lambda.** Any Proc is truthy, so it behaves as `true`; use a plain boolean. (`enabled` and `navigation_section` do accept lambdas.)
 - **`self.description` and search `item` titles can render raw HTML** in adjacent surfaces — never interpolate user-editable content (stored-XSS). See **avo-resources**.
 - **Internal breadcrumb/menu paths need the `avo.` prefix** (Rails engine path helper rules), e.g. `avo.resources_teams_path`.
