@@ -25,7 +25,7 @@ RSpec.feature "AvoWarning", type: :feature, acquire_lock: :generator do
     click_on_sidebar_item "Fish"
     expect(page).to have_text "Avo::Resources::Bad does not have a valid model assigned. It failed to find the Bad model."
     expect(page).to have_text "Please create that model or assign one using self.model_class = YOUR_MODEL"
-    expect(page).to have_link href: "https://docs.avohq.io/4.0/resources.html#self.model_class"
+    expect(page).to have_link href: "https://docs.avohq.io/4.0/resources-api.html#self.model_class"
   end
 
   it "displays menu editor warning" do
