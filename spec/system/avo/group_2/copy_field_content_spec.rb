@@ -12,6 +12,9 @@ RSpec.describe "CopyFieldContent", type: :system do
 
     copy_button = element.find('button[data-action="clipboard#copy"]', visible: :visible)
     copy_button.click
+
+    expect(copy_button).to have_css("path[d='M9 14l2 2l4 -4']")
+    expect(copy_button).to have_no_css("path[d='M9 14l2 2l4 -4']", wait: 5)
   end
 
   def test_button_visability(path)
