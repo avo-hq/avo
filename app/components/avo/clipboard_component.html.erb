@@ -3,8 +3,7 @@
   class: "opacity-0 group-hover/clipboard:opacity-100 transition-opacity duration-200 inline-block -my-1 cursor-pointer",
   data: {
     controller: "clipboard",
-    clipboard_success_duration_value: @duration_value,
-    clipboard_success_content_value: @content_value
+    clipboard_success_duration_value: @duration_value
   } do %>
   <div class="hidden" data-clipboard-target="source"><%= @value %></div>
   <div class="text-xs xl:text-sm">
