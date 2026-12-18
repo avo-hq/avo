@@ -110,19 +110,22 @@ class Avo::BaseComponent < ViewComponent::Base
 
   def field_linked_to_child_resource?
     resolved_field = if @reflection
-      parent_resource_lookup(:field, params[:for_attribute] || @reflection.name) { |name| @parent_resource.get_field(name) }
+      parent_resource_lookup(:field, params[:for_attribute] || @reflection.name) do |name|
+        @parent_resource.get_field(name)
+      end
     else
       field
     end
     resolved_field.link_to_child_resource if resolved_field.respond_to?(:link_to_child_resource)
   end
 
-  # Every row of a frame asks the same parent for the same field, and each lookup hydrates all of the parent's fields.
-  # The parent resource is built per request, so the answers live on it, keyed by everything they depend on.
+  # Every row asks the parent for the same field, and each lookup hydrates all of its fields. The parent is built per
+  # request; the holder is in the key so a fresh detect_fields is not served the old holder's fields.
   def parent_resource_lookup(kind, name)
     lookups = @parent_resource.instance_variable_get(:@component_field_lookups) ||
       @parent_resource.instance_variable_set(:@component_field_lookups, {})
-    key = [kind, name.to_s, @parent_resource.record, @parent_resource.view, @parent_resource.user]
+    parent = @parent_resource
+    key = [kind, name.to_s, parent.items_holder, parent.record, parent.view, parent.user]
     lookups.fetch(key) { lookups[key] = yield(name) }
   end
 end
