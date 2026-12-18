@@ -203,7 +203,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       aria_label: control.title,
       data: {
         **data_attrs,
-        turbo_confirm: t("avo.are_you_sure", item: @resource.record.model_name.name.downcase),
+        turbo_confirm: control.confirmation_message || t("avo.are_you_sure", item: @resource.record.model_name.name.downcase),
         dependents_url: dependents_path,
         turbo_method: :delete,
         target: "control:destroy",
@@ -272,7 +272,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       style: :text,
       data: {
         turbo_method: :delete,
-        turbo_confirm: "Are you sure you want to detach this #{title}."
+        turbo_confirm: control.confirmation_message || t("avo.are_you_sure_detach_item", item: item)
       } do
       control.label || t("avo.detach_item", item: item).upcase_first
     end
