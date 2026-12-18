@@ -31,6 +31,7 @@ RSpec.describe "Show page delete and detach confirmations", type: :request do
   end
 
   it "asks to confirm a detach in the user's locale" do
-    expect(confirmation_for(detach_path, force_locale: :fr)).to start_with "Êtes-vous sûr de vouloir détacher"
+    expect(confirmation_for(detach_path, force_locale: :fr))
+      .to eq I18n.t("avo.are_you_sure_detach_item", item: "fish", locale: :fr)
   end
 end
