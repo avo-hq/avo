@@ -27,7 +27,7 @@ module Avo
     end
 
     # Prepending per request, not at boot, makes a theme's views per user. Themes go ahead of app/views as the more
-    # specific intent; an app customizes a themed partial by ejecting it (`avo:eject --partial :logo --theme <id>`).
+    # specific intent; an app customizes a themed partial with `rails g avo:eject --partial :logo --theme <id>`.
     def prepend_theme_view_path
       paths = helpers.current_theme&.view_paths
       prepend_view_path paths.map(&:to_s) if paths.present?

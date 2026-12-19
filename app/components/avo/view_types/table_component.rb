@@ -32,8 +32,8 @@ class Avo::ViewTypes::TableComponent < Avo::ViewTypes::BaseViewTypeComponent
     }
   end
 
-  # Not fragment-cached: the old `cache_if` block's `return` skipped `write_fragment`, and a hit returned HTML where
-  # components are expected. Caching per row under `index_cache_key`, as the grid view does, is a follow-up.
+  # Not fragment-cached: a `return` in the old `cache_if` block skipped `write_fragment`, so nothing was written, and a
+  # hit would hand back HTML where components are expected. Caching per row under `index_cache_key` is a follow-up.
   def generate_table_row_components
     # Initialize arrays to hold header fields and table row components
     header_fields = []

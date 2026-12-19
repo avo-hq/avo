@@ -549,8 +549,8 @@ module Avo
       value.to_i.clamp(SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX)
     end
 
-    # Theme lock first (its stylesheet owns the dimension, so a stale pick must not leak in), then the host's lock,
-    # then the user's pick, then the configured default.
+    # All three dimensions resolve alike: the theme's lock (its stylesheet owns the dimension, so a stale pick must not
+    # leak in), then the host's lock, the user's pick, the configured default.
     def current_neutral
       return "brand" if current_theme&.locks?(:neutral)
 

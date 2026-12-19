@@ -288,8 +288,8 @@ module Avo
       @resource.form_scope
     end
 
-    # Order: `?force_locale=`, `?set_locale=` (kept for compatibility; stored for everyone once authenticated), the
-    # selector cookie, the default. Unknown locales are ignored: a stored one would make every request raise.
+    # `?force_locale=` (set_force_locale wraps this) wins, then `?set_locale=` (deprecated, stored for everyone once
+    # authenticated), the selector cookie, the default. Ignoring unknown locales keeps a stored one from raising.
     def set_avo_locale(&action)
       locale = Avo.configuration.default_locale
 
@@ -349,7 +349,7 @@ module Avo
     end
 
     # Registered after _authenticate! (via set_sidebar_open) so the user-controlled `avo.sidebar.width` cookie is
-    # never parsed for an unauthenticated request. #sidebar_width validates it to an Integer or nil.
+    # never parsed for an unauthenticated request. #sidebar_width validates it to an Integer or nil (plan R17).
     def set_sidebar_width
       @sidebar_width = sidebar_width
     end

@@ -39,8 +39,8 @@ module Avo
 
     private
 
-    # Charts reuse the index query, so they ask the index policy (or the parent's `view_<association>?`), never a
-    # `distribution_chart?` method, which only surfaced once `explicit_authorization` defaulted to true.
+    # Charts reuse the index query, so they ask the index policy (or the parent's `view_<association>?`), never
+    # `distribution_chart?` or `distribution_chart_full?`, which surfaced only once `explicit_authorization` was true.
     def authorize_base_action
       authorize_action @resource.model_class, :index unless associated_summary?
     end
