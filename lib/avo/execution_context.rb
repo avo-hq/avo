@@ -9,6 +9,16 @@ module Avo
 
     delegate_missing_to :@view_context
 
+    # Every key Avo passes, declared up front in one order. Callers pass different keys in
+    # different orders, and without this the class soon gets Ruby's "reached 8 shape variations"
+    # performance warning. A key missing from this list still works; it just adds a layout.
+    INSTANCE_VARIABLES = %i[
+      @context @params @view_context @current_user @request @include @main_app @avo @locale
+      @action @arguments @default_content @direction @field @file @form @id @index_query @key
+      @loading_type @model_class @pagy @parent @parent_record @parent_resource @q @query
+      @record @resource @resources @settings @value @view @view_type
+    ].freeze
+
     def initialize(**args)
       # Extend the class with custom modules if required.
       if args[:include].present?
@@ -19,6 +29,8 @@ module Avo
 
       # If target doesn't respond to call, we don't need to initialize the others attr_accessors.
       return unless (@target = args[:target]).respond_to? :call
+
+      INSTANCE_VARIABLES.each { |name| instance_variable_set(name, nil) }
 
       args.except(:target).each do |key, value|
         singleton_class.class_eval { attr_accessor key }
