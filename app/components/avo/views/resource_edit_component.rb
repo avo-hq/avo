@@ -51,9 +51,8 @@ class Avo::Views::ResourceEditComponent < Avo::ResourceComponent
     @resource.render_edit_controls
   end
 
-  # True when the form is shown inside a modal opened from a belongs_to
-  # "Create new" link. In that case the title moves to the modal header and the
-  # controls move to the modal footer, so the in-form panel header is skipped.
+  # Inside a belongs_to "Create new" modal the title moves to the modal header and the controls to its footer, so
+  # the in-form panel header is skipped.
   def embedded_in_modal?
     params[:via_belongs_to_resource_class].present?
   end

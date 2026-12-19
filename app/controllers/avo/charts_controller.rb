@@ -39,10 +39,8 @@ module Avo
 
     private
 
-    # Summarizable charts reuse the index query pipeline, so they ask the index policy, or on an
-    # association page the parent's `view_<association>?`, which the association scope asks. They were
-    # never meant to require `distribution_chart?` / `distribution_chart_full?` policy methods — those
-    # only surfaced once `explicit_authorization` defaulted to true.
+    # Charts reuse the index query, so they ask the index policy (or the parent's `view_<association>?`), never
+    # `distribution_chart?` or `distribution_chart_full?`, which surfaced only once `explicit_authorization` was true.
     def authorize_base_action
       authorize_action @resource.model_class, :index unless associated_summary?
     end
@@ -78,10 +76,8 @@ module Avo
       (label.nil? || label == "") ? "—" : label
     end
 
-    # The distribution chart runs the SAME pipeline as the regular index view:
-    # starting relation → search → sort → standard filters → scopes → dynamic filters.
-    # This is why filters, scopes, search, and dynamic filters stay in sync between
-    # the table and the summary popover.
+    # The same pipeline as the index (search, sort, filters, scopes, dynamic filters), which keeps the summary
+    # popover in sync with the table.
     def summary_query
       set_applied_filters
       set_index_params

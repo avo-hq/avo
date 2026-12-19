@@ -67,20 +67,16 @@ module Avo
 
     private
 
-    # The attachment association named in the URL, validated against the record
-    # it is being requested on. Blank when the name is not an attachment on this
-    # record, which keeps `params[:attachment_name]` out of the policy method
-    # name below.
+    # Blank unless the URL names an attachment on this record, which keeps `params[:attachment_name]` out of the
+    # policy method name below.
     def attachment_name
       return @attachment_name if defined?(@attachment_name)
 
       @attachment_name = BaseResource.valid_attachment_name(@record, params[:attachment_name])
     end
 
-    # Resolve the attachment through the record and association that were
-    # authorized. `params[:attachment_id]` is attacker-controlled and
-    # independent of `params[:id]`, so an unscoped lookup here would let a user
-    # authorized on one record destroy any attachment in the application.
+    # `params[:attachment_id]` is user input independent of `params[:id]`: resolved outside the authorized record's
+    # association, it would let a user authorized on one record destroy any attachment in the app.
     def attachment_to_destroy
       ActiveStorage::Attachment.find_by(
         id: params[:attachment_id],

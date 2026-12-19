@@ -14,20 +14,8 @@
 # - loading: `Avo::LoadingComponent` spinner while the request is in flight
 # - error: inline message + Retry
 class Avo::ManualFrameComponent < Avo::BaseComponent
-  # @param frame_id [String] the `<turbo-frame>` id (positional)
-  # @param deferred_url [String] the URL the controller loads on click
-  # @param title [String] label source; callers pass an already display-ready
-  #   name (a field's `plural_name`/`name` or a tab title), used verbatim
-  # @param description [String, nil] the field/tab description, shown beside the
-  #   title when present (already resolved by the caller)
-  # @param auto_load_for [Integer, nil] seconds the browser should remember an
-  #   opened frame and auto-load it on return (sliding window). `nil` disables
-  #   the memory — the frame stays a click-to-load placeholder every visit.
-  # @param cookie_name [String, nil] the cookie the Stimulus controller writes on
-  #   a successful load so the server can render this frame without the Load
-  #   button on the next visit. Paired with `auto_load_for`; both come from the
-  #   `manual_frame_*` application helpers. `nil` when there's no memory window.
-  # @param classes [String, nil] extra CSS classes for the placeholder container
+  # `auto_load_for` (seconds, sliding) and `cookie_name` come from the `manual_frame_*` helpers: a frame opened within
+  # that window renders without the Load button. Both nil keep it a click-to-load placeholder on every visit.
   prop :frame_id, kind: :positional
   prop :deferred_url
   prop :title
@@ -36,9 +24,8 @@ class Avo::ManualFrameComponent < Avo::BaseComponent
   prop :cookie_name
   prop :classes
 
-  # The display label. Callers already hand us presentation-ready, translated
-  # text (field name / tab title), so we use it as-is. Never `humanize`, which
-  # would mangle custom or translated names ("Order Items" -> "Order items").
+  # Callers pass translated, display-ready text (field name, tab title). Never `humanize`, which mangles custom or
+  # translated names ("Order Items" -> "Order items").
   def label
     @title.to_s
   end
@@ -55,10 +42,8 @@ class Avo::ManualFrameComponent < Avo::BaseComponent
     t("avo.retry_item", item: label)
   end
 
-  # In development only, a link straight to the deferred URL so a developer can
-  # open the failing frame on its own and read the real error / stack trace
-  # (the inline error state otherwise swallows the response). Mirrors the
-  # dev-only link in `avo/home/failed_to_load.html.erb`. Returns nil elsewhere.
+  # Development only: a link to the deferred URL, so a developer can read the real error the inline error state
+  # swallows. Mirrors the dev-only link in `avo/home/failed_to_load.html.erb`.
   def dev_details_note
     return unless Rails.env.development? && @deferred_url.present?
 

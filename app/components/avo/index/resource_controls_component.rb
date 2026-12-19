@@ -56,9 +56,8 @@ class Avo::Index::ResourceControlsComponent < Avo::ResourceComponent
     Avo.resource_manager.get_resource_by_model_class @parent_record.class
   end
 
-  # Rails uses ThroughReflection for both `has_many :through` and
-  # `has_one :through`, so the class alone can't tell a collection from a
-  # singular association — `collection?` is what separates them.
+  # Rails uses ThroughReflection for both `has_many :through` and `has_one :through`, so only `collection?` tells
+  # a collection from a singular association.
   def is_has_many_association?
     return @reflection.collection? if @reflection.instance_of?(ActiveRecord::Reflection::ThroughReflection)
 
@@ -111,10 +110,8 @@ class Avo::Index::ResourceControlsComponent < Avo::ResourceComponent
   end
 
   def render_delete_button(control)
-    # If the resource is a related resource, we use the can_delete? policy method because it uses
-    # authorize_association_for(:destroy).
-    # Otherwise we use the can_see_the_destroy_button? policy method because it do no check for association
-    # only for authorize_action .
+    # A related resource asks can_delete?, which runs authorize_association_for(:destroy); otherwise
+    # can_see_the_destroy_button?, which checks authorize_action only.
     policy_method = is_a_related_resource? ? :can_delete? : :can_see_the_destroy_button?
     return unless send policy_method
 

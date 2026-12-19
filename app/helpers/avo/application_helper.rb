@@ -16,25 +16,14 @@ module Avo
 
     def avo_tooltip_attributes(value) = ApplicationHelper.avo_tooltip_attributes(value)
 
-    # The cookie name that remembers an opened manual frame. Derived from the
-    # frame's deferred URL (which already encodes resource + record + frame), so
-    # the memory is scoped per record + association/tab. Hashed to keep the name
-    # short and cookie-safe. The `manual-frame` Stimulus controller writes this
-    # same name client-side on a successful load (see manual_frame_controller.js).
+    # Derived from the deferred URL, so the memory is per record and association/tab; hashed to stay short and
+    # cookie-safe. manual_frame_controller.js writes the same name client-side on a successful load.
     def manual_frame_cookie_name(url)
       "amf_#{Digest::MD5.hexdigest(url.to_s)}"
     end
 
-    # Whether this manual frame was opened recently enough to skip the placeholder
-    # and render a real auto-loading `<turbo-frame src>` (so the Load button never
-    # appears). Presence-based: the cookie carries `max-age`, so the browser drops
-    # it when the window lapses — a present cookie means "still remembered".
-    #
-    # Sliding: every render that finds it remembered refreshes the cookie, so the
-    # window keeps moving forward as long as the user keeps coming back.
-    #
-    # Returns false (and touches nothing) for plain `loading: :manual` frames,
-    # which carry no `auto_load_for` window.
+    # Presence-based: the cookie's max-age drops it when the window lapses, and each remembered render refreshes it so
+    # the window slides. Plain `loading: :manual` frames (no `auto_load_for`) return false and touch nothing.
     def manual_frame_remembered?(url, auto_load_for)
       return false if auto_load_for.blank?
 
@@ -45,10 +34,8 @@ module Avo
       true
     end
 
-    # Active Storage URL helpers raise UrlGenerationError when a blob's filename
-    # is blank (the route requires a :filename segment). Use a synthetic filename
-    # so attach mode and other callers still get a routable URL; return nil only
-    # when generation still fails for another reason.
+    # URL helpers raise UrlGenerationError on a blank filename (the route needs a :filename segment), so a synthetic
+    # one keeps attach mode's URL routable; nil only when generation fails for another reason.
     def safe_blob_url(blob)
       if blob.filename.to_s.blank?
         main_app.rails_service_blob_url(blob.signed_id, routable_blob_filename(blob))
@@ -97,9 +84,8 @@ module Avo
     # How much of a text blob the Media Library preview reads from storage at once.
     MEDIA_LIBRARY_TEXT_PREVIEW_BYTES = 1.megabyte
 
-    # A chunk of a text blob, for the Media Library preview. Read server-side
-    # because Active Storage serves text/* as a download, so it can't be framed.
-    # nil when there is nothing to show (not text, empty, or missing in storage).
+    # Read server-side because Active Storage serves text/* as a download, so it can't be framed. nil when there is
+    # nothing to show (not text, empty, or missing in storage).
     def media_library_text_preview(blob, offset: 0)
       return unless blob.text? && blob.byte_size.positive?
 
@@ -117,16 +103,12 @@ module Avo
       nil
     end
 
-    # How many rows a CSV preview table loads at a time. The byte cap alone
-    # doesn't bound the table: a megabyte of narrow rows is 100k rows and 300k
-    # DOM nodes, which takes the browser seconds to lay out.
+    # The byte cap alone doesn't bound the table: a megabyte of narrow rows is 100k rows and 300k DOM nodes, which
+    # takes the browser seconds to lay out.
     MEDIA_LIBRARY_CSV_PREVIEW_ROWS = 1000
 
-    # One page of a CSV preview: [rows, bytes those rows took up in `text`], or
-    # nil when the text doesn't parse as CSV -- the caller falls back to plain
-    # text. Storage reads byte ranges, not row ranges, so the byte count is what
-    # lets "load more" start the next read exactly where this page ended instead
-    # of re-reading the file from the top.
+    # [rows, bytes they took in `text`], or nil when it isn't CSV (the caller shows plain text). Storage reads byte
+    # ranges, so the byte count lets "load more" start where this page ended instead of at the top.
     def media_library_csv_rows(text)
       csv = CSV.new(text, liberal_parsing: true)
       rows = []
@@ -144,15 +126,12 @@ module Avo
       [rows, consumed] if rows.any?
     end
 
-    # The image formats no browser paints: HEIC and HEIF decode in Safari alone,
-    # TIFF and PSD nowhere. Not `ActiveStorage.web_image_content_types` -- that
-    # one picks a variant's output format, and browsers render plenty it leaves
-    # out (AVIF always, WebP unless the app loads Rails 7.2 defaults).
+    # HEIC and HEIF paint in Safari alone, TIFF and PSD nowhere. Not `web_image_content_types`: it picks a variant's
+    # output format, and browsers render plenty it leaves out (AVIF always, WebP unless Rails 7.2 defaults load).
     UNRENDERABLE_IMAGE_CONTENT_TYPES = %w[image/heic image/heif image/tiff image/vnd.adobe.photoshop].freeze
 
-    # Serves an attachment the browser can't paint through a variant, which
-    # ActiveStorage renders as PNG. Everything else keeps serving the original,
-    # so apps without an image processor are unaffected.
+    # A format the browser can't paint goes through a variant, which ActiveStorage renders as PNG. Everything else
+    # serves the original, so apps without an image processor are unaffected.
     def safe_image_url(attachment)
       blob = attachment.try(:blob)
 
@@ -371,20 +350,16 @@ module Avo
       nil
     end
 
-    # Call it through `helpers.` so the value is memoized on the view context and encrypted once
-    # per request, not once per component (index pages render one link per row).
-    # Inside a turbo frame the URL points at the frame, not the page, so there is nothing to return to.
-    # For example, editing a has_one field should return to the parent page, not the has_one frame.
+    # Call it through `helpers.` so it is memoized and encrypted once per request, not once per row. Inside a turbo
+    # frame the URL is the frame's, not the page's (a has_one edit returns to the parent page), so nothing is returned.
     def return_to_current_page
       return if request.query_parameters.key?("turbo_frame")
 
       @return_to_current_page ||= e(request.fullpath)
     end
 
-    # The modal level this request renders into, or nil when it does not come from one.
-    # Each belongs_to "Create new" dialog opens in a frame nested in the one below it:
-    # modal_frame, modal_frame_nested, modal_frame_nested_nested... A request from any other
-    # frame (a tab, an association list) is not a modal level, so nothing is stacked on it.
+    # Each belongs_to "Create new" dialog opens in a frame nested in the one below (modal_frame, modal_frame_nested,
+    # ...). Any other frame (a tab, an association list) is not a modal level, so nothing is stacked on it.
     def current_modal_frame_id
       frame_id = turbo_frame_request_id.to_s
 
@@ -433,9 +408,8 @@ module Avo
       neutrals.index_with { |theme| avo_appearance_t("neutrals_list.#{theme}", default: theme.capitalize) }
     end
 
-    # Resizable-sidebar width bounds for the JS layer (window.Avo.configuration).
-    # Read the private_constant bounds via unqualified lexical lookup — the
-    # constants themselves stay non-public API (see lib/avo.rb).
+    # Bounds for window.Avo.configuration, read by unqualified lexical lookup so the private_constant bounds stay
+    # non-public API (see lib/avo.rb).
     def sidebar_width_min = SIDEBAR_WIDTH_MIN
 
     def sidebar_width_max = SIDEBAR_WIDTH_MAX
@@ -443,23 +417,16 @@ module Avo
     # Already clamped into the bounds by Avo::Configuration.
     def sidebar_width_default = Avo.configuration.sidebar[:default_width]
 
-    # nil when the host has not changed the starting width, so the pre-paint
-    # carrier emits nothing at all and the stylesheet's own --spacing(64)
-    # fallback stands — same discipline as `sidebar_width` returning nil for "no
-    # cookie". Keeps the CSP surface and the bytes at zero for everyone who never
-    # configures this.
+    # nil when the host kept the starting width, so the pre-paint carrier emits nothing and the stylesheet's
+    # --spacing(64) fallback stands, keeping the CSP surface and bytes at zero for everyone who never sets it.
     def custom_sidebar_width_default
       width = sidebar_width_default
 
       width unless width == SIDEBAR_WIDTH_DEFAULT
     end
 
-    # The active theme class (an Avo::BaseTheme subclass), resolved like the
-    # other appearance dimensions: lock, then the user's pick (database settings
-    # or the `avo.theme` cookie), then the configured default, then the first
-    # offered theme. A pick is honored only when it names a theme that is both
-    # installed and offered — the cookie is user-controlled input, and that
-    # whitelist is the whole validation (same trust boundary as sidebar_width).
+    # Lock, then the user's pick (settings or the `avo.theme` cookie), then the default, then the first offered theme.
+    # The cookie is user input, so a pick counts only when it names a theme both installed and offered.
     def current_theme
       return nil unless Avo.configuration.appearance.themes_enabled?
       return @current_theme if defined?(@current_theme)
@@ -477,19 +444,14 @@ module Avo
       end
     end
 
-    # The user's own scheme, neutral, and accent picks, resolved without the
-    # active theme's locks (host lock, then pick, then configured default).
-    # The appearance controller keeps these so that switching from a theme
-    # that owns its palette back to one that does not restores the user's
-    # picks instead of the theme's forced values.
+    # Resolved without the theme's locks, so switching from a theme that owns its palette back to one that doesn't
+    # restores the user's picks instead of the theme's forced values.
     def appearance_picks
       {scheme: picked_scheme, neutral: picked_neutral, accent: picked_accent}
     end
 
-    # The appearance the views render: `config.appearance` with the active
-    # theme's brand assets (logo, favicon, placeholder, chart colors) laid over
-    # it. Everything else on the appearance object is untouched, so callers
-    # that only need policy keep reading Avo.configuration.appearance.
+    # `config.appearance` with the theme's brand assets (logo, favicon, placeholder, chart colors) laid over it;
+    # callers that only need policy keep reading Avo.configuration.appearance.
     def current_appearance
       @current_appearance ||= Avo::Configuration::ThemedAppearance.new(Avo.configuration.appearance, current_theme&.appearance || {})
     end
@@ -587,9 +549,8 @@ module Avo
       value.to_i.clamp(SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX)
     end
 
-    # The three dimensions resolve the same way: the active theme's lock (its
-    # stylesheet owns that dimension, so a stale pick must not leak in), then
-    # the host's lock, then the user's pick, then the configured default.
+    # All three dimensions resolve alike: the theme's lock (its stylesheet owns the dimension, so a stale pick must not
+    # leak in), then the host's lock, the user's pick, the configured default.
     def current_neutral
       return "brand" if current_theme&.locks?(:neutral)
 

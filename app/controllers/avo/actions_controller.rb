@@ -6,9 +6,7 @@ module Avo
     before_action :set_query, :set_record, :set_parent, :set_action, :verify_authorization, only: [:show, :handle]
     before_action :set_fields, only: :handle
 
-    # Sets @record based on context:
-    # - If we're on a show page (with an :id param), defer to superclass logic
-    # - If on an index page with exactly one query result, assign it directly
+    # A record page defers to super; an index whose query holds exactly one record acts on that record.
     def set_record
       if params[:id].present?
         super
@@ -22,9 +20,8 @@ module Avo
     ORIGIN_VIEWS = %w[index show edit].freeze unless defined?(ORIGIN_VIEWS)
 
     def show
-      # The view the modal's fields render in: form components and hidden
-      # inputs. The action and the resource keep the view the action was
-      # started from instead (see `origin_view`).
+      # The view the modal's fields and hidden inputs render in. The action and the resource keep the view the
+      # action was started from (see `origin_view`).
       @view = Avo::ViewInquirer.new("new")
 
       @resource.hydrate(record: @record, view: origin_view, user: _current_user, params: params)
@@ -162,14 +159,8 @@ module Avo
       end
     end
 
-    # The view the action was started from: index, show, or edit. The action
-    # link and the modal form both carry it as `resource_view`, but that is a
-    # request param, so it is trusted only as far as the route backs it up: a
-    # show or edit page always has a record in the URL, and an index row action
-    # legitimately posts to the record path. Anything else (a hand-built link
-    # without the param, a form view, an arbitrary value) falls back to what the
-    # route implies, so an `authorize` block reading `view` cannot be satisfied
-    # by a crafted request.
+    # `resource_view` is a request param, trusted only as far as the route backs it (show and edit, and index row
+    # actions, post to a record path); anything else falls back to the route so a crafted `view` can't pass `authorize`.
     def origin_view
       @origin_view ||= begin
         requested = action_params[:resource_view].to_s
@@ -202,10 +193,8 @@ module Avo
       # Flash the messages collected from the action
       flash_messages
 
-      # Always execute turbo_stream.avo_close_modal on all responses, including redirects
-      # Exclude response types intended to keep the modal open
-      # This ensures the modal frame refreshes, preventing it from retaining the SRC of the previous action
-      # and avoids re-triggering that SRC during back navigation
+      # Close the modal on every response but those meant to keep it open, redirects included, so the frame drops
+      # the previous action's src and back navigation doesn't trigger it again.
       respond_to do |format|
         format.turbo_stream do
           turbo_response = case @response[:type]
@@ -312,9 +301,8 @@ module Avo
       raise Avo::NotAuthorizedError.new unless @action.authorized? && act_on_authorized?
     end
 
-    # The Actions button asks `act_on?`, so the run asks it too, of every record it names: the one in
-    # the URL and the selected ids. With none, the model class stands in, as on the index. A select-all
-    # run is the index query the button already allowed, and is not loaded here to ask it row by row.
+    # The run asks `act_on?` as the Actions button does, of the URL record and every selected id (the model class
+    # when none). A select-all run is the index query the button already allowed, so it isn't loaded row by row.
     def act_on_authorized?
       records = [@record, *(@query unless selected_all?)].compact
 

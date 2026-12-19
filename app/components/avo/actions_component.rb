@@ -4,9 +4,8 @@ class Avo::ActionsComponent < Avo::BaseComponent
   include Avo::ApplicationHelper
 
   prop :as_row_control, default: false
-  # True only for actions buttons inside an index table row, whose hotkey must be
-  # managed by the index-row-navigator (emitted as data-hotkey-original). Page-level
-  # header buttons (index/show/edit) use a plain data-hotkey instead.
+  # Index-row buttons emit data-hotkey-original so the index-row-navigator manages their hotkey; page header
+  # buttons (index/show/edit) use a plain data-hotkey.
   prop :as_index_row_control, default: false
   prop :icon
   prop :icon_class
@@ -78,11 +77,8 @@ class Avo::ActionsComponent < Avo::BaseComponent
     when defined?(Avo::CustomControls::Resources::Controls::Action) && Avo::CustomControls::Resources::Controls::Action
       render_action_link(action.action, icon: action.icon)
     when defined?(Avo::CustomControls::Resources::Controls::LinkTo) && Avo::CustomControls::Resources::Controls::LinkTo
-      # Dropdown items render as plain links, not ButtonComponents, so the styling
-      # options have nothing to land in — spreading the raw kwargs leaked them into
-      # the markup (color: :fuchsia rendered as color="fuchsia"). Excluding
-      # CONTROL_OPTIONS drops those and the internal plumbing while still forwarding
-      # genuine HTML attributes like rel:.
+      # Dropdown items are plain links, so ButtonComponent options leaked into the markup (color: :fuchsia became
+      # color="fuchsia"). Dropping CONTROL_OPTIONS still forwards real HTML attributes like rel:.
       link_to action.path,
         **action.args.except(*Avo::Resources::Controls::BaseControl::CONTROL_OPTIONS),
         class: action.classes,

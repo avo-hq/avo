@@ -66,9 +66,8 @@ module Avo
         return redirect_to avo.edit_media_library_path(@blob)
       end
 
-      # A blank filename makes the blob unroutable (Active Storage URLs need a
-      # :filename segment) — refuse it rather than mangling the blob. Omitted
-      # filename (metadata-only PATCH) is fine; leave the existing name alone.
+      # A blank filename makes the blob unroutable (Active Storage URLs need a :filename segment), so refuse it. An
+      # omitted filename (a metadata-only PATCH) keeps the existing name.
       if blob_params.key?(:filename) && blob_params[:filename].blank?
         flash[:error] = "Filename can't be blank."
         return redirect_to avo.edit_media_library_path(@blob)
@@ -131,11 +130,8 @@ module Avo
     def authorize_access!
       raise_404 if Avo::MediaLibrary.configuration.disabled?
 
-      # `visible` is the per-user gate for the whole feature, not just the
-      # sidebar item. It reads like access control -- a block returning false
-      # for a user is plainly meant to keep that user out -- so it has to be
-      # enforced here, or every Media Library route stays reachable by URL to
-      # anyone who can sign in to Avo.
+      # `visible` gates the whole feature per user, not just the sidebar item: unenforced here, every Media Library
+      # route would stay reachable by URL to anyone who can sign in to Avo.
       raise_404 unless Avo::MediaLibrary.configuration.visible?
     end
   end

@@ -24,9 +24,8 @@ class Avo::Index::GridCoverEmptyStateComponent < Avo::BaseComponent
     {duration: 4.4, delay: 2.8, intensity: 17}
   ].freeze
 
-  # 5 preset spatial layouts — each is an array of 8 position+rotation hashes.
-  # v_edge: "top"|"bottom", h_edge: CSS logical "inset-inline-start"|"inset-inline-end"
-  # v_px / h_px: distance in px from that edge. rotation: degrees.
+  # 5 preset layouts of 8 items. v_edge: "top"|"bottom"; h_edge: "inset-inline-start"|"inset-inline-end" (logical);
+  # v_px / h_px: distance in px from that edge; rotation: degrees.
   LAYOUTS = [
     # Layout 1 — scattered, original feel
     [

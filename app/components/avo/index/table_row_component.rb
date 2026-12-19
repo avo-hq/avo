@@ -31,16 +31,14 @@ class Avo::Index::TableRowComponent < Avo::BaseComponent
     Avo.configuration.click_row_to_view_record && can_view?
   end
 
-  # The render context for `row_options` blocks. Derived from `@reflection`
-  # rather than passed as a prop, matching the precedent in
-  # `Avo::Views::ResourceIndexComponent` and `Avo::ResourceComponent`.
+  # The render context for `row_options` blocks, derived from `@reflection` rather than passed as a prop, as
+  # Avo::Views::ResourceIndexComponent and Avo::ResourceComponent do.
   def view
     @reflection.present? ? :has_many : :index
   end
 
-  # Final attributes applied to the <tr>. User-supplied `row_options` are
-  # merged in via Avo::TableRowOptions; evaluated at render time so each
-  # request re-evaluates regardless of `cache_resources_on_index_view`.
+  # User `row_options` merge in through Avo::TableRowOptions at render time, so each request re-evaluates them
+  # regardless of `cache_resources_on_index_view`.
   def merged_tr_attributes
     Avo::TableRowOptions.merge(
       avo_attributes: default_tr_attributes,
