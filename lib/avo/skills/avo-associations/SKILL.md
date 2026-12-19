@@ -94,6 +94,8 @@ If the request is about a scalar attribute (a string, a number, a file, an enum 
 
 An empty `has_one` panel shows **Create** only when Avo can link the new record to the parent (avo 4.5.22+): an `inverse_of`, or a `belongs_to` on the child over the same foreign key. With a custom `primary_key:` it shows **Attach** only, because Avo cannot link a created record there. Create the record from its own resource, then attach it. A `has_one` field that shows a `belongs_to` (the parent holds the key, as in `belongs_to :image` shown with `field :image, as: :has_one`) offers Create too: Avo saves the new record, then sets it on the parent (avo 4.5.24+). Over a join model (`has_one :through`) Create does the same, and Rails writes the join record with the association's scope (avo 4.5.26+). A nested `has_one :through`, or one whose source is not a `belongs_to`, shows **Attach** only, because Rails cannot assign it.
 
+Create on a `has_many :through` or `has_and_belongs_to_many` panel adds the new record through the parent's association, so a scoped through (`has_many :admins, through: :admin_memberships`) writes its scope on the join record and the record shows in that panel (avo 4.5.26+). Before that, Create linked from the child's side and wrote a plain join record.
+
 ## Key options
 
 Most options are shared across the association fields; a handful are type-specific. Confirm exact behavior against the linked docs before relying on an edge case.

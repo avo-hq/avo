@@ -67,15 +67,8 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   # no inverse, so without one it links through the child's belongs_to.
   def via_relation
     reflection = association_reflection
-    # The parent holds this key, so the create action sets the new record on the parent itself
-    return (reflection.name unless reflection.polymorphic?) if reflection.belongs_to?
-    return if reflection.options[:primary_key]
-
-    if reflection.through_reflection?
-      # Set on the parent too, which writes the join record. Rails refuses a nested one, or a source that holds no key.
-      return (reflection.name if !reflection.nested? && reflection.source_reflection.belongs_to?)
-    end
-
+    return reflection.name if Avo::BaseResource.link_from_parent?(reflection)
+    return if reflection.belongs_to? || reflection.through_reflection? || reflection.options[:primary_key]
     return reflection.inverse_of.name if reflection.inverse_of
 
     reflection.klass.reflect_on_all_associations(:belongs_to).find { |belongs_to|

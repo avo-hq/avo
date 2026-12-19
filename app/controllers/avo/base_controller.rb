@@ -134,9 +134,9 @@ module Avo
       # This means that the record has been created through another parent record and we need to attach it somehow.
       if params[:via_record_id].present? && params[:via_belongs_to_resource_class].nil?
         @reflection = if parent_writes_the_link?
-          # Only what a has_one panel links from the parent's side. A collection would raise over a single record.
+          # The rule the panel's button follows, so a request cannot reach an association Rails refuses to write
           via_record&.class&.reflect_on_association(params[:via_relation]).then do |reflection|
-            reflection if reflection && (reflection.belongs_to? || (reflection.has_one? && reflection.through_reflection?))
+            reflection if reflection && BaseResource.link_from_parent?(reflection)
           end
         else
           @record.class.reflect_on_association(params[:via_relation])
@@ -170,8 +170,8 @@ module Avo
 
       # record gets instantiated and filled in the fill_record method
       saved = if parent_writes_the_link? && @related_record.present?
-        # Both saves stand or fall together, so a failed parent save leaves no unlinked record behind
-        @record.class.transaction { (save_record && save_on_parent) || raise(ActiveRecord::Rollback) }
+        # Both saves stand or fall together. A savepoint of its own keeps that inside a transaction the host opened.
+        @record.class.transaction(requires_new: true) { (save_record && save_on_parent) || raise(ActiveRecord::Rollback) }
       else
         save_record
       end
@@ -896,25 +896,30 @@ module Avo
       end
     end
 
-    # A has_one field can show a belongs_to, whose key sits on the parent, or a has_one over a join model, whose keys
-    # sit on the join record. The new record holds neither, so it is linked by setting it on the parent.
+    # A has_one field can show a belongs_to, whose key sits on the parent, and a panel over a join model keeps its keys
+    # on the join record. The new record holds neither, so it is linked by setting it on the parent.
     def parent_writes_the_link?
-      params[:via_association_type].in?(%w[belongs_to has_one_through])
+      params[:via_association_type].in?(%w[belongs_to has_one_through has_many_through has_and_belongs_to_many])
     end
 
     def save_on_parent
-      key_holder = @related_record
-      saved = key_holder.update(@reflection.name => @record)
-
-      if saved && @reflection.through_reflection?
-        # Rails writes the join record without raising, so the update answers true over one that failed to save
-        key_holder = @related_record.public_send(@reflection.through_reflection.name)
-        saved = key_holder.persisted? && key_holder.errors.empty?
+      if @reflection.collection?
+        @related_record.public_send(@reflection.name) << @record
+      else
+        @related_record.update!(@reflection.name => @record)
+        save_join_record!(@related_record.public_send(@reflection.through_reflection.name)) if @reflection.through_reflection?
       end
-      return true if saved
-
-      key_holder.errors.full_messages.each { |message| @record.errors.add(:base, message) }
+      true
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved => error
+      # A callback that stops a save leaves its reason on the exception, not on the record
+      (error.record.errors.full_messages.presence || [error.message]).each { |message| @record.errors.add(:base, message) }
       false
+    end
+
+    # Rails writes a singular through's join record with `create` or `update`, which leave it unsaved instead of
+    # raising. Saving it again raises the reason, and skips a record that was written.
+    def save_join_record!(join_record)
+      join_record.save! if join_record.new_record? || join_record.has_changes_to_save?
     end
 
     def panel_fields(items)
