@@ -50,7 +50,8 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
       via_relation_class: @resource.model_class.to_s,
       via_resource_class: @resource.class,
       via_record_id: @resource.record_param,
-      via_association_type: association_reflection.belongs_to? ? :belongs_to : :has_one
+      # Which side `via_relation` names, since a model that refers to itself can have the name on both
+      via_association_type: association_reflection.through_reflection? ? :has_one_through : association_reflection.macro
     }
 
     helpers.new_resource_path(resource: @field.target_resource, **args)
@@ -62,13 +63,19 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
     @association_reflection ||= @field.resource.model_class.reflect_on_association(@field.association_name)
   end
 
-  # Create writes the parent's `id` to the child's key, which a custom `primary_key:` does not read, and its save
-  # raises over a join model. Avo 2 needed no inverse, so without one it links through the child's belongs_to.
+  # Create writes the parent's `id` to the child's key, which a custom `primary_key:` does not read. Avo 2 needed
+  # no inverse, so without one it links through the child's belongs_to.
   def via_relation
     reflection = association_reflection
     # The parent holds this key, so the create action sets the new record on the parent itself
     return (reflection.name unless reflection.polymorphic?) if reflection.belongs_to?
-    return if reflection.options[:through] || reflection.options[:primary_key]
+    return if reflection.options[:primary_key]
+
+    if reflection.through_reflection?
+      # Set on the parent too, which writes the join record. Rails refuses a nested one, or a source that holds no key.
+      return (reflection.name if !reflection.nested? && reflection.source_reflection.belongs_to?)
+    end
+
     return reflection.inverse_of.name if reflection.inverse_of
 
     reflection.klass.reflect_on_all_associations(:belongs_to).find { |belongs_to|
