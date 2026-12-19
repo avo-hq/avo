@@ -18,6 +18,8 @@ class TeamMembership < ApplicationRecord
   before_destroy :raise_test_error, if: -> { Rails.env.test? }
 
   validate :fail, if: -> { ENV["MEMBERSHIP_FAIL"] == "true" }
+  # Halts a save and leaves no error, as a host callback can
+  before_save -> { throw :abort }, if: -> { ENV["MEMBERSHIP_ABORT_SAVE"] == "true" }
 
   def fail
     errors.add(:team_membership, "dummy fail.")

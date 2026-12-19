@@ -144,6 +144,15 @@ module Avo
           Avo::Services::AuthorizationService.new Avo::Current.user, model_class, policy_class: authorization_policy
         end
 
+        # Whether a record created from this association's panel is linked by setting it on the parent. Rails writes a
+        # join record only for an association that is not nested and whose source holds the key.
+        def link_from_parent?(reflection)
+          return !reflection.polymorphic? if reflection.belongs_to?
+          return true if reflection.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection)
+
+          reflection.through_reflection? && !reflection.nested? && reflection.source_reflection.belongs_to?
+        end
+
         def valid_association_name(record, association_name)
           # The model's own name, not the request's, so `send` never sees user input.
           record.class.reflect_on_association(association_name)&.name&.to_s

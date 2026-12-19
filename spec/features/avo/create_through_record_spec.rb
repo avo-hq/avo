@@ -75,6 +75,25 @@ RSpec.feature "create_through_record", type: :feature do
     end
   end
 
+  # The child's `teams` would write a plain membership, which the scoped admins panel does not list
+  describe "a scoped has_many through, from its panel" do
+    let!(:team) { create :team }
+
+    it "adds the created record to the panel it was created from" do
+      visit "/admin/resources/teams/#{team.to_param}/admins?turbo_frame=has_many_field_show_admins"
+      click_on "Create new admin"
+
+      fill_in "user_first_name", with: "New"
+      fill_in "user_last_name", with: "Admin"
+      fill_in "user_email", with: "new.admin@example.com"
+      fill_in "user_password", with: "passpasspass"
+      fill_in "user_password_confirmation", with: "passpasspass"
+      save
+
+      expect(team.reload.admins.map(&:email)).to eq ["new.admin@example.com"]
+    end
+  end
+
   # create project on user
   describe "has_and_belongs_to_many" do
     let(:url) { "/admin/resources/projects/new?via_relation=users&via_relation_class=User&via_record_id=#{admin.to_param}" }

@@ -413,10 +413,7 @@ module Avo
       # that the association's scope wouldn't even match.
       @resource.fill_record(through_record, additional_params, fields: @attach_fields) if additional_params.present?
 
-      # Rails writes the join record with `create`, which returns an unsaved
-      # record instead of raising when it's invalid. Without this `save!` the
-      # attach would report success while nothing was written.
-      through_record.save!
+      save_join_record!(through_record)
     end
 
     # Build the join record *through* the (scoped) through association, so Rails

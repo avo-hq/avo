@@ -12,16 +12,6 @@ RSpec.describe "Association panels on an STI model, in development", type: :requ
     allow(Rails.env).to receive(:development?).and_return(true)
   end
 
-  # Gives a model an association the dummy app lacks, for one example.
-  def with_association(model, macro, name, **)
-    reflections = model._reflections
-    model.public_send(macro, name, **)
-    yield
-  ensure
-    model._reflections = reflections
-    model.clear_reflections_cache
-  end
-
   def show_panel(field_id, **field_options)
     allow_any_instance_of(Avo::Resources::Sibling).to receive(:fields) { |resource| resource.field field_id, **field_options }
   end
