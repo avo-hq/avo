@@ -1033,6 +1033,9 @@ module Avo
     def choose_layout
       if params[:modal_layout].present?
         "avo/modal"
+      elsif turbo_frame_request?
+        # The browser keeps only the requested frame, so the page layout around it is thrown away.
+        "avo/blank"
       else
         "avo/application"
       end
