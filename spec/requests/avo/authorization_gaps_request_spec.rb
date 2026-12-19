@@ -176,19 +176,22 @@ RSpec.describe "Authorization gaps", type: :request do
 
   # A record created from a parent's panel is attached to the parent the `via_*` params name.
   describe "creating through a parent's panel" do
-    def create_through(parent, resource, relation, scope: resource.singularize, **attributes)
+    def create_through(parent, resource, relation, scope: resource.singularize, type: nil, **attributes)
       post "/admin/resources/#{resource}", params: {
         scope => attributes,
         :via_relation => relation,
+        :via_association_type => type,
         :via_resource_class => "Avo::Resources::#{parent.class}",
         :via_record_id => parent.to_param
-      }
+      }.compact
     end
 
+    let(:user_attributes) { {first_name: "A", last_name: "User", email: "a@user.com", password: "passpasspass", password_confirmation: "passpasspass"} }
+
     # Gives a model an association the dummy app lacks, for one example.
-    def with_association(model, macro, name, **options)
+    def with_association(model, macro, name, scope = nil, **)
       reflections = model._reflections
-      model.public_send(macro, name, **options)
+      model.public_send(macro, name, scope, **)
       yield
     ensure
       model._reflections = reflections
@@ -277,6 +280,45 @@ RSpec.describe "Authorization gaps", type: :request do
 
       expect(Course.find_by(name: "Forged course")).to be_present
       expect(link.reload.course).to eq course
+    end
+
+    # Only a has_one over a join model takes the new record set on the parent. A team's members are a collection.
+    it "does not set the created record on a parent's collection named as a has_one over a join model" do
+      team = create :team
+      team.team_members << other_user
+
+      create_through(team, "users", "team_members", type: "has_one_through", **user_attributes)
+
+      expect(User.find_by(email: "a@user.com")).to be_present
+      expect(team.reload.team_members).to eq [other_user]
+    end
+
+    # Rails leaves an invalid join record unsaved without raising, so the team's own save still answers true.
+    it "leaves no record behind when the join record of a has_one over a join model is invalid" do
+      team = create :team
+      ENV["MEMBERSHIP_FAIL"] = "true"
+
+      expect {
+        create_through(team, "users", "admin", type: "has_one_through", **user_attributes)
+      }.not_to change { [User.count, TeamMembership.count] }
+
+      expect(response.body).to include "Team membership dummy fail."
+    ensure
+      ENV.delete("MEMBERSHIP_FAIL")
+    end
+
+    # A scope can hide the admin while the join row stays, so the panel is empty and Rails repoints that row.
+    it "leaves no record behind when the join record it would repoint is invalid" do
+      team = create :team
+      team.update!(admin: create(:user, active: false))
+      allow_any_instance_of(Avo::Resources::Team).to receive(:fields) { |resource| resource.field :active_admin, as: :has_one }
+      ENV["MEMBERSHIP_FAIL"] = "true"
+
+      with_association(Team, :has_one, :active_admin, -> { where(active: true) }, through: :admin_membership, source: :user) do
+        expect { create_through(team, "users", "active_admin", type: "has_one_through", **user_attributes) }.not_to change(User, :count)
+      end
+    ensure
+      ENV.delete("MEMBERSHIP_FAIL")
     end
 
     # A user's page offers "Create new" for their fish only while they have none.
@@ -371,13 +413,14 @@ RSpec.describe "Authorization gaps", type: :request do
         expect(Comment.count).to eq 0
       end
 
-      # A team's admin panel links with `via_association_type=has_one`. Without it the request is its members panel's.
+      # A team's admin panel links by its own name, as a `has_one_through`. Named from the user's side, as `teams`,
+      # the request is its members panel's.
       it "does not write a join row through a has_one panel unless the request is that panel's own" do
         team = create :team
         allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| method.to_s != "create_admin?" }
         deny_when { |action| action.in?(%i[create_team_members create_admins]) }
 
-        create_through(team, "users", "teams", first_name: "A", last_name: "User", email: "a@user.com", password: "passpasspass", password_confirmation: "passpasspass")
+        create_through(team, "users", "teams", **user_attributes)
 
         expect(team.memberships).to be_empty
       end

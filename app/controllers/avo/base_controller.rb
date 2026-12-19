@@ -133,8 +133,11 @@ module Avo
     def create
       # This means that the record has been created through another parent record and we need to attach it somehow.
       if params[:via_record_id].present? && params[:via_belongs_to_resource_class].nil?
-        @reflection = if parent_holds_the_key?
-          via_record&.class&.reflect_on_association(params[:via_relation]).then { |reflection| reflection if reflection&.belongs_to? }
+        @reflection = if parent_writes_the_link?
+          # Only what a has_one panel links from the parent's side. A collection would raise over a single record.
+          via_record&.class&.reflect_on_association(params[:via_relation]).then do |reflection|
+            reflection if reflection && (reflection.belongs_to? || (reflection.has_one? && reflection.through_reflection?))
+          end
         else
           @record.class.reflect_on_association(params[:via_relation])
         end
@@ -145,7 +148,7 @@ module Avo
 
         # Fills in the required info for belongs_to and has_many
         # Get the foreign key and set it to the id we received in the params
-        if parent_holds_the_key?
+        if parent_writes_the_link?
           # Set on the parent after the save, when the new record has its key
           @related_record = via_record
         elsif @reflection.is_a?(ActiveRecord::Reflection::BelongsToReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasManyReflection)
@@ -154,19 +157,11 @@ module Avo
           @record.send(:"#{@reflection.foreign_key}=", @related_record.id)
           # The form sends a polymorphic type of its own, which would pair the parent's id with another model
           @record.send(:"#{@reflection.foreign_type}=", @related_record.class.polymorphic_name) if @reflection.polymorphic?
-        end
-
-        # For when working with has_one, has_one_through, has_many_through, has_and_belongs_to_many, polymorphic
-        if @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection)
+        elsif @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection) || @reflection.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection)
           @related_record = via_record
           association_name = BaseResource.valid_association_name(@record, params[:via_relation])
 
-          if params[:via_association_type] == "has_one"
-            # On has_one scenarios we should switch the @record and @related_record
-            @related_record.send(:"#{@reflection.parent_reflection.inverse_of.name}=", @record)
-          else
-            @record.send(association_name) << @related_record
-          end
+          @record.send(association_name) << @related_record
         end
 
         # `create?` was asked before the record had this parent, so a policy that reads it is asked again
@@ -174,7 +169,7 @@ module Avo
       end
 
       # record gets instantiated and filled in the fill_record method
-      saved = if parent_holds_the_key? && @related_record.present?
+      saved = if parent_writes_the_link? && @related_record.present?
         # Both saves stand or fall together, so a failed parent save leaves no unlinked record behind
         @record.class.transaction { (save_record && save_on_parent) || raise(ActiveRecord::Rollback) }
       else
@@ -901,15 +896,24 @@ module Avo
       end
     end
 
-    # A has_one field can show a belongs_to, where the key sits on the parent rather than on the new record
-    def parent_holds_the_key?
-      params[:via_association_type] == "belongs_to"
+    # A has_one field can show a belongs_to, whose key sits on the parent, or a has_one over a join model, whose keys
+    # sit on the join record. The new record holds neither, so it is linked by setting it on the parent.
+    def parent_writes_the_link?
+      params[:via_association_type].in?(%w[belongs_to has_one_through])
     end
 
     def save_on_parent
-      return true if @related_record.update(@reflection.name => @record)
+      key_holder = @related_record
+      saved = key_holder.update(@reflection.name => @record)
 
-      @related_record.errors.full_messages.each { |message| @record.errors.add(:base, message) }
+      if saved && @reflection.through_reflection?
+        # Rails writes the join record without raising, so the update answers true over one that failed to save
+        key_holder = @related_record.public_send(@reflection.through_reflection.name)
+        saved = key_holder.persisted? && key_holder.errors.empty?
+      end
+      return true if saved
+
+      key_holder.errors.full_messages.each { |message| @record.errors.add(:base, message) }
       false
     end
 
@@ -920,13 +924,14 @@ module Avo
     # A panel and the request name one association when both ends share its foreign key and type column. Over a
     # join table the request decides which rows are written, so there it has to be the panel's own link.
     def same_association?(parent_reflection)
-      return parent_reflection == @reflection if parent_holds_the_key?
+      return parent_reflection == @reflection if parent_writes_the_link?
 
       joined = ->(side) { side.through_reflection? || side.is_a?(ActiveRecord::Reflection::HasAndBelongsToManyReflection) }
 
       if joined.call(parent_reflection)
-        params[:via_relation].to_s == (parent_reflection.inverse_of&.name || via_resource_class.route_key).to_s &&
-          parent_reflection.has_one? == (params[:via_association_type] == "has_one")
+        # A has_one over a join is linked on the parent's side alone, so the child's side links collections only
+        parent_reflection.collection? &&
+          params[:via_relation].to_s == (parent_reflection.inverse_of&.name || via_resource_class.route_key).to_s
       else
         !joined.call(@reflection) && [parent_reflection.foreign_key, parent_reflection.type].map(&:to_s) ==
           [@reflection.foreign_key, (@reflection.foreign_type if @reflection.polymorphic?)].map(&:to_s)

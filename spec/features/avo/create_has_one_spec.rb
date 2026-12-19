@@ -68,11 +68,46 @@ RSpec.feature "CreateHasOne", type: :feature do
 
     after { Avo::Resources::Team.restore_items_from_backup }
 
-    it "offers Attach but no Create, because saving the created record would fail" do
+    it "creates a record linked to the parent through the join model" do
+      visit "/admin/resources/teams/#{team.to_param}"
+      click_on "Create new admin"
+
+      fill_in "user_first_name", with: "New"
+      fill_in "user_last_name", with: "Admin"
+      fill_in "user_email", with: "new.admin@example.com"
+      fill_in "user_password", with: "passpasspass"
+      fill_in "user_password_confirmation", with: "passpasspass"
+      save
+
+      expect(page).to have_current_path "/admin/resources/teams/#{team.to_param}"
+      expect(team.reload.admin&.email).to eq "new.admin@example.com"
+      expect(team.admin_membership.level).to eq "admin"
+    end
+  end
+
+  describe "a has_one through a join model that Rails cannot write" do
+    let!(:team) { create :team }
+
+    # Nested, and its source is a has_one: assigning it raises
+    around do |example|
+      reflections = Team._reflections
+      Team.has_one :admin_post, through: :admin, source: :post
+      Avo::Resources::Team.with_temporary_items do
+        field :name, as: :text
+        field :admin_post, as: :has_one
+      end
+      example.run
+    ensure
+      Avo::Resources::Team.restore_items_from_backup
+      Team._reflections = reflections
+      Team.clear_reflections_cache
+    end
+
+    it "offers Attach but no Create" do
       visit "/admin/resources/teams/#{team.to_param}"
 
-      expect(page).to have_link "Attach admin"
-      expect(page).not_to have_link "Create new admin"
+      expect(page).to have_link "Attach admin post"
+      expect(page).not_to have_link "Create new admin post"
     end
   end
 
