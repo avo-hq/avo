@@ -189,9 +189,9 @@ RSpec.describe "Authorization gaps", type: :request do
     let(:user_attributes) { {first_name: "A", last_name: "User", email: "a@user.com", password: "passpasspass", password_confirmation: "passpasspass"} }
 
     # Gives a model an association the dummy app lacks, for one example.
-    def with_association(model, macro, name, scope = nil, **options)
+    def with_association(model, macro, name, scope = nil, **)
       reflections = model._reflections
-      model.public_send(macro, name, scope, **options)
+      model.public_send(macro, name, scope, **)
       yield
     ensure
       model._reflections = reflections

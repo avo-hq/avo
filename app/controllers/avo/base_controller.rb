@@ -136,7 +136,7 @@ module Avo
         @reflection = if parent_writes_the_link?
           # Only what a has_one panel links from the parent's side. A collection would raise over a single record.
           via_record&.class&.reflect_on_association(params[:via_relation]).then do |reflection|
-            reflection if reflection&.belongs_to? || (reflection&.has_one? && reflection.through_reflection?)
+            reflection if reflection && (reflection.belongs_to? || (reflection.has_one? && reflection.through_reflection?))
           end
         else
           @record.class.reflect_on_association(params[:via_relation])
