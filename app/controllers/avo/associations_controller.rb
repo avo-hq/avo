@@ -181,8 +181,10 @@ module Avo
         )
       end
 
-      # Ensure inverse_of is present on STI
-      if !@record.class.descends_from_active_record? && @reflection.inverse_of.blank? && Rails.env.development?
+      # On STI, the "Create new" link of a direct has_many or has_one names the inverse to prefill the parent.
+      # Over a join Avo falls back to the parent's route key, and a belongs_to is set on the parent itself.
+      if !@record.class.descends_from_active_record? && @reflection.inverse_of.blank? && Rails.env.development? &&
+          @reflection.macro.in?([:has_many, :has_one]) && !@reflection.through_reflection?
         raise "Avo relies on the 'inverse_of' option to establish the inverse association and perform some specific logic.\n" \
           "Please configure the 'inverse_of' option for the '#{@reflection.macro} :#{@reflection.name}' association " \
           "in the '#{@reflection.active_record.name}' model."
