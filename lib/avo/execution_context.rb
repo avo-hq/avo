@@ -9,14 +9,15 @@ module Avo
 
     delegate_missing_to :@view_context
 
-    # Every key Avo passes, declared up front in one order. Callers pass different keys in
-    # different orders, and without this the class soon gets Ruby's "reached 8 shape variations"
-    # performance warning. A key missing from this list still works; it just adds a layout.
+    # Every key Avo and its add-ons pass, declared in one order so contexts share one instance variable layout. Ruby
+    # warns past 8 layouts ("reached 8 shape variations"). A key missing here still works; it only adds a layout.
     INSTANCE_VARIABLES = %i[
-      @context @params @view_context @current_user @request @include @main_app @avo @locale
+      @context @params @view_context @current_user @request @include @main_app @avo @locale @helpers
       @action @arguments @default_content @direction @field @file @form @id @index_query @key
-      @loading_type @model_class @pagy @parent @parent_record @parent_resource @q @query
-      @record @resource @resources @settings @value @view @view_type
+      @loading_type @model_class @page @pagy @parent @parent_record @parent_resource @per_page
+      @production_rejected_cache_stores @q @query @record @resource @resources @settings @value @view @view_type
+      @activity_class @card @condition @dashboard @feedback @filter @filter_param @filterable_field @headers
+      @options @parsed_params @payload @query_builder @raw_response @records @response @result_data @scope @search_type
     ].freeze
 
     def initialize(**args)

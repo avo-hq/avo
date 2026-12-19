@@ -1,9 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Avo::ExecutionContext do
-  # Ruby warns once a class's instances take 8 different instance variable layouts
-  # ("reached 8 shape variations"); past that, instance variable reads get slower.
-  # Callers pass different keys in different orders, so every context sets the same variables in the same order.
+  # Ruby warns once a class's instances take 8 instance variable layouts ("reached 8 shape variations"), and reads
+  # get slower past that. Callers, add-ons included, pass different keys in different orders.
   it "gives contexts the same instance variables whichever keys a caller passes, in whatever order" do
     target = -> {}
 
@@ -12,7 +11,8 @@ RSpec.describe Avo::ExecutionContext do
       described_class.new(target:, record: 1, resource: 2, view: 3),
       described_class.new(target:, view: 3, resource: 2, record: 1),
       described_class.new(target:, query: 1, parent: 2),
-      described_class.new(target:, params: {}, arguments: {}, parent_record: 1)
+      described_class.new(target:, params: {}, arguments: {}, parent_record: 1),
+      described_class.new(target:, dashboard: 1, card: 2, page: 3)
     ].map(&:instance_variables)
 
     expect(layouts.uniq.size).to eq 1
