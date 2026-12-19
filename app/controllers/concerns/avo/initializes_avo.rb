@@ -26,8 +26,8 @@ module Avo
       instance_eval(&Avo.configuration.context)
     end
 
-    # Prepending per request, not at boot, makes a theme's views per user. Themes go ahead of app/views on purpose:
-    # an app customizes a themed partial by ejecting it into the theme (`avo:eject --partial :logo --theme <id>`).
+    # Prepending per request, not at boot, makes a theme's views per user. Themes go ahead of app/views as the more
+    # specific intent; an app customizes a themed partial by ejecting it (`avo:eject --partial :logo --theme <id>`).
     def prepend_theme_view_path
       paths = helpers.current_theme&.view_paths
       prepend_view_path paths.map(&:to_s) if paths.present?

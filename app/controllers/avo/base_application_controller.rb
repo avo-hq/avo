@@ -328,8 +328,8 @@ module Avo
       value if value.present? && I18n.locale_available?(value)
     end
 
-    # No header carries the viewer's zone, so a Stimulus controller writes it to a cookie; `TimeZone[]` rejects junk
-    # in it. The one-shot `timezone_changed` cookie, set before its Turbo reload, announces the change once.
+    # No header carries the viewer's zone, so a Stimulus controller mirrors it into a cookie; junk in it falls back to
+    # the app zone. The one-shot `timezone_changed` cookie, set before the Turbo reload, announces the change once.
     def set_browser_timezone(&action)
       zone = ActiveSupport::TimeZone[cookies["#{Avo::COOKIES_KEY}.browser_timezone"].to_s]
       return yield if zone.nil?

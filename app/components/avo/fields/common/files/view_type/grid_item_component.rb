@@ -40,7 +40,7 @@ class Avo::Fields::Common::Files::ViewType::GridItemComponent < Avo::BaseCompone
     record_persisted? && blob_persisted?
   end
 
-  # After a failed validation the blob lives only in memory, and every URL built from it (image src, download
+  # A blob is saved only with its record, so after a failed validation every URL built from it (image src, download
   # link) dies on `signed_id`. The file isn't attached, so skip it.
   def blob_persisted?
     file.nil? || file.blob&.persisted?

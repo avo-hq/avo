@@ -130,8 +130,8 @@ module Avo
     def authorize_access!
       raise_404 if Avo::MediaLibrary.configuration.disabled?
 
-      # `visible` gates the whole feature per user, not just the sidebar item: a block returning false is meant to
-      # keep that user out, so every Media Library route enforces it.
+      # `visible` gates the whole feature per user, not just the sidebar item: unenforced here, every Media Library
+      # route would stay reachable by URL to anyone who can sign in to Avo.
       raise_404 unless Avo::MediaLibrary.configuration.visible?
     end
   end
