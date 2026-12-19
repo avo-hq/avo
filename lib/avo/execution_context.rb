@@ -32,9 +32,8 @@ module Avo
     delegate :result, to: :card
     delegate :authorize, to: Avo::Services::AuthorizationService
 
-    # A context given modules through +include:+ is an instance of a subclass that includes them,
-    # built once per list of modules. Including them into this class would hand them to every
-    # context that comes after.
+    # A context given modules through +include:+ is an instance of a subclass that includes them, built once per
+    # list. Including them into this class would hand them to every context that comes after.
     def self.new(**args)
       modules = Array(args[:include]).reject { |mod| self <= mod }
       return super if modules.empty?
@@ -44,7 +43,20 @@ module Avo
 
     def self.including(modules)
       (@including ||= Concurrent::Map.new).compute_if_absent(modules) do
-        Class.new(self) { modules.each { |mod| include mod } }
+        context_class = self
+        overlap = modules.flat_map { |mod| mod.instance_methods + mod.private_instance_methods } &
+          (instance_methods(false) + private_instance_methods(false))
+
+        Class.new(self) do
+          modules.each { |mod| include mod }
+
+          # A module must not replace the context's own methods (a host helper's +current_user+, a field concern's
+          # +initialize+), and in a subclass it sits above them, so they go back on top.
+          overlap.each do |name|
+            define_method(name, context_class.instance_method(name))
+            private name if context_class.private_method_defined?(name)
+          end
+        end
       end
     end
 

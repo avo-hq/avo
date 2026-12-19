@@ -18,6 +18,14 @@ RSpec.describe Avo::ExecutionContext, "include:" do
     expect { described_class.new(target: -> { shout("hi") }).handle }.to raise_error(NoMethodError, /shout/)
   end
 
+  it "keeps the context's own methods ahead of the modules'" do
+    app_helper = Module.new { def current_user = :from_the_helper }
+
+    Avo::Current.set(user: :admin) do
+      expect(described_class.new(target: -> { current_user }, include: [app_helper]).handle).to eq :admin
+    end
+  end
+
   it "builds one class per list of modules and reuses it" do
     first = described_class.new(target: -> {}, include: [shouting])
     second = described_class.new(target: -> {}, include: [shouting])
