@@ -126,12 +126,8 @@ module Avo
       raise Avo::MissingResourceError.new(related_resource_name, association_field) if related_resource.nil?
       action_view = action_name.to_sym
 
-      # Get view from params unless actions is index or show or forms...
-      # Else, for example for detach action we want the view from params to can fetch the correct fields
-      # This logic avoid the following scenario:
-      # When a has many field is rendered the action is index and params[:view] is show or edit but we want to
-      # keep @view as index for the related_resource
-      # Same do not happen with other actions except the list below.
+      # A has_many panel renders with action index while params[:view] is show or edit, and must keep index; other
+      # actions, like detach, need params[:view] to fetch the right fields.
       view = if action_view.in?([:index, :show, :new, :edit, :create])
         action_view
       else
@@ -191,9 +187,7 @@ module Avo
         @record
       end
 
-      # If resource.record is nil, most likely the user is creating a new record.
-      # In that case, to access resource.record in visible and readonly blocks we hydrate the resource with a new record.
-      # TODO: commented this
+      # A new record still hydrates the resource, so `visible` and `readonly` blocks can read resource.record.
       @resource.hydrate(record: @record_to_fill) if @resource.record.nil?
     end
 
@@ -247,9 +241,8 @@ module Avo
       instance_eval(&Avo.configuration.authenticate)
       return if performed?
 
-      # `?set_locale=` changes the locale for every user, so only a request the
-      # authenticate block let through may store it. Kept here, not in its own
-      # callback, so a controller that skips this one cannot store it either.
+      # `?set_locale=` changes the locale for every user, so only an authenticated request may store it. Kept here,
+      # not in its own callback, so a controller that skips this one can't store it either.
       locale = available_locale(params[:set_locale])
       Avo.configuration.locale = locale if locale
     end
@@ -295,14 +288,8 @@ module Avo
       @resource.form_scope
     end
 
-    # Picks the request's locale. `?force_locale=` (set_force_locale, which wraps
-    # this) wins over everything, then `?set_locale=` (kept for backward
-    # compatibility; once authenticated, _authenticate! also stores it in
-    # Avo.configuration.locale for every user until the process restarts), then
-    # the viewer's own choice from the locale selector
-    # cookie, then the configured default. Unknown locales in either param are
-    # ignored: a bad `set_locale` would otherwise be stored globally and make
-    # I18n.with_locale raise InvalidLocale on every later request.
+    # Order: `?force_locale=`, `?set_locale=` (kept for compatibility; stored for everyone once authenticated), the
+    # selector cookie, the default. Unknown locales are ignored: a stored one would make every request raise.
     def set_avo_locale(&action)
       locale = Avo.configuration.default_locale
 
@@ -341,12 +328,8 @@ module Avo
       value if value.present? && I18n.locale_available?(value)
     end
 
-    # The browser-timezone Stimulus controller mirrors the viewer's IANA zone
-    # into a cookie (no HTTP header carries it), so every response renders in
-    # the viewer's local zone. `ActiveSupport::TimeZone[]` validates the
-    # user-controlled cookie — junk lookups return nil and we fall back to the
-    # app zone. The one-shot `timezone_changed` cookie is set right before the
-    # controller's Turbo reload, so the reloaded page announces the change once.
+    # No header carries the viewer's zone, so a Stimulus controller writes it to a cookie; `TimeZone[]` rejects junk
+    # in it. The one-shot `timezone_changed` cookie, set before its Turbo reload, announces the change once.
     def set_browser_timezone(&action)
       zone = ActiveSupport::TimeZone[cookies["#{Avo::COOKIES_KEY}.browser_timezone"].to_s]
       return yield if zone.nil?
@@ -365,11 +348,8 @@ module Avo
       @sidebar_open = value.blank? || value == "1"
     end
 
-    # Registered after _authenticate! (via set_sidebar_open) so the user-controlled
-    # `avo.sidebar.width` cookie is never parsed for an unauthenticated request.
-    # #sidebar_width validates the cookie to an Integer|nil (R17); the pre-paint
-    # carrier (_sidebar_width_override.html.erb) reads @sidebar_width and emits
-    # nothing when it is nil.
+    # Registered after _authenticate! (via set_sidebar_open) so the user-controlled `avo.sidebar.width` cookie is
+    # never parsed for an unauthenticated request. #sidebar_width validates it to an Integer or nil.
     def set_sidebar_width
       @sidebar_width = sidebar_width
     end

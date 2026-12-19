@@ -40,9 +40,8 @@ class Avo::Fields::Common::Files::ViewType::GridItemComponent < Avo::BaseCompone
     record_persisted? && blob_persisted?
   end
 
-  # A blob is saved only when its record is. After a failed validation the
-  # attachment lives in memory alone, and every URL built from it -- image src,
-  # download link -- dies on `signed_id`. The file isn't attached, so skip it.
+  # After a failed validation the blob lives only in memory, and every URL built from it (image src, download
+  # link) dies on `signed_id`. The file isn't attached, so skip it.
   def blob_persisted?
     file.nil? || file.blob&.persisted?
   end
@@ -90,10 +89,8 @@ class Avo::Fields::Common::Files::ViewType::GridItemComponent < Avo::BaseCompone
     }
   end
 
-  # Marks an element as one of the gallery's lightbox items and hands the
-  # controller the image it opens. The caption follows `display_filename`, and
-  # the original is linked only when the user may download the file, matching
-  # the download control.
+  # The caption follows `display_filename`, and the original is linked only when the user may download the file,
+  # matching the download control.
   def lightbox_item_data
     {
       image_lightbox_target: "item",

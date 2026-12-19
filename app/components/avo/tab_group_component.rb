@@ -33,10 +33,8 @@ class Avo::TabGroupComponent < Avo::BaseComponent
     args
   end
 
-  # The deferred load URL for a tab's turbo frame. Mirrors the `src` the lazy
-  # branch builds in `frame_args`, so a manual tab's Load button fetches the
-  # exact same proven URL — carrying `tab_turbo_frame` so `is_not_loaded?` is
-  # false on the framed re-render and the real `TabContentComponent` renders.
+  # Mirrors the `src` the lazy branch builds in `frame_args`. `tab_turbo_frame` makes `is_not_loaded?` false on the
+  # framed re-render, so the real TabContentComponent renders.
   def manual_frame_url(tab)
     helpers.resource_path(
       resource: resource,
@@ -130,9 +128,8 @@ class Avo::TabGroupComponent < Avo::BaseComponent
     tab.title == current_tab.title
   end
 
-  # A tab's badge is one component instance and the tab bar is rendered once per
-  # panel, so render the badge once and hand every copy the same HTML.
-  # ViewComponent refuses to render an instance twice (ReusedInstanceError).
+  # ViewComponent refuses to render an instance twice (ReusedInstanceError) and the tab bar renders once per panel,
+  # so the badge renders once and every copy gets the same HTML.
   def rendered_badge(tab_item)
     @rendered_badges ||= {}
 

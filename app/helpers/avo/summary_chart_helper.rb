@@ -1,14 +1,10 @@
 module Avo
   module SummaryChartHelper
-    # Single place that defines which request state must travel from the index view
-    # to the summarizable distribution chart. Keeps the two in sync by construction —
-    # adding a new filter mechanism only requires updating this helper, not the template.
+    # The one place that says which request state travels from the index to the distribution chart, so a new filter
+    # mechanism changes this helper, not the template.
     def summary_chart_params_for(field)
-      # On association routes the route itself carries the parent identity (:resource_name/:id/:related_name),
-      # so we derive via_* from params as a reliable fallback. The ivars `@parent_record` / `@parent_resource`
-      # exist on full-page renders but are not always visible to re-rendered ViewComponent subtrees during
-      # turbo-stream updates (e.g. X-Search-Request), which caused the chart to fall back to the global
-      # query_scope and drift from the index view.
+      # Fall back to the route's parent params: subtrees re-rendered by turbo-stream updates (e.g. X-Search-Request)
+      # don't always see @parent_record, and the chart drifted to the global query_scope.
       via_record_id = @parent_record&.to_param || params[:id]
       via_resource_class = @parent_resource&.class&.to_s ||
         (params[:resource_name].present? ? Avo.resource_manager.get_resource_by_name(params[:resource_name])&.to_s : nil)

@@ -19,9 +19,7 @@ class Avo::ViewTypes::TableComponent < Avo::ViewTypes::BaseViewTypeComponent
     @header_fields, @table_row_components = generate_table_row_components unless @table_row_components
   end
 
-  # ARIA grid affordances and the row-navigator binding are only added on
-  # top-level index pages. On a parent record's show view (where the table has
-  # a parent), a panel's table is not keyboard-navigable as a grid, so
+  # Only top-level index tables get the ARIA grid and row-navigator binding, so in a panel on a parent's show view
   # the global Shift+T / j / k shortcuts find no target.
   def table_attrs
     return {} if @parent_resource.present?
@@ -34,12 +32,8 @@ class Avo::ViewTypes::TableComponent < Avo::ViewTypes::BaseViewTypeComponent
     }
   end
 
-  # Table rows are not fragment-cached. A `cache_if` wrapped this until it was
-  # removed: a `return` inside its block unwound past Action View's
-  # `write_fragment`, so nothing was ever written, and a hit would have handed
-  # back an HTML string where the components are expected. Caching the table per
-  # row under `Avo::Resources::Base#index_cache_key`, as the grid view does, is a
-  # follow-up.
+  # Not fragment-cached: the old `cache_if` block's `return` skipped `write_fragment`, and a hit returned HTML where
+  # components are expected. Caching per row under `index_cache_key`, as the grid view does, is a follow-up.
   def generate_table_row_components
     # Initialize arrays to hold header fields and table row components
     header_fields = []
