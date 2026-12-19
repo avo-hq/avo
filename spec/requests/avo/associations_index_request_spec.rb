@@ -21,6 +21,27 @@ RSpec.describe "Associations index", type: :request do
     expect(Avo::Resources::Post).to have_received(:find_record).once
   end
 
+  it "looks up the association field on the parent the same number of times for one row as for three" do
+    lookups = 0
+    allow_any_instance_of(Avo::Resources::Post)
+      .to receive(:get_field_definitions).and_wrap_original do |original, **args|
+      lookups += 1
+      original.call(**args)
+    end
+    frame_lookups = ->(last_body) {
+      lookups = 0
+      get "/admin/resources/posts/#{post_record.to_param}/comments?turbo_frame=has_many_field_show_comments"
+      expect(response.body).to include last_body
+      lookups
+    }
+
+    one_row = frame_lookups.call("First comment")
+    create :comment, commentable: post_record, body: "Second comment"
+    create :comment, commentable: post_record, body: "Third comment"
+
+    expect(frame_lookups.call("Third comment")).to eq one_row
+  end
+
   it "renders a frame request without the page layout the browser discards" do
     get "/admin/resources/posts/#{post_record.to_param}/comments?turbo_frame=has_many_field_show_comments",
       headers: {"Turbo-Frame" => "has_many_field_show_comments"}

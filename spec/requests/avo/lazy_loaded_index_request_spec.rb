@@ -44,6 +44,22 @@ RSpec.describe "Lazy-loaded resource indexes", type: :request do
     expect(response.body).not_to include("Loading projects")
   end
 
+  it "renders the deferred frame without the page layout the browser discards" do
+    expect(application_layouts_rendered { get "/admin/resources/projects" }).to eq 1
+    expect(application_layouts_rendered {
+      get "/admin/resources/projects", headers: {"Turbo-Frame" => "projects_index"}
+    }).to eq 0
+
+    expect(response.body).to match(/<turbo-frame[^>]+id="projects_index"/)
+  end
+
+  def application_layouts_rendered(&block)
+    count = 0
+    counter = ->(event) { count += 1 if event.payload[:identifier].end_with?("layouts/avo/application.html.erb") }
+    ActiveSupport::Notifications.subscribed(counter, "render_layout.action_view", &block)
+    count
+  end
+
   # The header sits outside the frame, so a description that reads the request (a scope, a filter)
   # would keep describing the previous one after a frame navigation.
   it "refreshes the header description from inside the frame" do
