@@ -9,6 +9,11 @@ RSpec.describe "Resource#record_title" do
     end.new("Ada", "Countess", "Analyst", 7)
   end
 
+  after do
+    Avo::Resources::Post.restore_items_from_backup
+    Avo::Current.interface = :ui
+  end
+
   def resource_with(title:)
     Avo::Resources::Post.new(record: record).tap { |resource| resource.title = title }
   end
@@ -81,14 +86,40 @@ RSpec.describe "Resource#record_title" do
 
       expect(resource.record_title).to eq "7"
     end
+  end
 
-    # A proc title is app-authored code. The bounded promise puts the app's own code
-    # outside this feature, so the seam is not consulted for it.
-    it "is not consulted for a proc title" do
-      resource = resource_with(title: -> { "computed" })
-      allow(resource).to receive(:title_attribute_reachable?).and_return(false)
+  describe "the title code seam" do
+    it "returns the param and never calls a proc title the seam refuses" do
+      called = false
+      resource = resource_with(title: -> { called = true })
+      allow(resource).to receive(:title_code_runnable?).and_return(false)
 
-      expect(resource.record_title).to eq "computed"
+      expect(resource.record_title).to eq "7"
+      expect(called).to be(false)
+    end
+
+    it "returns the param for a symbol title the seam refuses, even one a field declares" do
+      Avo::Resources::Post.with_temporary_items { field :name, as: :text }
+      resource = resource_with(title: :name).detect_fields
+      allow(resource).to receive(:title_code_runnable?).and_return(false)
+
+      expect(resource.record_title).to eq "7"
+    end
+  end
+
+  describe "visible items" do
+    it "answers each interface separately on one resource instance" do
+      Avo::Resources::Post.with_temporary_items do
+        field :id, as: :id
+        field :name, as: :text, visible: -> { Avo::Current.interface == :ui }
+      end
+      resource = Avo::Resources::Post.new(record: record, view: :show).detect_fields
+
+      Avo::Current.interface = :ui
+      expect(resource.visible_items.map(&:id)).to include(:name)
+
+      Avo::Current.interface = :api
+      expect(resource.visible_items.map(&:id)).not_to include(:name)
     end
   end
 end
