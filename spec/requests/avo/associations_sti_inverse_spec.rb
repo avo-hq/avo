@@ -13,9 +13,9 @@ RSpec.describe "Association panels on an STI model, in development", type: :requ
   end
 
   # Gives a model an association the dummy app lacks, for one example.
-  def with_association(model, macro, name, **options)
+  def with_association(model, macro, name, **)
     reflections = model._reflections
-    model.public_send(macro, name, **options)
+    model.public_send(macro, name, **)
     yield
   ensure
     model._reflections = reflections
