@@ -10,6 +10,29 @@ RSpec.feature "CreateHasOne", type: :feature do
     expect(page).not_to have_text "Create fish"
   end
 
+  describe "Attach when the parent's policy has no attach_<field>?" do
+    before do
+      allow(Avo.configuration).to receive(:authorization_enabled?).and_return(true)
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| method.to_s != "attach_fish?" }
+    end
+
+    # The attach endpoint refuses a missing method under explicit_authorization, so the button must not lead there.
+    it "is hidden under explicit_authorization" do
+      visit "admin/resources/users/#{user.id}?active_tab_title=Fish&tab_turbo_frame=avo-tabgroup-2"
+
+      expect(page).to have_text "Fish"
+      expect(page).not_to have_text "Attach fish"
+    end
+
+    it "is offered without explicit_authorization" do
+      allow(Avo.configuration).to receive(:explicit_authorization).and_return(false)
+
+      visit "admin/resources/users/#{user.id}?active_tab_title=Fish&tab_turbo_frame=avo-tabgroup-2"
+
+      expect(page).to have_text "Attach fish"
+    end
+  end
+
   it "creates new post" do
     visit "admin/resources/users/#{user.id}?active_tab_title=Main+post&tab_turbo_frame=avo-resources-items-tabgroup-5"
 
