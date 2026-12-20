@@ -151,10 +151,13 @@ module Avo
         "avo.field_translations.#{@id}"
       end
 
+      # Looked up dozens of times per field (name, help, placeholder), and the resource's key rebuilds an inflection.
       def resource_scoped_translation_key
         return if @resource.blank?
+        return @resource_scoped_translation_key if @resource_scoped_translation_key_for.equal?(@resource)
 
-        "#{@resource.translation_key}.fields.#{@id}"
+        @resource_scoped_translation_key_for = @resource
+        @resource_scoped_translation_key = "#{@resource.translation_key}.fields.#{@id}"
       end
 
       def translated_name(default:)
