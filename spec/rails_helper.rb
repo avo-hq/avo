@@ -125,7 +125,9 @@ RSpec.configure do |config|
       # CI's Linux runners have no pointing device, so Chrome reports
       # `hover: none` / `pointer: none` and hides pointer-gated UI (e.g. the
       # sidebar resize handle). Report a mouse-like device everywhere.
-      "blink-settings" => "primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2"
+      "blink-settings" => "primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2",
+      # Chrome 159 gives a GPU-less headless browser no WebGL without it, and the map view needs WebGL.
+      "enable-unsafe-swiftshader" => nil
     }
     if ENV["DOCKER"]
       browser_options["no-sandbox"] = nil
