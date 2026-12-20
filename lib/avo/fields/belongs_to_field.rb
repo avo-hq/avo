@@ -101,6 +101,9 @@ module Avo
         @link_to_record = args[:link_to_record].present? ? args[:link_to_record] : false
         @link_to_child_resource = args[:link_to_child_resource]
         add_boolean_prop args, :link_on_index, true
+
+        # Memoized later; declared now for one instance variable layout (see BaseField::LATER_INSTANCE_VARIABLES)
+        @foreign_key = @target_resource = @lookup_lists = nil
       end
 
       def default_placeholder

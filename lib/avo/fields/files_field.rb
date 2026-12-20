@@ -20,6 +20,9 @@ module Avo
         @view_type = args[:view_type] || :grid
         @hide_view_type_switcher = args[:hide_view_type_switcher]
         @key = args[:key]
+
+        # Set during a fill; declared now for one instance variable layout (see BaseField::LATER_INSTANCE_VARIABLES)
+        @storage_keys = nil
       end
 
       # The form draws no upload input when the upload policy refuses, so a save does not attach a file either

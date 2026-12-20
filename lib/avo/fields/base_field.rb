@@ -73,6 +73,12 @@ module Avo
       # What the stored value is written in ("HTML", "Markdown"), for a writer that never sees the form's editor.
       class_attribute :value_format, instance_accessor: false
 
+      # Set later, by hydrate or a memo. Declared in initialize, in one order, so a field class keeps one instance
+      # variable layout: past 8 layouts Ruby warns ("reached 8 shape variations") and reads them slower.
+      LATER_INSTANCE_VARIABLES = %i[
+        @width_option @user @type @attribute_id @parent @table_header_label @table_header_class
+      ].freeze
+
       def initialize(id, **args, &block)
         @id = id
         @name = args[:name]
@@ -129,6 +135,7 @@ module Avo
         @resource_scoped_translation_key = nil
 
         @width = args[:width] || 100
+        LATER_INSTANCE_VARIABLES.each { |name| instance_variable_set(name, nil) }
 
         if @stacked.nil? && width_option.present? && width_option != 100
           @stacked = true
