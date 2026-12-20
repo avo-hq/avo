@@ -94,6 +94,27 @@ RSpec.feature "create_through_record", type: :feature do
     end
   end
 
+  # Rails cannot add to it from the user, and a comment has no `users` to add the user from
+  describe "a has_many through that neither side can link" do
+    let!(:user) { create :user }
+
+    around do |example|
+      with_association(User, :has_many, :post_comments, through: :posts, source: :comments) do
+        Avo::Resources::User.with_temporary_items { field :post_comments, as: :has_many, use_resource: Avo::Resources::Comment }
+        example.run
+      end
+    ensure
+      Avo::Resources::User.restore_items_from_backup
+    end
+
+    it "offers no Create" do
+      visit "/admin/resources/users/#{user.to_param}/post_comments?turbo_frame=has_many_field_show_post_comments"
+
+      expect(page).to have_text "No related record found"
+      expect(page).not_to have_css "a[href*='/admin/resources/comments/new']"
+    end
+  end
+
   # create project on user
   describe "has_and_belongs_to_many" do
     let(:url) { "/admin/resources/projects/new?via_relation=users&via_relation_class=User&via_record_id=#{admin.to_param}" }

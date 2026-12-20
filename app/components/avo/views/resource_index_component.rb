@@ -32,7 +32,7 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
   def can_see_the_create_button?
     return false if @resource.read_only_array?
 
-    return authorize_association_for(:create) if @reflection.present?
+    return create_links_the_record? && authorize_association_for(:create) if @reflection.present?
 
     @resource.authorization.authorize_action(:new, raise_exception: false)
   end
@@ -66,10 +66,10 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
         # The child's side needs an association named after the parent, and writes no join scope
         args[:via_relation] = @reflection.name
         args[:via_association_type] = @reflection.through_reflection? ? :has_many_through : @reflection.macro
+      elsif @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection)
+        args[:via_relation] = child_side_relation
       else
-        args[:via_relation] = params[:resource_name] if @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection)
-        args[:via_relation] = @reflection.name if @reflection.is_a?(ActiveRecord::Reflection::HasManyReflection)
-        args[:via_relation] = @reflection.inverse_of.name if @reflection.inverse_of.present?
+        args[:via_relation] = @reflection.inverse_of&.name || @reflection.name
       end
     end
 
@@ -191,6 +191,20 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
     end
 
     args
+  end
+
+  # A join panel that Rails cannot add to from the parent links from the child, through the association
+  # `via_relation` names. Without one that Rails can add to, Create would save a record left out of the panel.
+  def create_links_the_record?
+    return true unless @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection)
+    return true if Avo::BaseResource.link_from_parent?(@reflection)
+
+    child_side = @reflection.klass.reflect_on_association(child_side_relation)
+    child_side.present? && child_side.collection? && Avo::BaseResource.link_from_parent?(child_side)
+  end
+
+  def child_side_relation
+    @reflection.inverse_of&.name || params[:resource_name]
   end
 
   def reflection_model_class
