@@ -125,6 +125,8 @@ module Avo
         @computable = true
         @computed = block.present?
         @computed_value = nil
+        @resource_scoped_translation_key_for = nil
+        @resource_scoped_translation_key = nil
 
         @width = args[:width] || 100
 
