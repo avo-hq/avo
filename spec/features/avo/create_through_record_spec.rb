@@ -95,7 +95,7 @@ RSpec.feature "create_through_record", type: :feature do
   end
 
   # Rails cannot add to it from the user, and a comment has no `users` to add the user from
-  describe "a has_many through that neither side can link" do
+  describe "a has_many through that Rails cannot add to from the parent" do
     let!(:user) { create :user }
 
     around do |example|
@@ -107,11 +107,12 @@ RSpec.feature "create_through_record", type: :feature do
       Avo::Resources::User.restore_items_from_backup
     end
 
-    it "offers no Create" do
+    it "offers neither Create nor Attach" do
       visit "/admin/resources/users/#{user.to_param}/post_comments?turbo_frame=has_many_field_show_post_comments"
 
       expect(page).to have_text "No related record found"
       expect(page).not_to have_css "a[href*='/admin/resources/comments/new']"
+      expect(page).not_to have_link "Attach comment"
     end
   end
 

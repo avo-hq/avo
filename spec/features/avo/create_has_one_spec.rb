@@ -101,10 +101,11 @@ RSpec.feature "CreateHasOne", type: :feature do
       Avo::Resources::Team.restore_items_from_backup
     end
 
-    it "offers Attach but no Create" do
+    it "offers neither Attach nor Create" do
       visit "/admin/resources/teams/#{team.to_param}"
 
-      expect(page).to have_link "Attach admin post"
+      expect(page).to have_text "Admin post"
+      expect(page).not_to have_link "Attach admin post"
       expect(page).not_to have_link "Create new admin post"
     end
   end
