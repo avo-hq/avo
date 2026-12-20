@@ -5,6 +5,9 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   include Avo::Fields::Concerns::FrameLoading
 
   def can_attach?
+    # Attach sets the record on the parent, which Rails refuses for a through it cannot write
+    return false if association_reflection.through_reflection? && !Avo::BaseResource.link_from_parent?(association_reflection)
+
     policy_result = true
 
     if @field.present?

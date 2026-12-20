@@ -48,6 +48,8 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
       ActiveRecord::Reflection::HasManyReflection,
       ActiveRecord::Reflection::HasAndBelongsToManyReflection
     ]
+    # Attach adds the record on the parent, which Rails refuses for a through it cannot write
+    return false if @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection) && !Avo::BaseResource.link_from_parent?(@reflection)
 
     authorize_association_for(:attach)
   end
