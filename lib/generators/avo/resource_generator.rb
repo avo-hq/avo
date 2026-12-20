@@ -132,18 +132,6 @@ module Generators
           "#{model_resource_name.pluralize}_controller"
         end
 
-        def current_models
-          ActiveRecord::Base.connection.tables.map do |model|
-            model.capitalize.singularize.camelize
-          end
-        rescue ActiveRecord::NoDatabaseError
-          puts "Database not found, please create your database and regenerate the resource."
-          []
-        rescue ActiveRecord::ConnectionNotEstablished
-          puts "Database connection error, please create your database and regenerate the resource."
-          []
-        end
-
         def class_from_args
           @class_from_args ||= options["model-class"]&.camelize
         end
