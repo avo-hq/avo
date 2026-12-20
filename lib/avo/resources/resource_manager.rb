@@ -49,8 +49,15 @@ module Avo
           Base.descendants.reject { _1.is_abstract? }
         end
 
+        attr_writer :resources_namespace_loaded
+
+        # Until the app is fully eager loaded, Zeitwerk walks every autoload root on each call, and every request comes
+        # through here. The engine clears the flag when a reload unloads the resource classes.
         def load_resources_namespace
+          return if @resources_namespace_loaded
+
           Rails.autoloaders.main.eager_load_namespace(Avo::Resources)
+          @resources_namespace_loaded = true
         end
 
         def load_configured_resources
