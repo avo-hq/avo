@@ -142,17 +142,12 @@ class Avo::ResourceComponent < Avo::BaseComponent
     # (data-hotkey-original); page-level headers use a plain data-hotkey.
     as_index_row_control = row_controls_context?
 
-    # `as_row_control` hydrates each action with the current record (needed for both
-    # index rows and the single-record show/edit headers). @item is only ever set for
-    # the show/edit field-panel switcher, so it's blank for index rows -- fall back to
-    # row_controls_context? there so per-row actions_list entries get hydrated too.
+    # `as_row_control` hydrates each action with the current record. @item is set only for the show/edit panel
+    # switcher, so index rows fall back to row_controls_context? to hydrate their actions_list entries too.
     as_row_control = @item.present? || as_index_row_control
 
-    # @actions is built once by the controller's set_actions, before any row exists
-    # (its @resource.record is nil there), so a `visible` block that inspects the
-    # record can't tell rows apart -- and since set_actions already dropped the
-    # non-visible ones, there's nothing left downstream to recover them from. Rebuild
-    # the list fresh from this row's own hydrated resource instead of reusing it.
+    # set_actions built @actions before any row existed and already dropped the hidden ones, so a `visible` block
+    # reading the record can't tell rows apart. Rebuild the list from this row's own hydrated resource.
     actions = as_index_row_control ? row_actions : @actions
 
     # Actions button hotkey on index rows (ActionsComponent hands it to the index-row-navigator) and on the
@@ -179,16 +174,13 @@ class Avo::ResourceComponent < Avo::BaseComponent
   end
 
   def render_delete_button(control)
-    # If the resource is a related resource, we use the can_delete? policy method because it uses
-    # authorize_association_for(:destroy).
-    # Otherwise we use the can_see_the_destroy_button? policy method because it do no check for association
-    # only for authorize_action .
+    # A related resource asks can_delete?, which runs authorize_association_for(:destroy); otherwise
+    # can_see_the_destroy_button?, which checks authorize_action only.
     policy_method = is_a_related_resource? ? :can_delete? : :can_see_the_destroy_button?
     return unless send policy_method
 
-    # Row hotkeys: detect if we're rendering in a row control and use data-hotkey-original
-    # so the index-row-navigator controller can manage the hotkey visibility.
-    # Same as edit button: prevents @github/hotkey from registering all row buttons at once.
+    # Row controls use data-hotkey-original so the index-row-navigator manages it, as the edit button does;
+    # otherwise @github/hotkey registers every row's button at once.
     is_row_control = row_controls_context?
     hotkey_attr = is_row_control ? :hotkey_original : :hotkey
     data_attrs = {hotkey_attr => Avo::Hotkeys.key_for("record.delete")}
@@ -238,11 +230,8 @@ class Avo::ResourceComponent < Avo::BaseComponent
   def render_edit_button(control)
     return unless can_see_the_edit_button?
 
-    # Row hotkeys are handled by index-row-navigator controller:
-    # - Use data-hotkey-original for index row controls (controller moves it to data-hotkey when row is focused)
-    # - Use data-hotkey directly for show page buttons (always available)
-    # This prevents the @github/hotkey library from registering all row buttons at once,
-    # which would cause the "last-registered wins" problem.
+    # Index row controls use data-hotkey-original, which the index-row-navigator moves to data-hotkey on the focused
+    # row; registering every row's button with @github/hotkey at once makes the last one registered win.
     is_row_control = row_controls_context?
     hotkey_attr = is_row_control ? :hotkey_original : :hotkey
     data_attrs = {hotkey_attr => Avo::Hotkeys.key_for("record.edit")}

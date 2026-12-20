@@ -80,9 +80,8 @@ class Avo::Fields::BelongsToField::EditComponent < Avo::Fields::EditComponent
   end
 
   def modal_args
-    # `modal_layout: true` is what routes the `new` action through the `avo/modal`
-    # layout. The modal's title, size and footer controls are rendered by
-    # `Avo::Views::ResourceEditComponent` when it detects this embedded context.
+    # `modal_layout: true` routes `new` through the `avo/modal` layout; Avo::Views::ResourceEditComponent renders
+    # the modal's title, size and footer controls when it detects this embedded context.
     {
       modal_layout: true
     }

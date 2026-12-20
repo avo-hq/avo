@@ -66,10 +66,8 @@ class Avo::Sidebar::LinkComponent < Avo::BaseComponent
     # Paths without a scheme are always internal (relative app paths).
     return false if uri.scheme.blank?
 
-    # A link with a scheme is internal only when its path is mounted under Avo.
-    # Compare against the URI path component, not the whole URL string, otherwise
-    # hosts like "avohq.io" falsely match a "/avo" mount path (via "//avohq.io").
-    # Use root_path_without_url so prefix_path + mount_path setups are recognized.
+    # Compare the URI path, not the whole URL, or a host like "avohq.io" matches a "/avo" mount via "//avohq.io".
+    # root_path_without_url also recognizes prefix_path + mount_path setups.
     !uri.path.start_with?(helpers.root_path_without_url)
   rescue URI::InvalidURIError
     true
@@ -93,10 +91,8 @@ class Avo::Sidebar::LinkComponent < Avo::BaseComponent
     @icon
   end
 
-  # A link pointing at the root path would stay active on every page under
-  # `:inclusive` matching (root is a prefix of all of them). Fall back to
-  # `:exclusive` so it only lights up on the root page itself. Only kicks in
-  # for the default mode — an explicit `active:` from the caller wins.
+  # Under `:inclusive` matching a root link prefixes every path and would stay active everywhere, so it falls back
+  # to `:exclusive`. An explicit `active:` from the caller still wins.
   def resolved_active
     return @active unless @active == :inclusive && root_link?
 
