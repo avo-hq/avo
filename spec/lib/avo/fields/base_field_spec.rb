@@ -366,4 +366,18 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
       expect(described_class.new(:body).value_format).to be_nil
     end
   end
+
+  # Ruby warns once a class's instances take 8 instance variable layouts ("reached 8 shape variations").
+  it "keeps one instance variable layout, whichever memos run first and whatever hydrate sets" do
+    on_show = build_field(:title)
+    on_show.table_header_label
+    on_show.type
+
+    on_index = described_class.new(:title, width: 50).hydrate(resource: product_resource, user: :admin)
+    on_index.type
+    on_index.attribute_id
+    on_index.table_header_label
+
+    expect(on_show.instance_variables).to eq on_index.instance_variables
+  end
 end
