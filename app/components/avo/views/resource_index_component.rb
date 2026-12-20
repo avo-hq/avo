@@ -62,19 +62,14 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
         via_record_id: @parent_record.to_param
       }
 
-      if @reflection.class.in? [
-        ActiveRecord::Reflection::ThroughReflection,
-        ActiveRecord::Reflection::HasAndBelongsToManyReflection
-      ]
-        args[:via_relation] = params[:resource_name]
-      end
-
-      if @reflection.is_a? ActiveRecord::Reflection::HasManyReflection
+      if Avo::BaseResource.link_from_parent?(@reflection)
+        # The child's side needs an association named after the parent, and writes no join scope
         args[:via_relation] = @reflection.name
-      end
-
-      if @reflection.inverse_of.present?
-        args[:via_relation] = @reflection.inverse_of.name
+        args[:via_association_type] = @reflection.through_reflection? ? :has_many_through : @reflection.macro
+      else
+        args[:via_relation] = params[:resource_name] if @reflection.is_a?(ActiveRecord::Reflection::ThroughReflection)
+        args[:via_relation] = @reflection.name if @reflection.is_a?(ActiveRecord::Reflection::HasManyReflection)
+        args[:via_relation] = @reflection.inverse_of.name if @reflection.inverse_of.present?
       end
     end
 

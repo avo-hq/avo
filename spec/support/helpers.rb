@@ -125,3 +125,13 @@ end
 def reset_browser
   Capybara.current_session.quit
 end
+
+# Gives a model an association the dummy app lacks, for one example.
+def with_association(model, macro, name, scope = nil, **)
+  reflections = model._reflections
+  model.public_send(macro, name, scope, **)
+  yield
+ensure
+  model._reflections = reflections
+  model.clear_reflections_cache
+end
