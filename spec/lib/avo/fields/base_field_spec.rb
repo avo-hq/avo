@@ -57,6 +57,24 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
 
       expect(field.resource_scoped_translation_key).to be_nil
     end
+
+    it "builds the resource's key once however often the field is labelled" do
+      allow(product_resource).to receive(:translation_key).and_call_original
+      field = build_field(:title)
+
+      10.times { field.name }
+
+      expect(product_resource).to have_received(:translation_key).once
+    end
+
+    it "follows the resource the field is hydrated with" do
+      field = build_field(:title)
+      field.resource_scoped_translation_key
+
+      field.hydrate(resource: Avo::Resources::Post.new(view: Avo::ViewInquirer.new(:show)))
+
+      expect(field.resource_scoped_translation_key).to eq "avo.resource_translations.post.fields.title"
+    end
   end
 
   describe "#name" do
