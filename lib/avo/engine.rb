@@ -123,6 +123,9 @@ module Avo
         app.reloaders << reloader
         app.reloader.to_run { reloader.execute }
       end
+
+      # Not in Avo.boot: a reload redraws the routes, which list the resources, before to_prepare runs.
+      app.reloader.before_class_unload { Avo::Resources::ResourceManager.resources_namespace_loaded = false }
     end
 
     initializer "avo.test_buddy" do |app|
