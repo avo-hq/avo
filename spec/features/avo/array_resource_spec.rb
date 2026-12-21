@@ -128,6 +128,17 @@ RSpec.feature "ArrayResource", type: :feature do
       expect(records.first.class.all.map(&:id)).to eq records.map(&:id)
     end
 
+    it "keeps its model class across fetches while the records keep their keys" do
+      model_class = Avo::Resources::Movie.new.fetch_records.first.class
+
+      expect(Avo::Resources::Movie.new.fetch_records.first.class).to equal model_class
+
+      records = Avo::Resources::Movie.new.records
+      allow_any_instance_of(Avo::Resources::Movie).to receive(:records).and_return(records + [{id: 51, rating: 9}])
+
+      expect(Avo::Resources::Movie.new.fetch_records.last.rating).to eq 9
+    end
+
     it "is not shared between array resources" do
       Avo::Resources::Attendee.new.fetch_records
 
