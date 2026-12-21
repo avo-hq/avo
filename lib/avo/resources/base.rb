@@ -634,6 +634,12 @@ module Avo
         true
       end
 
+      # Whether a title block may run. Core always answers true; a plugin that restricts what a user may
+      # reach overrides it, and the record is then named by its param.
+      def title_block_runnable?
+        true
+      end
+
       def fetch_record_title
         return name if @record.nil?
 
@@ -645,8 +651,8 @@ module Avo
         when Symbol
           title_attribute_reachable?(title) ? @record.send(title) : @record.to_param
         when Proc
-          # App-authored code. The app's own code is outside this boundary, so the
-          # reachability question is not asked of it.
+          return @record.to_param unless title_block_runnable?
+
           Avo::ExecutionContext.new(target: title, resource: self, record: @record).handle
         end
       end
