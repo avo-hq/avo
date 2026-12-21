@@ -18,7 +18,7 @@ RSpec.describe "Header control titles", type: :request do
       [Avo::Resources::Controls::SaveButton.new(resource:, title: "Save this fish")]
     end
     allow_any_instance_of(Avo::Resources::Fish).to receive(:render_show_controls).and_return([
-      Avo::Resources::Controls::DetachButton.new(label: "", title: "Detach this fish")
+      Avo::Resources::Controls::DetachButton.new(title: "Detach this fish")
     ])
     allow_any_instance_of(Avo::Resources::Post).to receive(:render_index_controls).and_return([
       Avo::Resources::Controls::AttachButton.new(title: "Attach a post"),
