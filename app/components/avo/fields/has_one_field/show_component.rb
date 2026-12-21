@@ -10,13 +10,16 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
 
     policy_result = true
 
-    if @field.present?
+    if @field.present? && Avo.configuration.authorization_enabled?
       reflection_resource = @field.target_resource
       if reflection_resource.present? && @resource.present?
         method_name = :"attach_#{@field.id}?"
 
-        if @resource.authorization.has_method?(method_name, raise_exception: false)
-          policy_result = @resource.authorization.authorize_action(method_name, raise_exception: false)
+        policy_result = if @resource.authorization.has_method?(method_name, raise_exception: false)
+          @resource.authorization.authorize_action(method_name, raise_exception: false)
+        else
+          # Matches the attach endpoint, which refuses a missing method under explicit_authorization
+          !Avo.configuration.explicit_authorization
         end
       end
     end
