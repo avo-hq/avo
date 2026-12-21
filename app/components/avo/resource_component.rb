@@ -210,9 +210,12 @@ class Avo::ResourceComponent < Avo::BaseComponent
   def render_save_button(control)
     return unless can_see_the_save_button?
 
+    tooltip = avo_tooltip_attributes(control.title)
+
     data_attributes = {
       hotkey: "Mod+Enter",
-      turbo_confirm: @resource.confirm_on_save ? t("avo.are_you_sure") : nil
+      turbo_confirm: @resource.confirm_on_save ? t("avo.are_you_sure") : nil,
+      **tooltip[:data]
     }.compact
 
     add_stimulus_attributes_for(@resource, data_attributes, "saveButton")
@@ -222,6 +225,8 @@ class Avo::ResourceComponent < Avo::BaseComponent
       loading: true,
       type: :submit,
       icon: "tabler/outline/device-floppy",
+      title: tooltip[:title],
+      aria: {label: control.title},
       data: data_attributes do
       control.label
     end
@@ -255,13 +260,17 @@ class Avo::ResourceComponent < Avo::BaseComponent
     return unless is_a_related_resource? && can_detach?
 
     item = has_one_field? ? field.sentence_name : reflection_resource.sentence_name
+    tooltip = avo_tooltip_attributes(control.title)
 
     a_link detach_path,
       icon: "tabler/outline/unlink",
       style: :text,
+      title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         turbo_method: :delete,
-        turbo_confirm: control.confirmation_message || t("avo.are_you_sure_detach_item", item: item)
+        turbo_confirm: control.confirmation_message || t("avo.are_you_sure_detach_item", item: item),
+        **tooltip[:data]
       } do
       control.label || t("avo.detach_item", item: item).upcase_first
     end
@@ -271,14 +280,18 @@ class Avo::ResourceComponent < Avo::BaseComponent
     return unless can_see_the_create_button?
 
     hotkey = Avo::Hotkeys.key_for("resource.new") if instance_of?(Avo::Views::ResourceIndexComponent) && @parent_resource.nil?
+    tooltip = avo_tooltip_attributes(control.title)
 
     a_link create_path,
       color: :accent,
       style: :primary,
       icon: "tabler/outline/plus",
+      title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         hotkey:,
-        target: :create
+        target: :create,
+        **tooltip[:data]
       } do
       control.label
     end
@@ -287,12 +300,17 @@ class Avo::ResourceComponent < Avo::BaseComponent
   def render_attach_button(control)
     return unless can_attach?
 
+    tooltip = avo_tooltip_attributes(control.title)
+
     a_link attach_path,
       icon: "tabler/outline/link",
       style: :text,
+      title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         turbo_frame: Avo::MODAL_FRAME_ID,
-        target: :attach
+        target: :attach,
+        **tooltip[:data]
       } do
       control.label
     end
