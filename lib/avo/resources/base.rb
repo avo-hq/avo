@@ -279,16 +279,23 @@ module Avo
       delegate :translation_key, to: :class
       delegate :tab, to: :items_holder
 
+      # Set later, by memos and loaders. Declared in initialize, in one order, so a resource class keeps one instance
+      # variable layout: past 8 layouts Ruby warns ("reached 8 shape variations") and reads them slower.
+      unless defined? LATER_INSTANCE_VARIABLES
+        LATER_INSTANCE_VARIABLES = %i[
+          @items_holder @record_param @actions_loader @filters_loader @scopes_loader @available_view_types @view_type
+          @custom_components @pagination_hash @pagination_type @row_controls_configurations @controls_placement
+        ].freeze
+      end
+
       def initialize(record: nil, view: nil, user: nil, params: nil)
-        @view = Avo::ViewInquirer.new(view) if view.present?
-        @user = user if user.present?
-        @params = params if params.present?
+        @view = view.present? ? Avo::ViewInquirer.new(view) : nil
+        @user = user.presence
+        @params = params.presence
+        @record = record.presence
+        LATER_INSTANCE_VARIABLES.each { |name| instance_variable_set(name, nil) }
 
-        if record.present?
-          @record = record
-
-          hydrate_model_with_default_values if @view&.new?
-        end
+        hydrate_model_with_default_values if @record && @view&.new?
 
         unless self.class.model_class.present?
           if model_class.present? && model_class.respond_to?(:base_class)

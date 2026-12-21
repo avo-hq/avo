@@ -63,6 +63,14 @@ module Avo
 
       class_attribute :field_name_attribute
 
+      # Set later, by hydrate or a memo. Declared in initialize, in one order, so a field class keeps one instance
+      # variable layout: past 8 layouts Ruby warns ("reached 8 shape variations") and reads them slower.
+      unless defined? LATER_INSTANCE_VARIABLES
+        LATER_INSTANCE_VARIABLES = %i[
+          @record @user @type @attribure_id @parent @table_header_label
+        ].freeze
+      end
+
       def initialize(id, **args, &block)
         @id = id
         @name = args[:name]
@@ -113,6 +121,7 @@ module Avo
         @computable = true
         @computed = block.present?
         @computed_value = nil
+        LATER_INSTANCE_VARIABLES.each { |name| instance_variable_set(name, nil) }
 
         post_initialize if respond_to?(:post_initialize)
       end
