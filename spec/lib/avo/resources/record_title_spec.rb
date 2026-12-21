@@ -82,13 +82,20 @@ RSpec.describe "Resource#record_title" do
       expect(resource.record_title).to eq "7"
     end
 
-    # A proc title is app-authored code. The bounded promise puts the app's own code
-    # outside this feature, so the seam is not consulted for it.
     it "is not consulted for a proc title" do
       resource = resource_with(title: -> { "computed" })
       allow(resource).to receive(:title_attribute_reachable?).and_return(false)
 
       expect(resource.record_title).to eq "computed"
+    end
+
+    it "names the record by its param, without running the block, when a title block may not run" do
+      ran = false
+      resource = resource_with(title: -> { ran = true })
+      allow(resource).to receive(:title_block_runnable?).and_return(false)
+
+      expect(resource.record_title).to eq "7"
+      expect(ran).to be(false)
     end
   end
 end
