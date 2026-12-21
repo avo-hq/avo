@@ -10,10 +10,10 @@ RSpec.describe "Header control titles", type: :request do
 
   def tooltip_of(selector)
     control = Nokogiri::HTML(response.body).at_css(selector)
-    [control["title"], control["data-tippy"]]
+    [control["title"], control["data-tippy"], control["aria-label"]]
   end
 
-  it "shows the title set on the save, create, attach and detach buttons as their tooltip", :aggregate_failures do
+  it "shows the title set on the save, create, attach and detach buttons as their tooltip and accessible name", :aggregate_failures do
     allow_any_instance_of(Avo::Resources::Fish).to receive(:render_edit_controls) do |resource|
       [Avo::Resources::Controls::SaveButton.new(resource:, title: "Save this fish")]
     end
@@ -26,17 +26,17 @@ RSpec.describe "Header control titles", type: :request do
     ])
 
     get "/admin/resources/fish/#{fish.to_param}/edit"
-    expect(tooltip_of("button[type='submit'][data-hotkey='Mod+Enter']")).to eq ["Save this fish", "tooltip"]
+    expect(tooltip_of("button[type='submit'][data-hotkey='Mod+Enter']")).to eq ["Save this fish", "tooltip", "Save this fish"]
 
     get "/admin/resources/users/#{admin_user.to_param}/fish/#{fish.to_param}",
       params: {turbo_frame: "has_one_field_show_fish"},
       headers: {"Turbo-Frame" => "has_one_field_show_fish"}
-    expect(tooltip_of("a[data-turbo-method='delete'][href*='/users/']")).to eq ["Detach this fish", "tooltip"]
+    expect(tooltip_of("a[data-turbo-method='delete'][href*='/users/']")).to eq ["Detach this fish", "tooltip", "Detach this fish"]
 
     get "/admin/resources/users/#{admin_user.to_param}/posts",
       params: {turbo_frame: "has_many_field_show_posts"},
       headers: {"Turbo-Frame" => "has_many_field_show_posts"}
-    expect(tooltip_of("a[data-target='attach']")).to eq ["Attach a post", "tooltip"]
-    expect(tooltip_of("a[data-target='create']")).to eq ["Write a post", "tooltip"]
+    expect(tooltip_of("a[data-target='attach']")).to eq ["Attach a post", "tooltip", "Attach a post"]
+    expect(tooltip_of("a[data-target='create']")).to eq ["Write a post", "tooltip", "Write a post"]
   end
 end

@@ -226,6 +226,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       type: :submit,
       icon: "tabler/outline/device-floppy",
       title: tooltip[:title],
+      aria: {label: control.title},
       data: data_attributes do
       control.label
     end
@@ -265,6 +266,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       icon: "tabler/outline/unlink",
       style: :text,
       title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         turbo_method: :delete,
         turbo_confirm: control.confirmation_message || t("avo.are_you_sure_detach_item", item: item),
@@ -285,6 +287,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       style: :primary,
       icon: "tabler/outline/plus",
       title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         hotkey:,
         target: :create,
@@ -303,6 +306,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       icon: "tabler/outline/link",
       style: :text,
       title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         turbo_frame: Avo::MODAL_FRAME_ID,
         target: :attach,
