@@ -10,26 +10,28 @@ RSpec.feature "CreateHasOne", type: :feature do
     expect(page).not_to have_text "Create fish"
   end
 
-  describe "Attach when the parent's policy has no attach_<field>?" do
+  describe "Attach and Create when the parent's policy has no attach_fish? or create_fish?" do
     before do
       allow(Avo.configuration).to receive(:authorization_enabled?).and_return(true)
-      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| method.to_s != "attach_fish?" }
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| !method.to_s.in?(%w[attach_fish? create_fish?]) }
     end
 
-    # The attach endpoint refuses a missing method under explicit_authorization, so the button must not lead there.
-    it "is hidden under explicit_authorization" do
+    # The attach and create requests refuse a missing method under explicit_authorization, so no button may lead there.
+    it "are hidden under explicit_authorization" do
       visit "admin/resources/users/#{user.id}?active_tab_title=Fish&tab_turbo_frame=avo-tabgroup-2"
 
       expect(page).to have_text "Fish"
       expect(page).not_to have_text "Attach fish"
+      expect(page).not_to have_text "Create new fish"
     end
 
-    it "is offered without explicit_authorization" do
+    it "are offered without explicit_authorization" do
       allow(Avo.configuration).to receive(:explicit_authorization).and_return(false)
 
       visit "admin/resources/users/#{user.id}?active_tab_title=Fish&tab_turbo_frame=avo-tabgroup-2"
 
       expect(page).to have_text "Attach fish"
+      expect(page).to have_text "Create new fish"
     end
   end
 
