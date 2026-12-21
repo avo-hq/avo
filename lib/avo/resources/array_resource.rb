@@ -192,29 +192,34 @@ module Avo
           # Dynamically create a class with accessors for all unique keys from the records
           keys = array_of_records.flat_map(&:keys).uniq
           resource_class = self.class
+          custom_class = resource_class.model_class
 
-          Avo.send(:remove_const, class_name) if Avo.const_defined?(class_name, false)
+          # Defining a class throws away the code YJIT compiled, so records with the same keys keep the one they had
+          unless custom_class.try(:array_record_keys) == keys
+            Avo.send(:remove_const, class_name) if Avo.const_defined?(class_name, false)
 
-          custom_class = Avo.const_set(
-            class_name,
-            Class.new do
-              include ActiveModel::Model
+            custom_class = Avo.const_set(
+              class_name,
+              Class.new do
+                include ActiveModel::Model
 
-              # Dynamically define accessors
-              attr_accessor(*keys)
+                # Dynamically define accessors
+                attr_accessor(*keys)
 
-              define_method(:to_param) do
-                id
+                define_method(:to_param) do
+                  id
+                end
+
+                define_singleton_method(:primary_key) { nil }
+                define_singleton_method(:class_name) { resource_class.class_name }
+                define_singleton_method(:all) { resource_class.new.fetch_records }
+                define_singleton_method(:array_record_keys) { keys }
               end
+            )
 
-              define_singleton_method(:primary_key) { nil }
-              define_singleton_method(:class_name) { resource_class.class_name }
-              define_singleton_method(:all) { resource_class.new.fetch_records }
-            end
-          )
-
-          # Keep model_class in sync so the records are instances of it
-          resource_class.model_class = custom_class
+            # Keep model_class in sync so the records are instances of it
+            resource_class.model_class = custom_class
+          end
 
           # Map the records to instances of the dynamically created class
           array_of_records.map do |item|
