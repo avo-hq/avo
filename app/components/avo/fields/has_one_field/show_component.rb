@@ -39,13 +39,14 @@ class Avo::Fields::HasOneField::ShowComponent < Avo::Fields::ShowComponent
   def can_see_the_create_button?
     # Without a relation back to the parent, the created record would be saved unlinked
     return false if via_relation.nil?
+    return true unless Avo.configuration.authorization_enabled?
 
     create = "create_#{@field.id}?"
 
     authorization_service = @resource.authorization
 
-    # By default return true if the create method is not defined for this field
-    return true unless authorization_service.has_method?(create, raise_exception: false)
+    # Matches the save, which refuses a missing method under explicit_authorization
+    return !Avo.configuration.explicit_authorization unless authorization_service.has_method?(create, raise_exception: false)
 
     authorization_service.authorize_action(create, raise_exception: false)
   end

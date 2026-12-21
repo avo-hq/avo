@@ -943,8 +943,8 @@ module Avo
       end
     end
 
-    # Mirrors the "Create new" button. A has_one panel shows it only while visible and empty, asks the policy by
-    # the field's id, and shows it when the policy has no such method.
+    # Mirrors the "Create new" button. A has_one panel shows it only while visible and empty, and asks the policy by
+    # the field's id.
     def create_through_authorized?(parent_resource, field)
       has_one = field.is_a?(Avo::Fields::HasOneField)
       return false if has_one && (!field.visible? || via_record.public_send(field.association_name).present?)
@@ -956,7 +956,7 @@ module Avo
       if service.has_method?(method_name, raise_exception: false)
         service.authorize_action(method_name, record: via_record, raise_exception: false)
       else
-        has_one || !Avo.configuration.explicit_authorization
+        !Avo.configuration.explicit_authorization
       end
     end
 

@@ -422,6 +422,14 @@ RSpec.describe "Authorization gaps", type: :request do
         expect(Comment.last.commentable_id).to be_nil
       end
 
+      it "does not attach the record through a has_one panel whose parent's policy has no create_<field>? under explicit_authorization" do
+        allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| method.to_s != "create_fish?" }
+
+        create_through(other_user, "fish", "user", name: "A fish")
+
+        expect(Fish.last.user_id).to be_nil
+      end
+
       it "does not attach a denied record when the parent's panel is nested in its form" do
         project = create :project
         allow_any_instance_of(Avo::Resources::Project).to receive(:fields) do |resource|
@@ -448,7 +456,6 @@ RSpec.describe "Authorization gaps", type: :request do
       # the request is its members panel's.
       it "does not write a join row through a has_one panel unless the request is that panel's own" do
         team = create :team
-        allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:has_method?) { |_service, method, **| method.to_s != "create_admin?" }
         deny_when { |action| action.in?(%i[create_team_members create_admins]) }
 
         create_through(team, "users", "teams", **user_attributes)
