@@ -26,15 +26,12 @@
       autofocus: true
     ) %>
     <div class="inline-edit__controls">
-      <%= a_button type: :submit,
-                   style: :primary,
-                   color: :accent,
-                   icon: "tabler/outline/check",
-                   aria: {label: t("avo.save")} %>
-      <%= a_button type: :button,
-                   icon: "tabler/outline/x",
-                   aria: {label: t("avo.cancel")},
-                   data: {action: "inline-edit#close"} %>
+      <%= button_tag type: :submit, class: "inline-edit__control inline-edit__control--save", aria: {label: t("avo.save")} do %>
+        <%= svg "tabler/outline/check", class: "size-4" %>
+      <% end %>
+      <%= button_tag type: :button, class: "inline-edit__control", aria: {label: t("avo.cancel")}, data: {action: "inline-edit#close"} do %>
+        <%= svg "tabler/outline/x", class: "size-4" %>
+      <% end %>
     </div>
     <% if other_errors.any? %>
       <div class="inline-edit__errors" role="alert"><%= other_errors.map(&:full_message).to_sentence %></div>

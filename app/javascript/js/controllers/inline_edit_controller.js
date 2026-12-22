@@ -104,6 +104,7 @@ export default class extends Controller {
 
     const cell = this.#panel.parentElement.getBoundingClientRect()
     this.#panel.style.minWidth = `${cell.width}px`
+    this.#panel.style.setProperty('--inline-edit-height', `${cell.height}px`)
 
     const { width, height } = this.#panel.getBoundingClientRect()
     const isRtl = getComputedStyle(this.#panel).direction === 'rtl'
