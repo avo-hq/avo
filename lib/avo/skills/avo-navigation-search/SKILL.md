@@ -151,6 +151,8 @@ end
 
 (If `search?` is already used for something else, alias it via `config.authorization_methods = { search: "avo_search?" }`.) See **avo-authorization**.
 
+The `query:` proc is your code, so a field the policy withholds still matches there: a hit confirms a value the user can't read, in the panel, the AI chat and over MCP. Leave such columns out of the proc, or match fewer of them when `Avo::Current.interface.in?([:ai, :mcp])`.
+
 ### Limit results
 
 Avo caps each resource's results at `config.search_results_count` (default `8`) — **unless your proc already calls `.limit()`, in which case your limit wins**. The dedicated global results page (avo-advanced_search) lists up to 100 per resource instead (4.5.3+; before that, every match).
