@@ -47,12 +47,16 @@ export default class extends BaseFilterController {
   }
 
   initTagify() {
-    const { removeLabelValue, emptyLabelValue } = this
+    const { emptyLabelValue } = this
 
     this.tagify = new Tagify(this.inputTarget, {
       mode: this.multipleValue ? null : 'select',
       whitelist: this.withSelected(this.choicesValue),
       enforceWhitelist: true,
+      // Tagify also takes a typed label for a whitelisted value, and would apply the label itself.
+      validate: ({ value }) => (this.tagify?.whitelist ?? []).some((choice) => choice.value === value),
+      skipInvalid: true,
+      removeLabel: this.removeLabelValue,
       addTagOnBlur: false,
       // Clicking the pick of a single select types over it. Text that matches nothing puts the pick back.
       editTags: this.multipleValue ? false : { clicks: 1, keepInvalid: false },
@@ -68,9 +72,7 @@ export default class extends BaseFilterController {
         closeOnSelect: !this.multipleValue,
       },
       templates: {
-        tag(tagData) {
-          return tagTemplate.call(this, tagData, removeLabelValue)
-        },
+        tag: tagTemplate,
         dropdownItem: suggestionItemTemplate,
         dropdownItemNoMatch: () => `<div class="filters-search__empty">${escapeHTML(emptyLabelValue)}</div>`,
       },
@@ -86,6 +88,8 @@ export default class extends BaseFilterController {
       this.tagify.on('input', ({ detail }) => this.search(detail.value))
       this.tagify.on('edit:input', ({ detail }) => this.search(detail.data.newValue))
       this.tagify.on('focus', () => this.search(''))
+      // Tagify fills the input on a paste, or the pick typed over, without reporting it as input
+      this.tagify.DOM.scope.addEventListener('paste', ({ target }) => setTimeout(() => this.search(target.textContent)))
     }
   }
 
@@ -102,6 +106,8 @@ export default class extends BaseFilterController {
   destroyTagify = () => {
     this.tagify?.destroy()
     this.tagify = null
+    // Tagify keeps its picks in the input, and would read them back over the applied ones when the user returns.
+    this.inputTarget.value = ''
   }
 
   applyPick() {
@@ -125,8 +131,8 @@ export default class extends BaseFilterController {
       // Offline: the empty list says nothing was found, and the next keystroke tries again.
     }
 
-    // The user kept typing, or left the page
-    if (search !== this.searchCount || !this.tagify) return
+    // The user kept typing, or left the field or the page
+    if (search !== this.searchCount || !this.tagify || !this.element.contains(document.activeElement)) return
 
     this.tagify.whitelist = choices
     // The server did the matching, maybe on something other than the label, so every result shows. Tagify only

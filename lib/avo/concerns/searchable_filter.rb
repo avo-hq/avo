@@ -1,7 +1,7 @@
 module Avo
-  module Filters
+  module Concerns
     # The type-to-search control of the select and multiple select filters.
-    module Searchable
+    module SearchableFilter
       extend ActiveSupport::Concern
 
       included do

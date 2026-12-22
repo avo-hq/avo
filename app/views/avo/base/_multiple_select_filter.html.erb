@@ -1,4 +1,4 @@
-<% if filter.class.searchable %>
+<% if filter.class.try(:searchable) %>
   <%= render partial: "avo/base/searchable_filter", locals: {filter: filter, multiple: true} %>
 <% else %>
   <div

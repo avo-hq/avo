@@ -1,7 +1,7 @@
 module Avo
   module Filters
     class MultipleSelectFilter < BaseFilter
-      include Searchable
+      include Avo::Concerns::SearchableFilter
 
       self.template = "avo/base/multiple_select_filter"
 

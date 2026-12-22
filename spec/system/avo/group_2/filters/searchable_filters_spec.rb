@@ -81,6 +81,52 @@ RSpec.describe "Searchable filters", type: :system do
     expect(page.evaluate_script("window.payloadRan")).to be_nil
   end
 
+  describe "while a search is on its way" do
+    let!(:bogdan) { create :user, first_name: "Bogdan", last_name: "Pop" }
+
+    before do
+      visit "/admin/resources/posts?view_type=table"
+      open_filters
+    end
+
+    it "keeps the list closed for a user who left the field" do
+      type_in "Author", "bog"
+      page.execute_script("document.activeElement.blur()")
+      # Longer than the debounce and the request
+      sleep 1
+
+      expect(page).to have_no_css(".tagify__dropdown")
+    end
+
+    it "searches for pasted text" do
+      25.times { |i| create :user, first_name: "Aaron", last_name: "A#{i}" }
+      zed = create :user, first_name: "Zed", last_name: "Zimmer"
+
+      filter_control("Author").find(".tagify__input").click
+      page.execute_script(<<~JS)
+        const data = new DataTransfer()
+        data.setData("text/plain", "zimmer")
+        document.activeElement.dispatchEvent(new ClipboardEvent("paste", {clipboardData: data, bubbles: true, cancelable: true}))
+      JS
+
+      expect(page).to have_css(".tagify__dropdown__item", text: zed.name)
+    end
+  end
+
+  it "shows what is applied after going back" do
+    visit "/admin/resources/volunteers"
+    open_filters
+    type_in "Searchable skills", "program"
+    pick "Programming"
+    click_on "Filter by Searchable skills"
+    wait_for_loaded
+    page.go_back
+    wait_for_loaded
+
+    open_filters if page.has_no_css?(".filters__panel")
+    expect(filter_control("Searchable skills")).to have_no_css(".tagify__tag")
+  end
+
   it "says so when the search finds nothing" do
     visit "/admin/resources/posts?view_type=table"
     open_filters
@@ -99,16 +145,21 @@ RSpec.describe "Searchable filters", type: :system do
       visit "/admin/resources/volunteers"
       open_filters
 
-      type_in "Searchable skills", "program"
-      expect(page).to have_css(".filters-search__group", text: "Technical Skills")
+      type_in "Searchable skills", "speak"
+      expect(page).to have_css(".filters-search__group", text: "Communication Skills")
       expect(page).to have_css(".tagify__dropdown__item", count: 1)
-      pick "Programming"
+      pick "Public Speaking"
 
       type_in "Searchable skills", "writ"
       pick "Writing"
 
+      # Tagify would take the label of a picked option for another value
+      type_in "Searchable skills", "Public Speaking"
+      filter_control("Searchable skills").find(".tagify__input").send_keys(:enter)
+      expect(filter_control("Searchable skills")).to have_css(".tagify__tag", count: 2)
+
       # Removing a tag keeps the panel open, although the tag is gone by the time the click reaches the page
-      filter_control("Searchable skills").find(".tagify__tag", text: "Programming").find(".tagify__tag__removeBtn").click
+      filter_control("Searchable skills").find(".tagify__tag", text: "Public Speaking").find(".tagify__tag__removeBtn").click
       expect(filter_control("Searchable skills")).to have_css(".tagify__tag", count: 1)
 
       click_on "Filter by Searchable skills"

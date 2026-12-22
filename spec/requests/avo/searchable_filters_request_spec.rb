@@ -73,6 +73,22 @@ RSpec.describe "Searchable filters", type: :request do
     expect(response).to have_http_status :not_found
   end
 
+  it "searches this app, whatever the page's params say" do
+    get "/admin/resources/posts", params: {script_name: "//evil.example", view_type: "table"}
+
+    url = control("Avo::Filters::PostAuthorFilter")["data-searchable-filter-search-url-value"]
+    expect(url).to start_with("/admin/resources/posts/filter_options/post_author_filter?")
+  end
+
+  it "keeps rendering a filter that inherits from BaseFilter" do
+    stub_const("Avo::Filters::Plain", Class.new(Avo::Filters::BaseFilter) { def options = {one: "One"} })
+    allow_any_instance_of(Avo::Resources::Post).to receive(:filters) { |resource| resource.filter Avo::Filters::Plain }
+
+    get "/admin/resources/posts"
+
+    expect(response.body).to include "<option value=\"one\">One</option>"
+  end
+
   it "shows an applied value by its label, and by itself when nothing labels it" do
     get "/admin/resources/posts", params: {encoded_filters: Avo::Filters::BaseFilter.encode_filters("Avo::Filters::PostAuthorFilter" => author.id.to_s)}
     expect(selected("Avo::Filters::PostAuthorFilter")).to eq([author_choice])

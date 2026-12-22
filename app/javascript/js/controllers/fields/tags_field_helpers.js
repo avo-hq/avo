@@ -1,7 +1,7 @@
 // Tagify parses these templates as HTML. It has already escaped a tag's value and text, but not the suggestion's other keys.
 export const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
-export function tagTemplate(tagData, removeLabel = 'remove tag') {
+export function tagTemplate(tagData) {
   const suggestions = this.settings.whitelist || []
 
   const possibleSuggestion = suggestions.find(
@@ -21,7 +21,7 @@ export function tagTemplate(tagData, removeLabel = 'remove tag') {
   class="tagify__tag ${escapeHTML(tagData.class)}"
   ${this.getAttributes(tagData)}
 >
-  <x title='' class=' tagify__tag__removeBtn' role='button' aria-label='${escapeHTML(removeLabel)}'></x>
+  <x title='' class=' tagify__tag__removeBtn' role='button' aria-label='${escapeHTML(this.settings.removeLabel ?? 'remove tag')}'></x>
   <div>
       <span class='tagify__tag-text'>${possibleLabel}</span>
   </div>
