@@ -1,7 +1,7 @@
 {
   "repo": "avo-hq/docs.avohq.io",
   "docs_path": "docs/4.0",
-  "commit": "4de8192db2b7fc2d833a94e0e67c7411ca63618c",
-  "date": "2026-12-20",
+  "commit": "ac670097e70330ca1cd3add37220df496faf1d40",
+  "date": "2026-12-21",
   "note": "The docs commit these skills were last indexed from. Run ruby lib/avo/skills/bin/docs_drift.rb to see what changed since, and --update after a refresh."
 }

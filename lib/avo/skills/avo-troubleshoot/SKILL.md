@@ -120,7 +120,9 @@ Work through these in order — the first two are by far the most common.
 
    - Show → `show?`, Edit → `edit?`, Delete → `destroy?`, Index → `index?`
    - Upload/Download/Delete attachment → `upload_{FIELD}?` / `download_{FIELD}?` / `delete_{FIELD}?`. A Pundit policy without `upload_{FIELD}?` refuses even with `explicit_authorization` off, and the refusal also drops a file sent with a create, an update, an action or the REST API (avo 4.5.15+) — a file that "doesn't save" is often this.
-   - Attach/Detach → `attach_{association}?` / `detach_{association}?` (e.g. `attach_posts?`)
+   - Create/Attach/Detach in an association panel → `create_{association}?` / `attach_{association}?` / `detach_{association}?` (e.g. `attach_posts?`), on the parent's policy. A `has_one` panel's Create and Attach that vanished after upgrading to avo 4.5.27+ are this: before, they showed without the method.
+   - One field missing for some users or on one interface → the policy withholds it with `whitelisted_fields` / `blacklisted_fields`, or with a prefixed list such as `api_blacklisted_fields` or `agent_blacklisted_fields` (AI chat and MCP) (avo-authorization 4.5.4+)
+   - A whole resource missing on one interface, along with the association fields that point at it → an access method such as `api_access?` or `agent_access?` answers `false` on its policy (avo-authorization 4.5.4+)
    - A file missing from the Media Library → the record it's attached to is outside the user's policy scope, or refuses `show?` or `download_{FIELD}?`
 
    A policy method that **raises** is not a denial (avo-authorization 4.5.3+). In development and test the error raises, so the page or spec fails on it. In production the control stays hidden, and Avo reports the error to `Rails.error` and logs the error class, policy and method. A control hidden only in production, or a suite that fails right after upgrading avo-authorization, is usually a policy method that reads `record` while Avo asks it about the model class (`act_on?` and `search?` on Index): guard it with `record.is_a?(Post)`. With Action Policy, check `manage?` first, since it answers every rule the policy doesn't define.
