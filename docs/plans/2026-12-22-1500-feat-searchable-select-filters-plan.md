@@ -52,15 +52,15 @@ The issue has asked for this since 2022.
 
 ### Key Decisions
 
-- **Basic select and multiple select only.** Governs R1. (session-settled: user-directed — chosen over including dynamic filters or multiple select alone: covers the reporter and the commenter)
-- **Developers opt in per filter.** Governs R1. (session-settled: user-directed — chosen over automatic for long lists: nothing changes on upgrade)
-- **Type into the field, picks as tags.** Governs R2, R3. (session-settled: user-directed — chosen over a search popover or an always-visible list: picked from a sketch)
-- **Loaded options plus server search.** Governs R4, R5. (session-settled: user-directed — chosen over loaded only: very large tables cannot be loaded)
-- **The search lives in the filter class.** Governs R5, R7. (session-settled: user-directed — chosen over a `fetch_values_from` URL or the resource's search: one file per filter)
-- **Raw value when there is no label.** Governs R6. (session-settled: user-approved — chosen over requiring labels: a missing label must not break the page)
-- **Index access guards the endpoint.** Governs R7, R8. (session-settled: user-approved — chosen over an open endpoint: options can be private)
-- **Single applies at once, multiple waits for the button.** Governs R2, R3. (session-settled: user-approved — chosen over applying each pick: matches today)
-- **Free in core.** (session-settled: user-approved — chosen over gating it like searchable associations: basic filters are Community)
+- **Basic select and multiple select only.** Governs R1. (session-settled: user-directed, chosen over including dynamic filters or multiple select alone: covers the reporter and the commenter)
+- **Developers opt in per filter.** Governs R1. (session-settled: user-directed, chosen over automatic for long lists: nothing changes on upgrade)
+- **Type into the field, picks as tags.** Governs R2, R3. (session-settled: user-directed, chosen over a search popover or an always-visible list: picked from a sketch)
+- **Loaded options plus server search.** Governs R4, R5. (session-settled: user-directed, chosen over loaded only: very large tables cannot be loaded)
+- **The search lives in the filter class.** Governs R5, R7. (session-settled: user-directed, chosen over a `fetch_values_from` URL or the resource's search: one file per filter)
+- **Raw value when there is no label.** Governs R6. (session-settled: user-approved, chosen over requiring labels: a missing label must not break the page)
+- **Index access guards the endpoint.** Governs R7, R8. (session-settled: user-approved, chosen over an open endpoint: options can be private)
+- **Single applies at once, multiple waits for the button.** Governs R2, R3. (session-settled: user-approved, chosen over applying each pick: matches today)
+- **Free in core.** (session-settled: user-approved, chosen over gating it like searchable associations: basic filters are Community)
 
 ### Scope Boundaries
 
