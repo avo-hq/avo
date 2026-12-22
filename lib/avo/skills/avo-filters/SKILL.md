@@ -160,6 +160,24 @@ The same filter class can be registered on many resources. To vary behavior per 
 - **Default state:** define `default` returning the same shape `apply` expects (`:published`, `{is_featured: true}`, `["a", "b"]`).
 - **Dynamic options:** `options` is plain Ruby — query the DB or an API.
 - **Grouped options:** on select and multiple select filters, a Hash in place of a label is a group — `{"Europe" => {fr: "France", de: "Germany"}}` lists France and Germany under an `<optgroup>` labeled "Europe". `apply` still receives the option ids (`"fr"`). This is not the select field's `grouped_options` format, which lists the label first; flip each pair to reuse a field's list.
+- **Long lists:** `self.searchable = true` on a select or multiple select filter turns it into a field the user types into. Typing narrows `options` in the browser. When there are too many to load, define `search_options(query)` in place of `options`: Avo calls it on the server as the user types, and also with an empty query when the field opens. Return the same id to label Hash as `options`, and `limit` it. Define `selected_options(values)` next to it, or an applied value shows its raw id instead of its label:
+
+  ```ruby
+  class Avo::Filters::Author < Avo::Filters::SelectFilter
+    self.name = "Author"
+    self.searchable = true
+
+    def apply(request, query, value) = query.where(author_id: value)
+
+    def search_options(query)
+      Author.where("name ILIKE ?", "%#{Author.sanitize_sql_like(query)}%").limit(20).pluck(:id, :name).to_h
+    end
+
+    def selected_options(values) = Author.where(id: values).pluck(:id, :name).to_h
+  end
+  ```
+
+  Whoever may open the index can search the options, so scope both methods to what `current_user` may see.
 - **Conditional visibility:** `self.visible = -> { current_user.admin? }`.
 - **Filters that depend on each other:** read `applied_filters` in `options`, or override `react` to change a filter's own value when another changes.
 - **Link to a pre-filtered view:** `Avo::Filters::BaseFilter.encode_filters({"Avo::Filters::Name" => "Apple"})` → pass as `encoded_filters:`.
@@ -184,7 +202,7 @@ Route to them from the table above; do not reimplement their DSL from memory her
 
 - **Basic filter values are always strings.** State is serialized through the URL, so `apply` receives strings and hashes with **stringified keys**. Read `values["is_featured"]`, never `values[:is_featured]`, even if you declared `options` with symbols.
 - **Date-time basic filter range format.** In the default `:range` mode the value arrives as the single string `"2024-08-13 to 2024-08-16"` — split it with `value.split(" to ")`. Set `self.mode = :single` for one value.
-- **`self.empty_message` means something different per filter type.** On a `BooleanFilter` it is the empty-state message when `options` returns nothing (where the name comes from). On a `SelectFilter` it labels the blank option — which is **always rendered**, so a falsy value does not remove it, the label just falls back to `"—"`. On `TextFilter` and `DateTimeFilter` it is the input placeholder. `MultipleSelectFilter` ignores it.
+- **`self.empty_message` means something different per filter type.** On a `BooleanFilter` it is the empty-state message when `options` returns nothing (where the name comes from). On a `SelectFilter` it labels the blank option — which is **always rendered**, so a falsy value does not remove it, the label just falls back to `"—"`. On `TextFilter` and `DateTimeFilter` it is the input placeholder. `MultipleSelectFilter` ignores it. On a searchable select or multiple select filter it is the placeholder.
 - **`encode_filters` only applies filters the resource declares.** Filter state travels in the `encoded_filters` param and outlives the code that wrote it, so Avo keeps only the classes listed in that resource's `def filters` and discards the rest with a log warning. A link naming a filter the resource does not declare loads the index with that filter ignored — check `def filters` before blaming the payload. A param that doesn't decode to a filters hash (truncated, hand-edited, repeated, not a JSON object) makes `decode_filters` return `{}` instead of raising (avo 4.4.0+), so the index silently renders unfiltered.
 - **Two "Filters" buttons.** If a resource has *both* basic and dynamic filters and dynamic filters' `always_expanded` is `false`, two `Filters` buttons appear on the index. The default (`always_expanded = true`) renders the dynamic bar inline and avoids the duplicate.
 - **License.** Basic filters are Community. Dynamic filters and scopes are paid add-ons — their DSL is accepted but nothing renders on an install without the gem, so surface that in your report.

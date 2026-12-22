@@ -1,0 +1,33 @@
+<% applied = multiple ? filter.selected_value(@applied_filters) : filter.applied_or_default_value(@applied_filters) %>
+<%= content_tag :div,
+  class: "filters-section__body filters-search",
+  data: {
+    controller: "searchable-filter",
+    filter_name: filter.name,
+    searchable_filter_keep_filters_panel_open_value: @resource.keep_filters_panel_open,
+    searchable_filter_filter_class_value: filter.class.to_s,
+    searchable_filter_label_value: filter.name,
+    searchable_filter_remove_label_value: t("avo.remove_selection"),
+    searchable_filter_empty_label_value: t("avo.no_options_available"),
+    searchable_filter_multiple_value: multiple,
+    searchable_filter_choices_value: filter.server_search? ? [] : filter.choices(filter.options),
+    searchable_filter_selected_value: filter.selected_choices(applied),
+    searchable_filter_search_url_value: (searchable_filter_path(filter) if filter.server_search?)
+  } do %>
+  <%= text_field_tag nil, nil,
+    id: "avo_filters_#{filter.id.parameterize.underscore}",
+    class: input_classes("w-full mb-0"),
+    placeholder: filter.class.empty_message || t("avo.type_to_search"),
+    autocomplete: "off",
+    aria: {label: filter.name},
+    data: {searchable_filter_target: "input"} %>
+
+  <% if multiple %>
+    <div class="flex justify-end">
+      <%= a_button style: :primary, size: :sm, data: {action: "searchable-filter#changeFilter"} do %>
+        <%= filter.button_label || "#{t("avo.filter_by")} #{filter.name}" %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= link_to "url_redirect", request.url, data: {"searchable-filter-target": "urlRedirect", "turbo-frame": params[:turbo_frame]}, class: "hidden" %>
+<% end %>

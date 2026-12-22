@@ -13,5 +13,6 @@ class Avo::Resources::Volunteer < Avo::BaseResource
   def filters
     filter Avo::Filters::VolunteerDepartmentFilter
     filter Avo::Filters::VolunteerSkillsFilter
+    filter Avo::Filters::VolunteerSearchableSkillsFilter
   end
 end

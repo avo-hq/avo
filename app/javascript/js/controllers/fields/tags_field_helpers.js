@@ -1,26 +1,27 @@
-// Tagify parses these templates as HTML. It has already escaped a tag's value, but not the suggestion's other keys.
-const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+// Tagify parses these templates as HTML. It has already escaped a tag's value and text, but not the suggestion's other keys.
+export const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
-export function tagTemplate(tagData) {
+export function tagTemplate(tagData, removeLabel = 'remove tag') {
   const suggestions = this.settings.whitelist || []
 
   const possibleSuggestion = suggestions.find(
     // eslint-disable-next-line eqeqeq
     (item) => item.value == tagData.value,
   )
+  // A search replaces the suggestions, so a tag picked earlier brings its own text, which Tagify has escaped.
   const possibleLabel = possibleSuggestion && 'label' in possibleSuggestion
     ? escapeHTML(possibleSuggestion.label)
-    : tagData.value
+    : tagData[this.settings.tagTextProp]
 
   return `
-<tag title="${tagData.value}"
+<tag title="${possibleLabel}"
   contenteditable='false'
   spellcheck='false'
   tabIndex="-1"
   class="tagify__tag ${escapeHTML(tagData.class)}"
   ${this.getAttributes(tagData)}
 >
-  <x title='' class=' tagify__tag__removeBtn' role='button' aria-label='remove tag'></x>
+  <x title='' class=' tagify__tag__removeBtn' role='button' aria-label='${escapeHTML(removeLabel)}'></x>
   <div>
       <span class='tagify__tag-text'>${possibleLabel}</span>
   </div>

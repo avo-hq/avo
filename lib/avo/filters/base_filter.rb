@@ -38,6 +38,11 @@ module Avo
           Base64.encode64(filter_params.to_json)
         end
 
+        # Names the filter in a URL. The namespace stays, so `A::Status` and `B::Status` never collide.
+        def to_param
+          to_s.underscore.delete_prefix("avo/filters/").tr("/", "-")
+        end
+
         def get_empty_message
           empty_message || I18n.t("avo.no_options_available")
         end

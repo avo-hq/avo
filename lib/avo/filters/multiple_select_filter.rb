@@ -1,6 +1,8 @@
 module Avo
   module Filters
     class MultipleSelectFilter < BaseFilter
+      include Searchable
+
       self.template = "avo/base/multiple_select_filter"
 
       # The input expects an array of strings for the value

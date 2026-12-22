@@ -16,7 +16,7 @@ module Avo
     before_action :authorize_record_before_fill, only: [:edit, :update], if: :filling_record?
     before_action :fill_record, if: :filling_record?
     # AssociationsController authorizes each of its actions itself, so a new action needs its own check
-    before_action :authorize_base_action, except: [:preview, :search, :dependents], if: -> { controller_name != "associations" }
+    before_action :authorize_base_action, except: [:preview, :search, :dependents, :filter_options], if: -> { controller_name != "associations" }
     before_action :set_pagy_locale, only: :index
 
     before_action :set_modal_params
@@ -242,6 +242,13 @@ module Avo
       render json: {message: summary && t("avo.destroy_also_deletes", records: summary)}
     end
 
+    # The options of a searchable filter that looks them up as the user types. They answer whoever may open the index.
+    def filter_options
+      authorize_action @resource.model_class, :index
+
+      render_filter_options
+    end
+
     def search
       # Do not remove this method, it is implemented on avo-advanced_search
       # Just a placeholder to avoid:
@@ -254,6 +261,17 @@ module Avo
     end
 
     private
+
+    def render_filter_options
+      @resource.hydrate(view: Avo::ViewInquirer.new(:index))
+      set_filters
+
+      filter = @filters.find { |filter| filter.class.to_param == params[:filter_id] }
+      return head :not_found unless filter.try(:server_search?)
+
+      query = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
+      render json: filter.choices(filter.search_options(query))
+    end
 
     # `authorize_base_action` runs after filling, so a policy can check the submitted values. An existing
     # record is also authorized as loaded, or submitting a new owner would make it pass an owner-only policy.
