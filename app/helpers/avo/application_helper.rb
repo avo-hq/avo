@@ -306,7 +306,7 @@ module Avo
     end
 
     def possibly_rails_authentication?
-      defined?(Authentication) && Authentication.private_method_defined?(:require_authentication) && Authentication.private_method_defined?(:authenticated?)
+      defined?(Authentication) && Authentication.private_instance_methods.include?(:require_authentication) && Authentication.private_instance_methods.include?(:authenticated?)
     end
 
     def body_classes
