@@ -124,6 +124,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
     a_link via_belongs_to ? "javascript:void(0);" : back_path,
       style: :text,
       title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         hotkey: Avo::Hotkeys.key_for("navigation.go_back"),
         go_back: true,
@@ -192,7 +193,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       color: :red,
       icon: "tabler/outline/trash",
       title: tooltip[:title],
-      aria_label: control.title,
+      aria: {label: control.title},
       data: {
         **data_attrs,
         turbo_confirm: control.confirmation_message || t("avo.are_you_sure", item: @resource.record.model_name.name.downcase),
@@ -247,6 +248,7 @@ class Avo::ResourceComponent < Avo::BaseComponent
       color: :accent,
       style: :primary,
       title: tooltip[:title],
+      aria: {label: control.title},
       data: {
         **data_attrs,
         **tooltip[:data]
