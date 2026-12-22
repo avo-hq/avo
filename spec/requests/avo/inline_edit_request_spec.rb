@@ -1,0 +1,211 @@
+require "rails_helper"
+
+# avo-hq/avo#1112
+RSpec.describe "Inline edit on the Index table", type: :request do
+  let(:admin_user) { create :user, roles: {admin: true} }
+  let!(:project) { create :project, name: "Apollo", stage: "Idea", country: "RO", users_required: 20 }
+  let(:page) { Capybara.string(response.body) }
+
+  before do
+    login_as admin_user
+    allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(true)
+    allow_any_instance_of(Avo::Resources::Post).to receive(:inline_edit).and_return(true)
+  end
+
+  def edit_cell(field, path: "/admin/resources/projects/#{project.to_param}", **inline_edit)
+    get "#{path}/edit", params: {inline_edit: {field: field, **inline_edit}, view_type: :table}, headers: {"Turbo-Frame" => "inline_edit"}
+  end
+
+  def save_cell(field, params, path: "/admin/resources/projects/#{project.to_param}", **inline_edit)
+    query = {inline_edit: {field: field, **inline_edit}, view_type: :table}.to_query
+
+    patch "#{path}?#{query}", params: params, headers: {"Turbo-Frame" => "inline_edit", "Accept" => "text/vnd.turbo-stream.html, text/html"}
+  end
+
+  def pencils(record = project)
+    page.all("tr[data-record-id='#{record.to_param}'] td:has(.inline-edit-cell__trigger)").map { |cell| cell["data-field-id"] }
+  end
+
+  describe "which cells get the pencil" do
+    it "gives none until the resource or the app turns inline editing on" do
+      allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(nil)
+      get "/admin/resources/projects"
+      expect(pencils).to be_empty
+
+      allow(Avo.configuration).to receive(:inline_edit).and_return(true)
+      get "/admin/resources/projects"
+      expect(Capybara.string(response.body)).to have_css(".inline-edit-cell__trigger")
+    end
+
+    it "gives one to every cell the edit form can change, and none to the ID" do
+      get "/admin/resources/projects"
+
+      expect(pencils).to include("user", "status", "name", "stage", "country", "users_required", "started_at", "files")
+      expect(pencils).not_to include("id")
+    end
+
+    it "leaves out fields the edit form cannot save, and opted-out ones" do
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :text
+        field :status, as: :text, inline_edit: false
+        field :country, as: :text, readonly: true
+        field :budget, as: :text, disabled: true
+        field(:shout, as: :text) { record.name.upcase }
+        field :persisted?, as: :text # no setter
+      end
+
+      get "/admin/resources/projects"
+
+      expect(pencils).to eq ["name"]
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
+    it "gives none on a record the user may not update" do
+      locked = create :project, name: "Locked"
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action).and_wrap_original do |original, action, **args|
+        next false if action == :update && original.receiver.record == locked
+
+        original.call(action, **args)
+      end
+
+      get "/admin/resources/projects"
+
+      expect(pencils(locked)).to be_empty
+      expect(pencils).to include("name")
+    end
+
+    it "gives none in a table on another record's page" do
+      user = create :user
+      user.projects << project
+
+      get "/admin/resources/users/#{user.to_param}/projects?turbo_frame=has_and_belongs_to_many_field_show_projects"
+
+      expect(response.body).to include("Apollo")
+      expect(page).to have_no_css(".inline-edit-cell__trigger")
+    end
+  end
+
+  describe "editing" do
+    it "opens the input the edit form declares, even when the table shows the field as another type" do
+      edit_cell :stage
+
+      expect(page).to have_css("turbo-frame#inline_edit form")
+      expect(page).to have_select("project[stage]", selected: "idea")
+      expect(page).to have_no_field("project[name]")
+    end
+
+    it "answers 404 for a field the edit form would not save" do
+      edit_cell :id
+      expect(response).to have_http_status(:not_found)
+
+      save_cell :id, {project: {id: 0}}
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "saves the value and sends back the row under the page's columns" do
+      save_cell :stage, {project: {stage: "Done"}}, columns: ["Name", "Missing here", "Stage"], index: 3, checked: true
+
+      expect(project.reload.stage).to eq "Done"
+      row = Nokogiri::HTML.fragment(response.body).at_css("tr[id='avo/index/table_row_component_#{project.to_param}'][data-index='3']")
+      cells = row.css("td").drop(1)
+      expect(cells.map { |cell| cell["data-field-id"] }).to start_with("name", nil, "stage")
+      expect(cells.third.text).to include("Done")
+      expect(row.at_css("input[type='checkbox'][checked]")).to be_present
+    end
+
+    it "keeps the input open with the typed value and the error when the save is refused" do
+      save_cell :name, {project: {name: ""}}
+
+      expect(response).to have_http_status(422)
+      expect(page).to have_field("project[name]", with: "")
+      expect(page).to have_css(".field-wrapper__error", text: "Name can't be blank")
+      expect(project.reload.name).to eq "Apollo"
+    end
+
+    it "shows an error that belongs to another attribute" do
+      project.update_column(:name, "")
+
+      save_cell :country, {project: {country: "FR"}}
+
+      expect(response).to have_http_status(422)
+      expect(page).to have_css(".inline-edit__errors", text: "Name can't be blank")
+      expect(page).to have_select("project[country]", selected: "France")
+    end
+
+    it "saves through the field, so its update_using applies" do
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :text, update_using: -> { value.upcase }
+      end
+
+      save_cell :name, {project: {name: "loud"}}
+
+      expect(project.reload.name).to eq "LOUD"
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
+    it "saves nothing for a user who may not update the record" do
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action).and_wrap_original do |original, action, **args|
+        raise Avo::NotAuthorizedError if action == :update
+
+        original.call(action, **args)
+      end
+
+      save_cell :name, {project: {name: "Hijacked"}}
+
+      expect(project.reload.name).to eq "Apollo"
+    end
+
+    it "replaces the row the page knows when the edit changes the record's slug" do
+      post_record = create :post, name: "Old name", user: admin_user
+      old_param = post_record.to_param
+
+      save_cell :name, {post: {name: "New name"}}, path: "/admin/resources/posts/#{old_param}"
+
+      expect(page).to have_css("turbo-stream[action='replace'][target='avo/index/table_row_component_#{old_param}']", visible: :all)
+      expect(response.body).to include("New name")
+    end
+
+    it "removes the row when the resource's index query no longer returns the record" do
+      allow(Avo::Resources::Project).to receive(:index_query).and_return(-> { query.where.not(stage: "Done") })
+
+      save_cell :stage, {project: {stage: "Done"}}
+
+      expect(project.reload.stage).to eq "Done"
+      expect(page).to have_css("turbo-stream[action='remove'][target='avo/index/table_row_component_#{project.to_param}']", visible: :all)
+    end
+
+    it "asks for confirmation when the resource confirms its saves" do
+      allow_any_instance_of(Avo::Resources::Project).to receive(:confirm_on_save).and_return(true)
+
+      edit_cell :name
+
+      expect(page).to have_css("button[type='submit'][data-turbo-confirm]")
+    end
+
+    it "saves nothing, without an error, when the input sends nothing" do
+      save_cell :files, {}
+
+      expect(response).to have_http_status(:ok)
+      expect(project.reload.name).to eq "Apollo"
+    end
+
+    it "keeps the row's delete link returning to the list the admin is on" do
+      patch "/admin/resources/projects/#{project.to_param}?inline_edit[field]=name",
+        params: {project: {name: "Gemini"}},
+        headers: {"Turbo-Frame" => "inline_edit", "Accept" => "text/vnd.turbo-stream.html", "Referer" => "http://www.example.com/admin/resources/projects?page=2"}
+
+      expect(response.body).to include({referrer: "http://www.example.com/admin/resources/projects?page=2"}.to_query)
+    end
+
+    it "opens every editable cell's input" do
+      get "/admin/resources/projects"
+
+      pencils.each do |field|
+        edit_cell field
+        expect(response).to have_http_status(:ok), "#{field} answered #{response.status}"
+      end
+    end
+  end
+end

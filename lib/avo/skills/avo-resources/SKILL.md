@@ -327,6 +327,7 @@ For STI, send index clicks to the child record with `self.link_to_child_resource
 | `self.find_record_method` | Lookup by slug/custom id | `-> { query.find_by!(slug: id) }` |
 | `self.pagination` | Skip count on big tables | `self.pagination = { type: :countless }` |
 | `self.index_refresh_every` | Reload the Index records on a timer | `self.index_refresh_every = 30.seconds` |
+| `self.inline_edit` | Edit a value in its Index table cell. Policies, validations and `update_using` apply as on Edit; `update_success_action`/`update_fail_action` do not run. Not in association tables, grid or map | `self.inline_edit = true` (default `config.inline_edit`, `false`) |
 | `self.confirm_on_save` | Confirm dialog before save | `self.confirm_on_save = true` |
 | `self.after_create_path` / `_update_path` | Post-save redirect | `self.after_create_path = :index` |
 | `self.visible_on_sidebar` / `self.hotkey` | Menu presence / shortcut | `self.visible_on_sidebar = false` |

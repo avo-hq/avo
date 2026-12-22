@@ -1,0 +1,40 @@
+<%# `params[:id]`, because a refused edit can leave an unsaved slug on the record. %>
+<% query_params = request.query_parameters.slice("inline_edit", "view_type", "scope").symbolize_keys %>
+<% other_errors = @record.errors.reject { |error| error.attribute == @inline_edit_field.id } %>
+
+<%= turbo_frame_tag "inline_edit" do %>
+  <%= form_with model: @record,
+    scope: @resource.form_scope,
+    url: resource_path(resource: @resource, resource_id: params[:id], **query_params),
+    method: :put,
+    multipart: true,
+    class: "inline-edit__form",
+    html: {
+      novalidate: true,
+      data: {controller: "form", action: "keydown.ctrl+enter->form#submit keydown.meta+enter->form#submit"}
+    } do |form| %>
+    <%= render @inline_edit_field.component_for_view(:edit).new(
+      field: @inline_edit_field.hydrate(record: @record),
+      resource: @resource,
+      form: form,
+      stacked: true,
+      full_width: true,
+      autofocus: true
+    ) %>
+    <div class="inline-edit__controls">
+      <%= a_button type: :submit,
+        style: :primary,
+        color: :accent,
+        icon: "tabler/outline/check",
+        aria: {label: t("avo.save")},
+        data: {turbo_confirm: (@resource.confirm_on_save ? t("avo.are_you_sure") : nil)}.compact %>
+      <%= a_button type: :button,
+        icon: "tabler/outline/x",
+        aria: {label: t("avo.cancel")},
+        data: {action: "inline-edit#close"} %>
+    </div>
+    <% if other_errors.any? %>
+      <div class="inline-edit__errors" role="alert"><%= other_errors.map(&:full_message).to_sentence %></div>
+    <% end %>
+  <% end %>
+<% end %>

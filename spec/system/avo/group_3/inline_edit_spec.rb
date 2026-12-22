@@ -1,0 +1,77 @@
+require "rails_helper"
+
+# avo-hq/avo#1112
+RSpec.describe "Inline edit on the Index table", type: :system do
+  let!(:project) { create :project, name: "Apollo", stage: "Idea", country: "RO" }
+
+  before { allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(true) }
+
+  def cell(field)
+    find("tr[data-record-id='#{project.to_param}'] td[data-field-id='#{field}']")
+  end
+
+  def open_editor(field)
+    cell(field).hover
+    cell(field).find(".inline-edit-cell__trigger").click
+    expect(page).to have_css(".inline-edit form")
+  end
+
+  def save = find(".inline-edit button[aria-label='Save']").click
+
+  it "saves with Enter and leaves the admin on the list, with the row checked as it was" do
+    visit "/admin/resources/projects?page=1"
+    find("tr[data-record-id='#{project.to_param}'] input[type='checkbox']").check
+    open_editor :name
+
+    # The input has the focus, so the admin can type at once.
+    page.driver.browser.keyboard.type([:ctrl, "a"], "Gemini", :enter)
+
+    expect(page).to have_no_css(".inline-edit")
+    expect(cell(:name)).to have_text("Gemini")
+    expect(project.reload.name).to eq "Gemini"
+    expect(page).to have_current_path("/admin/resources/projects?page=1")
+    expect(page).to have_css("tr.selected-row input[type='checkbox']:checked")
+    expect(page.evaluate_script("document.activeElement.getAttribute('aria-label')")).to eq "Edit Name"
+  end
+
+  it "closes with Esc and changes nothing" do
+    visit "/admin/resources/projects"
+    open_editor :name
+    page.driver.browser.keyboard.type("Typed", :escape)
+
+    expect(page).to have_no_css(".inline-edit")
+    expect(cell(:name)).to have_text("Apollo")
+    expect(page.evaluate_script("document.activeElement.getAttribute('aria-label')")).to eq "Edit Name"
+  end
+
+  it "shows why a save was refused, then saves the corrected value" do
+    visit "/admin/resources/projects"
+    open_editor :name
+    fill_in "project[name]", with: ""
+    save
+
+    expect(page).to have_css(".inline-edit .field-wrapper__error", text: "Name can't be blank")
+
+    fill_in "project[name]", with: "Mercury"
+    save
+
+    expect(cell(:name)).to have_text("Mercury")
+    expect(page).to have_no_css(".inline-edit")
+  end
+
+  it "edits one cell at a time, and a click inside the editor does not open the record" do
+    visit "/admin/resources/projects"
+    open_editor :country
+    open_editor :stage
+
+    expect(page).to have_css(".inline-edit", count: 1)
+    find(".inline-edit").click(x: 2, y: 2)
+    expect(page).to have_current_path("/admin/resources/projects")
+
+    select "done", from: "project[stage]"
+    save
+
+    expect(cell(:stage)).to have_text(/done/i)
+    expect(project.reload.stage).to eq "Done"
+  end
+end

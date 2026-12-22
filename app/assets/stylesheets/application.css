@@ -161,6 +161,8 @@
   @import "./css/components/input.css";
 
   @import "./css/components/field-wrapper.css";
+  /* After the field wrapper, whose spacing it resets. */
+  @import "./css/components/inline_edit.css";
   @import "./css/components/avatar.css";
   @import "./css/components/alert.css";
   @import "./css/components/callout.css";

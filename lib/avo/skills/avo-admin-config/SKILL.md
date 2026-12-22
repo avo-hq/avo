@@ -81,6 +81,7 @@ config.first_sorting_option = :asc               # direction on first sort click
 config.density = :tight                          # row height: :tight, :normal (default), :relaxed
 config.field_wrapper_layout = :stacked           # label above value everywhere (default :inline)
 config.click_row_to_view_record = false          # stop the whole row linking to Show (default true)
+config.inline_edit = true                        # edit values in the Index table on every resource (default false)
 config.id_links_to_resource = true               # render id fields as links to the record (default false)
 config.cache_resources_on_index_view = false     # disable per-row index caching (default: on outside development)
 config.index_cache_context = -> { [current_user.role, I18n.locale] }  # what a row's cache key varies by besides the record (default: current_user record, I18n.locale, Avo::Current.tenant_id)

@@ -14,6 +14,8 @@ module Avo
     before_action :detect_fields
     before_action :set_edit_title_and_breadcrumbs, only: [:edit, :update]
     before_action :authorize_record_before_fill, only: [:edit, :update], if: :filling_record?
+    # Before the fill, because a field can show or lock itself by the very value being changed
+    before_action :set_inline_edit_field, only: [:edit, :update], if: :inline_edit_params
     before_action :fill_record, if: :filling_record?
     # AssociationsController authorizes each of its actions itself, so a new action needs its own check
     before_action :authorize_base_action, except: [:preview, :search, :dependents], if: -> { controller_name != "associations" }
@@ -191,6 +193,8 @@ module Avo
     end
 
     def edit
+      return render_inline_edit if @inline_edit_field
+
       set_actions
 
       set_component_for __method__
@@ -203,6 +207,11 @@ module Avo
       # record gets instantiated and filled in the fill_record method
       saved = save_record
       @resource = @resource.hydrate(record: @record, view: Avo::ViewInquirer.new(:edit), user: _current_user)
+
+      if @inline_edit_field
+        return saved ? render_inline_edit_success : render_inline_edit(status: unprocessable_status)
+      end
+
       set_actions
 
       set_component_for :edit
@@ -327,7 +336,9 @@ module Avo
     end
 
     def model_params
-      request_params = params.require(model_param_key).permit(permitted_params)
+      # A lone input can send nothing at all, like a radio group left unchosen
+      submitted = @inline_edit_field ? params.fetch(model_param_key, {}) : params.require(model_param_key)
+      request_params = submitted.permit(permitted_params)
 
       if @resource.devise_password_optional && request_params[:password].blank? && request_params[:password_confirmation].blank?
         request_params.delete(:password_confirmation)
@@ -583,6 +594,55 @@ module Avo
         format.html { render :edit, status: unprocessable_status }
         format.turbo_stream { render "update_fail_action" }
       end
+    end
+
+    def inline_edit_params
+      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :index, :checked, columns: []])[:inline_edit]
+    end
+
+    def set_inline_edit_field
+      @inline_edit_field = @resource.inline_editable_fields.find { |field| field.id.to_s == inline_edit_params[:field] }
+
+      head :not_found if @inline_edit_field.nil?
+    end
+
+    def render_inline_edit(status: :ok)
+      render template: "avo/base/inline_edit", formats: [:html], status:
+    end
+
+    def render_inline_edit_success
+      flash.now[:success] = update_success_message
+
+      render turbo_stream: [inline_edit_row_stream, turbo_stream.avo_flash_alerts]
+    end
+
+    # Rebuilds the row as the index does: found through the index query, which can select columns the edit page's record
+    # lacks, and under the scope that picked its columns. `params[:id]`, because the edit can change the record's slug.
+    def inline_edit_row_stream
+      component = @resource.resolve_component(Avo::Index::TableRowComponent)
+      row_id = "#{component.name.underscore}_#{params[:id]}"
+
+      @view = Avo::ViewInquirer.new(:index)
+      @resource = @resource.class.new(view: @view, user: _current_user, params: params).detect_fields
+      @query = @resource.class.query_scope(index_params: {})
+      # By primary key, because a resource's own finder can ignore the query it is handed
+      record = @query.find_by(@resource.model_class.primary_key => @record.id)
+      return turbo_stream.remove(row_id) if record.nil?
+
+      safe_call :set_and_apply_scopes
+      set_actions
+      @resource.hydrate(record: record)
+      fields = @resource.get_fields(only_root: true)
+
+      turbo_stream.replace(row_id, component.new(
+        resource: @resource,
+        fields: fields,
+        header_fields: inline_edit_params[:columns].presence || fields.map(&:table_header_label),
+        actions: @actions,
+        index: inline_edit_params[:index].presence&.to_i,
+        row_selector_checked: inline_edit_params[:checked] == "true",
+        inline_edit_focus: inline_edit_params[:field]
+      ))
     end
 
     def update_success_message

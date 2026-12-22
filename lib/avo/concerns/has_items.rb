@@ -245,6 +245,18 @@ module Avo
         @visible_items
       end
 
+      # The fields the view renders, at any depth. A form leaves out the ones its record has no setter for.
+      def visible_fields
+        items.compact.flat_map do |item|
+          next [] unless shown_on_form?(item)
+          next [item] if item.is_field?
+          next [] unless item.respond_to?(:visible_fields)
+
+          hydrate_item item
+          item.visible_fields
+        end
+      end
+
       def is_empty?
         visible_items.blank?
       end

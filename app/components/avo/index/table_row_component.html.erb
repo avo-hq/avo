@@ -23,7 +23,8 @@
         reflection: @reflection,
         index: index,
         parent_record: @parent_record,
-        parent_resource: @parent_resource
+        parent_resource: @parent_resource,
+        **inline_edit_options(field)
       ) %>
     <% else %>
       <td class="px-3">—</td>

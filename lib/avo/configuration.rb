@@ -76,6 +76,7 @@ module Avo
     attr_accessor :resource_parent_controller
     attr_accessor :default_url_options
     attr_accessor :click_row_to_view_record
+    attr_accessor :inline_edit
     attr_accessor :density
     attr_accessor :alert_dismiss_time
     attr_accessor :is_admin_method
@@ -260,6 +261,7 @@ module Avo
       @default_url_options = []
       @pagination = {}
       @click_row_to_view_record = true
+      @inline_edit = false
       @density = :normal
       @alert_dismiss_time = 5000
       @is_admin_method = :is_admin?

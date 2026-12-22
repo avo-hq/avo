@@ -1,0 +1,53 @@
+.inline-edit-cell {
+  @apply relative;
+}
+
+.inline-edit-cell__trigger {
+  @apply absolute end-1 top-1/2 -translate-y-1/2 rounded-md p-1 cursor-pointer bg-primary text-content-secondary opacity-0;
+}
+
+.inline-edit-cell__trigger:hover {
+  @apply bg-tertiary text-content;
+}
+
+.inline-edit-cell:hover .inline-edit-cell__trigger,
+.inline-edit-cell__trigger:focus-visible {
+  @apply opacity-100;
+}
+
+@media (hover: none) {
+  .inline-edit-cell__trigger {
+    @apply opacity-100;
+  }
+}
+
+.inline-edit {
+  @apply fixed z-50 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] min-h-12 overflow-y-auto rounded-lg border border-tertiary bg-primary p-2 text-start whitespace-normal leading-normal shadow-lg cursor-default;
+}
+
+.inline-edit__form {
+  @apply grid grid-cols-[minmax(12rem,1fr)_auto] items-start gap-2;
+}
+
+/* The stacked modifier in the selector outranks the padding that layout sets on the edit page. */
+.inline-edit__form .field-wrapper.field-wrapper--stacked {
+  @apply p-0;
+
+  /* The column header already names the field, so its label is for screen readers only. */
+  .field-wrapper__label {
+    @apply sr-only;
+  }
+
+  .field-wrapper__content {
+    @apply p-0;
+  }
+}
+
+.inline-edit__controls {
+  @apply flex gap-1;
+}
+
+/* No width of its own, so a long message wraps instead of widening the panel. */
+.inline-edit__errors {
+  @apply col-span-2 w-0 min-w-full text-sm text-danger-content;
+}
