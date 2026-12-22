@@ -74,4 +74,28 @@ RSpec.describe "Inline edit on the Index table", type: :system do
     expect(cell(:stage)).to have_text(/done/i)
     expect(project.reload.stage).to eq "Done"
   end
+
+  it "keeps a checked row selected under its new id when the edit changes its slug" do
+    allow_any_instance_of(Avo::Resources::Post).to receive(:inline_edit).and_return(true)
+    post = create :post, name: "Old name"
+    visit "/admin/resources/posts?view_type=table"
+    find("tr[data-record-id='#{post.to_param}'] input[type='checkbox']").check
+    find("tr[data-record-id='#{post.to_param}'] td[data-field-id='name']").hover.find(".inline-edit-cell__trigger").click
+    fill_in "post[name]", with: "New name"
+    save
+
+    expect(page).to have_css("tr.selected-row td[data-field-id='name']", text: "New name")
+    expect(JSON.parse(find("[data-selected-resources-name='posts']")["data-selected-resources"])).to eq [post.reload.to_param]
+  end
+
+  it "reloads the list when the field can no longer be edited" do
+    visit "/admin/resources/projects"
+    allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(false)
+    cell(:name).hover
+    cell(:name).find(".inline-edit-cell__trigger").click
+
+    expect(page).to have_no_css(".inline-edit-cell__trigger", visible: :all)
+    expect(page).to have_no_css(".inline-edit")
+    expect(cell(:name)).to have_text("Apollo")
+  end
 end

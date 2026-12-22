@@ -14,7 +14,7 @@
   <% end %>
 
   <% @header_fields.each_with_index do |table_header_lable, index| %>
-    <% field = @fields.find { |field| field.table_header_label == table_header_lable } %>
+    <% field = @fields.find { |field| field.table_header_label.to_s == table_header_lable.to_s } %>
 
     <% if field.present? %>
       <%= render field.component_for_view(:index).new(

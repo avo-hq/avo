@@ -965,6 +965,7 @@ module Avo
         form = dup.tap { |form| form.view = Avo::ViewInquirer.new(:edit) }.detect_fields.hydrate(record:)
 
         form.visible_fields.select do |field|
+          field.hydrate(record:)
           field.updatable && !field.is_readonly? && !field.computed && !field.is_a?(Avo::Fields::FrameBaseField)
         end
       end

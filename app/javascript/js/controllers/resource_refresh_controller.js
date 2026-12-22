@@ -3,8 +3,8 @@ import { Turbo } from '@hotwired/turbo-rails'
 
 const TURBO_STREAM = 'text/vnd.turbo-stream.html'
 
-// A selected row, an open menu, a cell being edited, a row picked with the arrow keys, or anything marked busy, like a list whose rows
-// avo-record_reordering is moving.
+// A selected row, an open menu, a cell being edited, a row picked with the arrow keys, or anything marked busy, like a
+// list whose rows avo-record_reordering is moving.
 const BUSY_SELECTOR = [
   '[data-item-select-all-target="itemCheckbox"]:checked', 'dialog[open]', ':popover-open', '.is-keyboard-focused',
   '[aria-busy="true"]', '.inline-edit',

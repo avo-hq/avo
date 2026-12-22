@@ -11,10 +11,14 @@
     class: "inline-edit__form",
     html: {
       novalidate: true,
-      data: {controller: "form", action: "keydown.ctrl+enter->form#submit keydown.meta+enter->form#submit"}
+      data: {
+        controller: "form",
+        action: "keydown.ctrl+enter->form#submit keydown.meta+enter->form#submit",
+        turbo_confirm: (t("avo.are_you_sure") if @resource.confirm_on_save)
+      }.compact
     } do |form| %>
     <%= render @inline_edit_field.component_for_view(:edit).new(
-      field: @inline_edit_field.hydrate(record: @record),
+      field: @inline_edit_field,
       resource: @resource,
       form: form,
       stacked: true,
@@ -26,8 +30,7 @@
         style: :primary,
         color: :accent,
         icon: "tabler/outline/check",
-        aria: {label: t("avo.save")},
-        data: {turbo_confirm: (@resource.confirm_on_save ? t("avo.are_you_sure") : nil)}.compact %>
+        aria: {label: t("avo.save")} %>
       <%= a_button type: :button,
         icon: "tabler/outline/x",
         aria: {label: t("avo.cancel")},

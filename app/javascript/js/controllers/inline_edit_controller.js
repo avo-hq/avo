@@ -22,8 +22,10 @@ export default class extends Controller {
     this.#trigger = currentTarget
     this.#panel = document.createElement('div')
     this.#panel.className = 'inline-edit'
+    this.#panel.dataset.turboTemporary = ''
     this.#panel.addEventListener('inline-edit:close', () => this.#remove())
     this.#panel.addEventListener('keydown', (event) => this.#closeOnEscape(event))
+    this.#panel.addEventListener('turbo:before-fetch-response', (event) => this.#releaseSelection(event))
     this.#panel.addEventListener('turbo:frame-load', () => this.#focusInput())
     this.#panel.addEventListener('turbo:frame-missing', (event) => this.#reload(event))
 
@@ -69,6 +71,13 @@ export default class extends Controller {
 
     const inputs = this.#panel?.querySelectorAll('input, select, textarea, [contenteditable]') ?? []
     Array.from(inputs).find((input) => input.tabIndex >= 0 && input.checkVisibility())?.focus()
+  }
+
+  // A saved row is about to be replaced, or removed. The new one selects itself again, under the id it has by then.
+  #releaseSelection({ detail: { fetchResponse } }) {
+    if (!fetchResponse.succeeded || !fetchResponse.contentType?.startsWith('text/vnd.turbo-stream.html')) return
+
+    this.application.getControllerForElementAndIdentifier(this.element, 'item-selector')?.removeFromSelected()
   }
 
   // The record or the user's access changed since the table loaded, so show the table as it is now.

@@ -603,7 +603,8 @@ module Avo
     def set_inline_edit_field
       @inline_edit_field = @resource.inline_editable_fields.find { |field| field.id.to_s == inline_edit_params[:field] }
 
-      head :not_found if @inline_edit_field.nil?
+      # With a body, because Turbo ignores an empty response and the page would never learn that its table is stale
+      render html: t("avo.not_authorized"), status: :not_found if @inline_edit_field.nil?
     end
 
     def render_inline_edit(status: :ok)
@@ -625,8 +626,7 @@ module Avo
       @view = Avo::ViewInquirer.new(:index)
       @resource = @resource.class.new(view: @view, user: _current_user, params: params).detect_fields
       @query = @resource.class.query_scope(index_params: {})
-      # By primary key, because a resource's own finder can ignore the query it is handed
-      record = @query.find_by(@resource.model_class.primary_key => @record.id)
+      record = find_in_index_query
       return turbo_stream.remove(row_id) if record.nil?
 
       safe_call :set_and_apply_scopes
@@ -643,6 +643,14 @@ module Avo
         row_selector_checked: inline_edit_params[:checked] == "true",
         inline_edit_focus: inline_edit_params[:field]
       ))
+    end
+
+    # By primary key, because a resource's own finder can ignore the query it is handed. Array and HTTP resources have no
+    # query to ask, only the page they were given.
+    def find_in_index_query
+      return @record unless @query.respond_to?(:where)
+
+      @query.where(@record.class.primary_key => [@record.id]).take
     end
 
     def update_success_message

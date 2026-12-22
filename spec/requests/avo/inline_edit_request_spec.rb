@@ -61,6 +61,21 @@ RSpec.describe "Inline edit on the Index table", type: :request do
       Avo::Resources::Project.restore_items_from_backup
     end
 
+    it "reads the record in a field's readonly and disabled blocks" do
+      create :project, name: "Locked"
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :text, readonly: -> { record.name == "Locked" }
+        field :country, as: :text, disabled: -> { record.name == "Apollo" }
+      end
+
+      get "/admin/resources/projects"
+
+      expect(pencils).to eq ["name"]
+      expect(pencils(Project.find_by(name: "Locked"))).to eq ["country"]
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
     it "gives none on a record the user may not update" do
       locked = create :project, name: "Locked"
       allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action).and_wrap_original do |original, action, **args|
@@ -167,6 +182,18 @@ RSpec.describe "Inline edit on the Index table", type: :request do
       expect(response.body).to include("New name")
     end
 
+    it "sends back the row of a record that comes from no database query" do
+      allow_any_instance_of(Avo::Resources::Movie).to receive(:inline_edit).and_return(true)
+      allow(Avo::Resources::Movie).to receive(:writable).and_return(true)
+      allow_any_instance_of(Avo::Resources::Movie).to receive(:writable).and_return(true)
+      allow_any_instance_of(Avo::Resources::Movie).to receive(:save_record).and_return(true)
+
+      save_cell :name, {movie: {name: "Renamed"}}, path: "/admin/resources/movies/1"
+
+      expect(page).to have_css("turbo-stream[action='replace'][target='avo/index/table_row_component_1']", visible: :all)
+      expect(response.body).to include("Renamed")
+    end
+
     it "removes the row when the resource's index query no longer returns the record" do
       allow(Avo::Resources::Project).to receive(:index_query).and_return(-> { query.where.not(stage: "Done") })
 
@@ -181,7 +208,7 @@ RSpec.describe "Inline edit on the Index table", type: :request do
 
       edit_cell :name
 
-      expect(page).to have_css("button[type='submit'][data-turbo-confirm]")
+      expect(page).to have_css("form[data-turbo-confirm]")
     end
 
     it "saves nothing, without an error, when the input sends nothing" do
