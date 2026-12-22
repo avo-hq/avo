@@ -13,11 +13,11 @@ class Avo::DiscreetInformation
   def items
     Array.wrap(resource.class.discreet_information).map do |item|
       if item == :timestamps
-        timestamps_item(item)
+        timestamps_item
       elsif item == :created_at
-        timestamp_item(item, key: :created_at)
+        timestamp_item(key: :created_at)
       elsif item == :updated_at
-        timestamp_item(item, key: :updated_at)
+        timestamp_item(key: :updated_at)
       elsif item == :id
         id_item
       else
@@ -36,7 +36,7 @@ class Avo::DiscreetInformation
     }
   end
 
-  def timestamps_item(item)
+  def timestamps_item
     as = :icon
     return if record.created_at.blank? && record.updated_at.blank?
 
@@ -58,7 +58,7 @@ class Avo::DiscreetInformation
     }
   end
 
-  def timestamp_item(item, key: nil)
+  def timestamp_item(key:)
     return if record[key].blank?
 
     time_format = "%Y-%m-%d %H:%M:%S"
