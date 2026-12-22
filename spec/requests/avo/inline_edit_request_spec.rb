@@ -118,6 +118,15 @@ RSpec.describe "Inline edit on the Index table", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "saves only the field being edited, whatever else the request sends" do
+      # Drops them as a host app does by default. The dummy app raises instead.
+      allow(ActionController::Parameters).to receive(:action_on_unpermitted_parameters).and_return(false)
+
+      save_cell :name, {project: {name: "Gemini", stage: "Done", users_required: 99}}
+
+      expect(project.reload).to have_attributes(name: "Gemini", stage: "Idea", users_required: 20)
+    end
+
     it "saves the value and sends back the row under the page's columns" do
       save_cell :stage, {project: {stage: "Done"}}, columns: ["Name", "Missing here", "Stage"], index: 3, checked: true
 

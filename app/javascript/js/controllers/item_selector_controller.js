@@ -40,7 +40,7 @@ export default class extends Controller {
 
     // A row sent back checked after an inline edit, which can have changed its id.
     const checkbox = this.element.querySelector('[data-item-select-all-target="itemCheckbox"]')
-    if (checkbox?.checked && this.stateHolderElement && !this.currentIds.includes(this.resourceId)) this.addToSelected()
+    if (checkbox?.defaultChecked && this.stateHolderElement && !this.currentIds.includes(this.resourceId)) this.addToSelected()
   }
 
   addToSelected() {

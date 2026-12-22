@@ -79,7 +79,7 @@
     @apply min-w-md;
   }
 
-  .field-wrapper__input a {
+  .field-wrapper__input a:not(.key-value__action-button) {
     @apply inline-block px-2 pb-2;
   }
 }
