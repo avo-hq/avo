@@ -6,7 +6,7 @@
     @field.get_html(:classes, view: @view, element: :wrapper),
     {
       density_padding_class => !@flush,
-      "inline-edit-cell": @inline_edit_path.present?
+      :"inline-edit-cell" => @inline_edit_path.present?
     }
   ),
   data: {
@@ -31,10 +31,10 @@
   <% end %>
   <% if @inline_edit_path.present? %>
     <%= button_tag type: :button,
-      class: "inline-edit-cell__trigger",
-      aria: {label: t("avo.edit_item", item: @field.name).upcase_first},
-      autofocus: @inline_edit_focus,
-      data: {action: "inline-edit#open", inline_edit_url_param: @inline_edit_path} do %>
+                   class: "inline-edit-cell__trigger",
+                   aria: {label: t("avo.edit_item", item: @field.name).upcase_first},
+                   autofocus: @inline_edit_focus,
+                   data: {action: "inline-edit#open", inline_edit_url_param: @inline_edit_path} do %>
       <%= helpers.svg "tabler/outline/pencil", class: "size-4" %>
     <% end %>
   <% end %>
