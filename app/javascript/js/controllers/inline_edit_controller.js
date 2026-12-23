@@ -22,6 +22,14 @@ function rememberSavedField(field) {
   events.forEach((name) => window.addEventListener(name, forget, { capture: true, passive: true, signal: userTookOver.signal }))
 }
 
+// The save's message is on the page being replaced. It can't wait in the session's flash instead, because a lazy frame that
+// loads at the same moment would use it up.
+function carryAlertsOver() {
+  document.addEventListener('turbo:before-render', ({ detail: { newBody } }) => {
+    newBody.querySelector('#alerts')?.append(...document.querySelectorAll('#alerts > .alert'))
+  }, { once: true })
+}
+
 // Sits on a table row, or on a Show field's value. The form it opens lives in the cell, so replacing the row after a save
 // closes it too.
 export default class extends Controller {
@@ -126,6 +134,7 @@ export default class extends Controller {
     Turbo.cache.clear()
     if (this.#showFieldId) {
       rememberSavedField({ id: this.#showFieldId, page: window.location.pathname, top: this.element.getBoundingClientRect().top })
+      carryAlertsOver()
     }
     this.application.getControllerForElementAndIdentifier(this.element, 'item-selector')?.removeFromSelected()
   }

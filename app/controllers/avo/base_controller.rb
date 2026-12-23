@@ -647,22 +647,17 @@ module Avo
     end
 
     def render_inline_edit_success
-      return render_inline_edit_show_success if inline_edit_params[:view] == "show"
-
       flash.now[:success] = update_success_message
+      page_stream = (inline_edit_params[:view] == "show") ? inline_edit_reload_stream : inline_edit_row_stream
 
-      render turbo_stream: [inline_edit_row_stream, turbo_stream.avo_flash_alerts]
+      render turbo_stream: [page_stream, turbo_stream.avo_flash_alerts]
     end
 
     # Loads the page again, because its title, its tabs and its computed fields can all depend on what was saved.
-    def render_inline_edit_show_success
-      flash[:success] = update_success_message
+    def inline_edit_reload_stream
+      return turbo_stream.avo_page_refresh if params[:id] == @record.to_param
 
-      render turbo_stream: if params[:id] == @record.to_param
-        turbo_stream.avo_page_refresh
-      else
-        turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
-      end
+      turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
     end
 
     # Rebuilds the row as the index does: found through the index query, which can select columns the edit page's record

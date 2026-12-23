@@ -342,6 +342,7 @@ RSpec.describe "Inline edit", type: :request do
 
       expect(project.reload.name).to eq "Gemini"
       expect(page).to have_css("turbo-stream[action='refresh'][method='replace'][scroll='preserve']:not([request-id])", visible: :all)
+      expect(page).to have_css("turbo-stream[target='alerts']", visible: :all)
     end
 
     it "goes to the record's new address when the edit changes its slug" do
