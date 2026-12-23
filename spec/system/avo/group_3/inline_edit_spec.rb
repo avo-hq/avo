@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # avo-hq/avo#1112
-RSpec.describe "Inline edit on the Index table", type: :system do
+RSpec.describe "Inline edit", type: :system do
   let!(:project) { create :project, name: "Apollo", stage: "Idea", country: "RO" }
 
   before { allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(true) }
@@ -122,5 +122,60 @@ RSpec.describe "Inline edit on the Index table", type: :system do
     expect(page).to have_no_css(".inline-edit-cell__trigger", visible: :all)
     expect(page).to have_no_css(".inline-edit")
     expect(cell(:name)).to have_text("Apollo")
+  end
+
+  # avo-hq/avo#3495
+  describe "on the Show page" do
+    def value(field) = find("[data-field-id='#{field}'] .inline-edit-cell")
+
+    def top(field)
+      page.evaluate_script("document.querySelector(`[data-field-id='#{field}'] .inline-edit-cell`).getBoundingClientRect().top")
+    end
+
+    # Scrolls once the editor is open, because hovering the field scrolls the page too.
+    def save_scrolled_to(field, scroll, typed)
+      value(field).hover.find(".inline-edit-cell__trigger").click
+      expect(page).to have_css(".inline-edit form :focus")
+      page.execute_script("window.scrollTo(0, #{scroll})")
+      top(field).tap { page.driver.browser.keyboard.type([:ctrl, "a"], typed, :enter) }
+    end
+
+    it "saves a value, updates the title, and keeps the field where it was" do
+      visit "/admin/resources/projects/#{project.to_param}"
+      before = save_scrolled_to(:name, 200, "Gemini")
+
+      expect(page).to have_css(".breadcrumbs", text: "Gemini")
+      expect(page).to have_text("Project was successfully updated")
+      expect(page).to have_css("[data-field-id='name'] .inline-edit-cell__trigger:focus")
+      expect(page.evaluate_script("window.scrollY")).to eq 200
+      expect(top(:name)).to be_within(1).of(before)
+    end
+
+    it "keeps a field in place that loads after the rest of the page" do
+      Avo::Resources::Project.with_temporary_items do
+        12.times { |i| field(:"line_#{i}", as: :text) { "Line" } }
+        tabs do
+          tab title: "Lazy", lazy_load: true do
+            panel do
+              card do
+                12.times { |i| field(:"more_#{i}", as: :text) { "More" } }
+                field :country, as: :text
+              end
+            end
+          end
+        end
+      end
+
+      visit "/admin/resources/projects/#{project.to_param}"
+      page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+      before = save_scrolled_to(:country, "document.body.scrollHeight", "FR")
+
+      expect(page).to have_css("[data-field-id='country'] .inline-edit-cell__trigger:focus")
+      expect(value(:country)).to have_text("FR")
+      expect(page.evaluate_script("window.scrollY")).to be > 0
+      expect(top(:country)).to be_within(1).of(before)
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
   end
 end

@@ -71,14 +71,11 @@ class Avo::Index::TableRowComponent < Avo::BaseComponent
   end
 
   def inline_editable_ids
-    @inline_editable_ids ||= inline_edit_allowed? ? @resource.inline_editable_fields.map(&:id) : []
+    @inline_editable_ids ||= inline_edit_allowed? ? @resource.inline_editable_ids : []
   end
 
   def inline_edit_allowed?
-    return false if !@resource.inline_edit? || @reflection.present? || @parent_record.present?
-    return false if @resource.view_type.to_sym != :table
-
-    [:edit, :update].all? { |action| @resource.authorization.authorize_action(action, raise_exception: false) }
+    @reflection.blank? && @parent_record.blank? && @resource.view_type.to_sym == :table
   end
 
   def default_tr_attributes

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # avo-hq/avo#1112
-RSpec.describe "Inline edit on the Index table", type: :request do
+RSpec.describe "Inline edit", type: :request do
   let(:admin_user) { create :user, roles: {admin: true} }
   let!(:project) { create :project, name: "Apollo", stage: "Idea", country: "RO", users_required: 20 }
   let(:page) { Capybara.string(response.body) }
@@ -251,6 +251,107 @@ RSpec.describe "Inline edit on the Index table", type: :request do
         edit_cell field
         expect(response).to have_http_status(:ok), "#{field} answered #{response.status}"
       end
+    end
+  end
+
+  # avo-hq/avo#3495
+  describe "on the Show page" do
+    let(:show_path) { "/admin/resources/projects/#{project.to_param}" }
+
+    def show_pencils
+      page.all("[data-field-id]:has(.inline-edit-cell__trigger)").map { |field| field["data-field-id"] }
+    end
+
+    it "gives a pencil to what the edit form can change, once inline editing is on" do
+      get show_path
+      expect(show_pencils).to include("user", "status", "name", "stage", "country", "description", "files", "meta")
+      expect(show_pencils).not_to include("id")
+
+      allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(nil)
+      get show_path
+      expect(Capybara.string(response.body)).to have_no_css(".inline-edit-cell__trigger")
+    end
+
+    it "leaves out read-only and opted-out fields, in a sidebar and a lazily loaded tab too" do
+      Avo::Resources::Project.with_temporary_items do
+        panel do
+          card { field :name, as: :text }
+          sidebar do
+            card do
+              field :country, as: :text
+              field :status, as: :text, inline_edit: false
+            end
+          end
+        end
+        tabs do
+          tab(title: "First") { panel { card { field :budget, as: :text, readonly: true } } }
+          tab(title: "Lazy", lazy_load: true) { panel { card { field :users_required, as: :number } } }
+        end
+      end
+
+      get show_path
+      expect(show_pencils).to eq ["name", "country"]
+
+      lazy_tab = page.find("turbo-frame[src*='tab_turbo_frame']", visible: :all)["src"]
+      get lazy_tab
+      expect(Capybara.string(response.body)).to have_css("[data-field-id='users_required'] .inline-edit-cell__trigger")
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
+    it "gives none to a user who may not update the record" do
+      allow_any_instance_of(Avo::Services::AuthorizationService).to receive(:authorize_action).and_wrap_original do |original, action, **args|
+        next false if action == :update
+
+        original.call(action, **args)
+      end
+
+      get show_path
+
+      expect(show_pencils).to be_empty
+    end
+
+    it "gives none in a has_one panel on another record's page" do
+      allow_any_instance_of(Avo::Resources::Post).to receive(:inline_edit).and_return(true)
+      create :post, name: "Shown inside", user: admin_user
+
+      get "/admin/resources/users/#{admin_user.to_param}/post/#{admin_user.reload.post.to_param}?turbo_frame=has_one_field_show_post&view=show"
+
+      expect(response.body).to include("Shown inside")
+      expect(page).to have_no_css(".inline-edit-cell__trigger")
+    end
+
+    it "gives none in a lazily loaded tab of a has_one panel" do
+      Avo::Resources::Post.with_temporary_items do
+        tabs { tab(title: "Lazy", lazy_load: true) { panel { card { field :name, as: :text } } } }
+      end
+      allow_any_instance_of(Avo::Resources::Post).to receive(:inline_edit).and_return(true)
+      create :post, name: "Shown inside", user: admin_user
+
+      get "/admin/resources/users/#{admin_user.to_param}/post/#{admin_user.reload.post.to_param}?turbo_frame=has_one_field_show_post&view=show"
+      get page.find("turbo-frame[src*='tab_turbo_frame']", visible: :all)["src"]
+
+      expect(response.body).to include("Shown inside")
+      expect(Capybara.string(response.body)).to have_no_css(".inline-edit-cell__trigger")
+    ensure
+      Avo::Resources::Post.restore_items_from_backup
+    end
+
+    it "answers a save by loading the page again" do
+      save_cell :name, {project: {name: "Gemini"}}, view: :show
+
+      expect(project.reload.name).to eq "Gemini"
+      expect(page).to have_css("turbo-stream[action='refresh'][method='replace'][scroll='preserve']:not([request-id])", visible: :all)
+    end
+
+    it "goes to the record's new address when the edit changes its slug" do
+      post_record = create :post, name: "Old name", user: admin_user
+
+      save_cell :name, {post: {name: "New name"}}, path: "/admin/resources/posts/#{post_record.to_param}", view: :show
+
+      stream = page.find("turbo-stream[action='redirect_to']", visible: :all)
+      expect(stream["url"]).to end_with("/admin/resources/posts/#{post_record.reload.to_param}")
+      expect(post_record.to_param).to include("new-name")
     end
   end
 end

@@ -20,6 +20,12 @@ module Avo
       turbo_stream_action_tag :turbo_reload
     end
 
+    # Unlike turbo-rails' own `refresh`, sends no request id: Turbo ignores a refresh that came from its own request.
+    # Always replaces, because a morph would empty the lazy frames that have loaded.
+    def avo_page_refresh
+      turbo_stream_action_tag :refresh, method: :replace, scroll: :preserve
+    end
+
     # An app can redefine turbo_power's helpers on this shared builder, which sent every action to "/" in #5098.
     # These write turbo_power's tags themselves, so its JS stream actions, which Avo bundles, still handle them.
     def avo_redirect_to(url, **attributes)

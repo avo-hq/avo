@@ -57,6 +57,7 @@ module Avo
       attr_accessor :reflection
       attr_accessor :user
       attr_accessor :record
+      attr_accessor :show_inline_edit_ids
 
       class_attribute :id, default: :id
       class_attribute :title # TODO: extract this to HasTitle concern
@@ -968,6 +969,14 @@ module Avo
           field.hydrate(record:)
           field.updatable && !field.is_readonly? && !field.computed && !field.is_a?(Avo::Fields::FrameBaseField)
         end
+      end
+
+      # The fields to put a pencil on, for a user who may change this record.
+      def inline_editable_ids
+        return [] if !inline_edit?
+        return [] unless [:edit, :update].all? { |action| authorization.authorize_action(action, raise_exception: false) }
+
+        inline_editable_fields.map(&:id)
       end
 
       def view_type

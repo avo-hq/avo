@@ -21,6 +21,7 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
   prop :label_for do |value|
     value&.to_sym
   end
+  prop :inline_edit_path
   prop :args, kind: :**, default: {}.freeze
 
   def after_initialize

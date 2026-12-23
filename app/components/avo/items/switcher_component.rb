@@ -75,7 +75,13 @@ class Avo::Items::SwitcherComponent < Avo::ResourceComponent
 
   def field_component
     final_item = item.dup.hydrate(resource: @resource, record: @resource.record || item.record, user: resource.user, view: view)
-    final_item.component_for_view(@view).new(field: final_item, resource: @resource, index: index, form: form, view: @view, turbo_frame_loading: :lazy, **@field_component_extra_args)
+    final_item.component_for_view(@view).new(field: final_item, resource: @resource, index: index, form: form, view: @view, turbo_frame_loading: :lazy, **inline_edit_args(final_item), **@field_component_extra_args)
+  end
+
+  def inline_edit_args(field)
+    return {} unless field.inline_edit && resource.show_inline_edit_ids&.include?(field.id)
+
+    {inline_edit_path: helpers.edit_resource_path(resource: resource, record: resource.record, inline_edit: {field: field.id, view: :show})}
   end
 
   def panel_component

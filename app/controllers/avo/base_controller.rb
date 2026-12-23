@@ -100,6 +100,9 @@ module Avo
         user: _current_user,
         params: params
       ).detect_fields
+      # A has_one panel shares this action, and stays out like the association tables do
+      in_association = controller_name == "associations" || params[:in_association]
+      @resource.show_inline_edit_ids = @resource.inline_editable_ids unless in_association
 
       set_actions
 
@@ -629,7 +632,7 @@ module Avo
     end
 
     def inline_edit_params
-      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :index, :checked, columns: []])[:inline_edit]
+      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :index, :checked, columns: []])[:inline_edit]
     end
 
     def set_inline_edit_field
@@ -644,9 +647,22 @@ module Avo
     end
 
     def render_inline_edit_success
+      return render_inline_edit_show_success if inline_edit_params[:view] == "show"
+
       flash.now[:success] = update_success_message
 
       render turbo_stream: [inline_edit_row_stream, turbo_stream.avo_flash_alerts]
+    end
+
+    # Loads the page again, because its title, its tabs and its computed fields can all depend on what was saved.
+    def render_inline_edit_show_success
+      flash[:success] = update_success_message
+
+      render turbo_stream: if params[:id] == @record.to_param
+        turbo_stream.avo_page_refresh
+      else
+        turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
+      end
     end
 
     # Rebuilds the row as the index does: found through the index query, which can select columns the edit page's record

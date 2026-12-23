@@ -41,7 +41,9 @@ class Avo::TabGroupComponent < Avo::BaseComponent
       record: resource.record,
       keep_query_params: true,
       active_tab_title: tab.title,
-      tab_turbo_frame: tab.turbo_frame_id(parent: group)
+      tab_turbo_frame: tab.turbo_frame_id(parent: group),
+      # The tab loads from the record's own address, which says nothing about the page around it
+      in_association: (true if helpers.controller_name == "associations" || params[:in_association])
     )
   end
 
