@@ -20,7 +20,7 @@
 
 /* A Show value has no cell around it, so this gives the editor one, without moving the value. */
 .inline-edit-cell--show {
-  @apply -mx-2 -my-1 px-2 min-h-10 w-[calc(100%+1rem)];
+  @apply -mx-2 -my-1 px-2 py-1 min-h-10 w-[calc(100%+1rem)];
 }
 
 /* A tall value, like rich text, would stretch the editor's controls with it. */
