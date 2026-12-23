@@ -22,6 +22,7 @@ export default class extends Controller {
   open({ params }) {
     // One row at a time.
     document.querySelectorAll('.inline-edit-form').forEach((form) => form.dispatchEvent(new CustomEvent('inline-edit-row:close')))
+    if (document.querySelector('.inline-edit-form')) return
 
     const frame = document.createElement('turbo-frame')
     frame.id = 'inline_edit'

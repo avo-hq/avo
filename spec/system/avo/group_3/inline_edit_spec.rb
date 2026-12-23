@@ -19,6 +19,15 @@ RSpec.describe "Inline edit", type: :system do
 
   def save = find(".inline-edit button[aria-label='Save']").click
 
+  def hold_saves
+    Queue.new.tap do |save_may_end|
+      allow_any_instance_of(Project).to receive(:save!).and_wrap_original do |save, *args|
+        save_may_end.pop
+        save.call(*args)
+      end
+    end
+  end
+
   it "saves with Enter and leaves the admin on the list, with the row checked as it was" do
     visit "/admin/resources/projects?page=1"
     find("tr[data-record-id='#{project.to_param}'] input[type='checkbox']").check
@@ -82,6 +91,23 @@ RSpec.describe "Inline edit", type: :system do
 
     expect(cell(:name)).to have_text("Mercury")
     expect(page).to have_no_css(".inline-edit")
+  end
+
+  it "keeps the form open while a save runs, so a refusal is seen" do
+    save_may_end = hold_saves
+    visit "/admin/resources/projects"
+    open_editor :name
+    page.driver.browser.keyboard.type([:ctrl, "a"], :backspace, :enter)
+    expect(page).to have_css(".inline-edit form[aria-busy]")
+    page.driver.browser.keyboard.type(:escape)
+    cell(:stage).hover.find(".inline-edit-cell__trigger").click
+    expect(page).to have_css(".inline-edit", count: 1)
+    save_may_end << true
+
+    expect(page).to have_css(".inline-edit .field-wrapper__error", text: "Name can't be blank")
+    page.driver.browser.keyboard.type(:escape)
+    expect(page).to have_no_css(".inline-edit")
+    expect(cell(:name)).to have_text("Apollo")
   end
 
   it "edits one cell at a time, and a click inside the editor does not open the record" do
@@ -187,15 +213,13 @@ RSpec.describe "Inline edit", type: :system do
     end
 
     it "keeps the form open while a save runs, so a refusal is seen" do
-      save_may_end = Queue.new
-      allow_any_instance_of(Project).to receive(:save!).and_wrap_original do |save, *args|
-        save_may_end.pop
-        save.call(*args)
-      end
+      save_may_end = hold_saves
       open_row :name
       type([:ctrl, "a"], :backspace, :enter)
       expect(page).to have_css(".inline-edit-form form[aria-busy]")
       type(:escape)
+      row(:country).hover.find(".inline-edit-cell__trigger").click
+      expect(page).to have_css(".inline-edit-form", count: 1)
       save_may_end << true
 
       expect(page).to have_css(".inline-edit-form .field-wrapper__error", text: "Name can't be blank")

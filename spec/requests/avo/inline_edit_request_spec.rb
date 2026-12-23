@@ -352,7 +352,7 @@ RSpec.describe "Inline edit", type: :request do
         end
       end
 
-      save_cell :name, {project: {name: "<b>Gemini"}}, view: :show, copy: 2, stacked: true
+      save_cell :name, {project: {name: "<b>Gemini"}}, view: :show, copy: 2, copies: 3, stacked: true
 
       expect(project.reload.name).to eq "<b>Gemini"
       expect(saved_row(0, "not").text).to include("Full", "<b>Gemini")
@@ -373,7 +373,7 @@ RSpec.describe "Inline edit", type: :request do
         panel { card { field :name, as: :text } }
       end
 
-      save_cell :name, {project: {name: "Gemini"}}, view: :show, copy: 1
+      save_cell :name, {project: {name: "Gemini"}}, view: :show, copy: 1, copies: 2
 
       expect(response.body).not_to include("SECRET")
       expect(saved_row(1, "not").text).to include("Gemini")
@@ -386,7 +386,7 @@ RSpec.describe "Inline edit", type: :request do
         field :name, as: :text, visible: -> { resource.view.form? || resource.record.name != "Hidden" }
       end
 
-      save_cell :name, {project: {name: "Hidden"}}, view: :show, copy: 0
+      save_cell :name, {project: {name: "Hidden"}}, view: :show, copy: 0, copies: 1
 
       expect(page).to have_css("turbo-stream[action='remove'][targets*='name']", visible: :all)
     ensure
@@ -399,9 +399,23 @@ RSpec.describe "Inline edit", type: :request do
       allow_any_instance_of(Avo::Resources::Movie).to receive(:writable).and_return(true)
       allow_any_instance_of(Avo::Resources::Movie).to receive(:save_record).and_return(true)
 
-      save_cell :name, {movie: {name: "Renamed"}}, path: "/admin/resources/movies/1", view: :show, copy: 0
+      save_cell :name, {movie: {name: "Renamed"}}, path: "/admin/resources/movies/1", view: :show, copy: 0, copies: 1
 
       expect(saved_row(0, "not").text).to include("Renamed")
+    end
+
+    it "loads the page again when the save changes how many times the field is declared" do
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :badge if record&.name == "Gemini"
+        field :name, as: :text
+      end
+
+      save_cell :name, {project: {name: "Gemini"}}, view: :show, copy: 0, copies: 1
+
+      stream = page.find("turbo-stream[action='redirect_to']", visible: :all)
+      expect(stream["url"]).to end_with("/admin/resources/projects/#{project.to_param}")
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
     end
 
     it "goes to the record's new address when the edit changes its slug" do
