@@ -39,6 +39,12 @@ RSpec.describe "Searchable filters", type: :request do
     expect(response.parsed_body).to eq([author_choice])
   end
 
+  it "has no dynamic filter options without a gem that provides them" do
+    get "/admin/resources/posts/filter_options/user", params: {q: "ana", dynamic: true}
+
+    expect(response).to have_http_status(:not_found)
+  end
+
   it "refuses whoever may not open the index" do
     deny :index
 
