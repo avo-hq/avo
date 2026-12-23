@@ -7,7 +7,6 @@ import { Controller } from '@hotwired/stimulus'
 // controller moves the header down as the page scrolls.
 export default class extends Controller {
   connect() {
-    this.requestUpdate = this.requestUpdate.bind(this)
     this.update = this.update.bind(this)
     this.table = this.element.querySelector('table')
     this.header = this.table.tHead
@@ -18,23 +17,14 @@ export default class extends Controller {
     this.element.classList.toggle('sticky-table--native', this.native)
 
     // The body's size stands in for anything above the table that grows and pushes it down without a scroll.
-    this.resizeObserver = new ResizeObserver(this.requestUpdate)
-    this.resizeObserver.observe(this.bar)
-    this.resizeObserver.observe(this.header)
-    this.resizeObserver.observe(document.body)
-    window.addEventListener('scroll', this.requestUpdate, { passive: true })
-    this.update()
+    this.resizeObserver = new ResizeObserver(this.update)
+    ;[this.bar, this.header, document.body].forEach((element) => this.resizeObserver.observe(element))
+    window.addEventListener('scroll', this.update, { passive: true })
   }
 
   disconnect() {
-    cancelAnimationFrame(this.frame)
     this.resizeObserver.disconnect()
-    window.removeEventListener('scroll', this.requestUpdate)
-  }
-
-  requestUpdate() {
-    cancelAnimationFrame(this.frame)
-    this.frame = requestAnimationFrame(this.update)
+    window.removeEventListener('scroll', this.update)
   }
 
   update() {
@@ -52,14 +42,13 @@ export default class extends Controller {
     this.element.style.setProperty('--sticky-table-header-height', `${headerHeight}px`)
     this.element.classList.toggle('sticky-table--pinned', top < offset)
 
-    if (!this.native) {
-      const scroller = this.table.parentElement
-      // The widths are rounded, so a table that fits can measure 1px wider.
-      const fits = this.table.offsetWidth + 2 * inset <= scroller.clientWidth + 1
-      this.element.classList.toggle('sticky-table--fits', fits)
+    if (this.native) return
 
-      const room = bottom - top - headerHeight
-      this.header.style.setProperty('--sticky-table-shift', `${Math.min(Math.max(offset - top, 0), room)}px`)
-    }
+    const scroller = this.table.parentElement
+    const fits = scroller.scrollWidth <= scroller.clientWidth
+    const shift = fits ? 0 : Math.min(Math.max(offset - top, 0), bottom - top - headerHeight)
+
+    this.element.classList.toggle('sticky-table--fits', fits)
+    this.element.style.setProperty('--sticky-table-shift', `${shift}px`)
   }
 }

@@ -103,6 +103,8 @@ table[role="grid"] {
   .sticky-table thead th {
     /* The rows passing underneath would show through round corners. The frame below draws those. */
     @apply relative bg-secondary rounded-none!;
+    /* Set only when the controller moves the header. On the cells, because Safari does not move a relative thead. */
+    @apply top-(--sticky-table-shift) z-15;
   }
 
   .sticky-table--native .sticky-table__scroller {
@@ -116,11 +118,6 @@ table[role="grid"] {
   .sticky-table:is(.sticky-table--native, .sticky-table--fits) thead {
     /* Above the rows' controls (z-10), below the toolbar whose menus open over the table (z-20). */
     @apply sticky top-(--sticky-table-offset) z-15;
-  }
-
-  /* On the cells, because Safari does not move a relatively positioned thead. */
-  .sticky-table:not(.sticky-table--native, .sticky-table--fits) thead th {
-    @apply top-(--sticky-table-shift) z-15;
   }
 
   /* Draws the card's top edge at rest and while pinned, so nothing switches at the pin point. The outline starts where
@@ -162,26 +159,19 @@ table[role="grid"] {
     height: var(--radius-card-wrapper);
   }
 
-  /* The shadow leans into the round corner only. Spread evenly, it leaves a seam between columns.
-     The clip starts 1px up, or it cuts the line on a zoomed page. */
   .sticky-table thead th:first-child::after {
     @apply border-s rounded-ss-card-wrapper;
-    box-shadow: calc(var(--sticky-table-start) * 4px) -2px var(--color-secondary);
-    clip-path: inset(-1px 0 0);
   }
 
   .sticky-table thead th:last-child::after {
     @apply border-e rounded-se-card-wrapper;
-    box-shadow: calc(var(--sticky-table-start) * -4px) -2px var(--color-secondary);
-    clip-path: inset(-1px 0 0);
   }
 
-  .sticky-table {
-    --sticky-table-start: -1;
-
-    &:dir(rtl) {
-      --sticky-table-start: 1;
-    }
+  /* The shadow fills what the round corners cut off, high up so no hairline shows below them.
+     The clip starts 1px up, or it cuts the line on a zoomed page. */
+  .sticky-table thead th:is(:first-child, :last-child)::after {
+    box-shadow: 0 -6px 0 4px var(--color-secondary);
+    clip-path: inset(-1px 0 0);
   }
 }
 
