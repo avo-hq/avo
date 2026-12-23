@@ -18,19 +18,9 @@
   }
 }
 
-/* A Show value has no cell around it, so this gives the editor one, without moving the value. */
-.inline-edit-cell--show {
-  @apply -mx-2 -my-1 px-2 py-1 min-h-10 w-[calc(100%+1rem)];
-}
-
-/* A tall value, like rich text, would stretch the editor's controls with it. */
-.inline-edit-cell--show .inline-edit {
-  --inline-edit-height: 2.5rem !important;
-}
-
 /* Lies exactly over its cell, whose height the controller hands down, so the cell itself seems to become the input. */
 .inline-edit {
-  @apply fixed z-50 max-w-[calc(100vw-1rem)] max-h-[min(calc(100dvh-1rem),40rem)] overflow-y-auto rounded-md bg-primary text-start whitespace-normal leading-normal shadow-md cursor-default;
+  @apply fixed z-50 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-md bg-primary text-start whitespace-normal leading-normal shadow-md cursor-default;
   min-height: var(--inline-edit-height);
   outline: var(--focus-outline);
   outline-offset: -1px;
@@ -87,9 +77,8 @@
   }
 }
 
-/* Sticky, so they stay in reach of a long text. */
 .inline-edit__controls {
-  @apply sticky top-0 flex items-center gap-0.5 pe-1.5;
+  @apply flex items-center gap-0.5 pe-1.5;
   height: var(--inline-edit-height);
 }
 
@@ -114,4 +103,40 @@
 /* No width of its own, so a long message wraps instead of widening the panel. */
 .inline-edit__errors {
   @apply col-span-2 w-0 min-w-full px-2 pb-2 text-xs text-danger-content;
+}
+
+/* On the Show page the form takes the place of the field's row, so it looks as it does on the edit page. */
+.inline-edit-form {
+  @apply block w-full;
+}
+
+.inline-edit-form__form {
+  @apply relative pe-16;
+}
+
+.inline-edit-form__controls {
+  @apply absolute top-1 end-4 flex items-center gap-0.5 h-10;
+}
+
+.inline-edit-form__errors {
+  @apply px-4 pb-3 text-xs text-danger-content;
+}
+
+/* A stacked label leaves the end of its line free for the controls, so the input keeps the full width. */
+.inline-edit-form__form:is(.all-fields-stacked *, :has(> .field-wrapper--stacked)) {
+  @apply pe-0;
+
+  .inline-edit-form__controls {
+    @apply top-1.5 h-6;
+  }
+}
+
+.inline-edit-form__form {
+  @variant max-md {
+    @apply pe-0;
+
+    .inline-edit-form__controls {
+      @apply top-1.5 h-6;
+    }
+  }
 }

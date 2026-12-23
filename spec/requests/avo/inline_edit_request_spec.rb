@@ -337,12 +337,45 @@ RSpec.describe "Inline edit", type: :request do
       Avo::Resources::Post.restore_items_from_backup
     end
 
-    it "answers a save by loading the page again" do
-      save_cell :name, {project: {name: "Gemini"}}, view: :show
+    it "opens the whole field, label included, stacked as its row is" do
+      edit_cell :name, view: :show
+      expect(page).to have_css("turbo-frame#inline_edit .field-wrapper:not(.field-wrapper--stacked) .field-wrapper__label", text: "Name")
 
-      expect(project.reload.name).to eq "Gemini"
-      expect(page).to have_css("turbo-stream[action='refresh'][method='replace'][scroll='preserve']:not([request-id])", visible: :all)
+      edit_cell :name, view: :show, stacked: true
+      expect(Capybara.string(response.body)).to have_css("turbo-frame#inline_edit .field-wrapper--stacked")
+    end
+
+    it "answers a save with each of the field's rows as its place draws it, and the record's new title" do
+      Avo::Resources::Project.with_temporary_items do
+        panel do
+          card { field :name, as: :text }
+          sidebar { card { field :name, as: :badge } }
+        end
+      end
+
+      save_cell :name, {project: {name: "<b>Gemini</b>"}}, view: :show, type: :badge, stacked: true
+
+      expect(project.reload.name).to eq "<b>Gemini</b>"
+      streams = Nokogiri::HTML.fragment(response.body)
+      main = streams.at_css("turbo-stream[targets*='text'][targets*=':not'] .inline-edit-row:not(.field-wrapper--stacked)")
+      sidebar = streams.at_css("turbo-stream[targets*='badge'][targets*=':is'] .inline-edit-row.field-wrapper--stacked")
+      expect([main, sidebar].map(&:text)).to all(include("<b>Gemini</b>"))
+      expect(streams.css("[autofocus]")).to eq sidebar.css("[autofocus]")
+      expect(sidebar.css("[autofocus]").size).to eq 1
+      expect(streams.at_css("turbo-stream[targets*='inline-edit-title']").text.strip).to eq "<b>Gemini</b>"
       expect(page).to have_css("turbo-stream[target='alerts']", visible: :all)
+    end
+
+    it "removes the row when the save hides the field" do
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :text, visible: -> { resource.view.form? || resource.record.name != "Hidden" }
+      end
+
+      save_cell :name, {project: {name: "Hidden"}}, view: :show
+
+      expect(page).to have_css("turbo-stream[action='remove'][targets*='name']", visible: :all)
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
     end
 
     it "goes to the record's new address when the edit changes its slug" do

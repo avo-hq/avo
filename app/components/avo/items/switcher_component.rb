@@ -81,7 +81,12 @@ class Avo::Items::SwitcherComponent < Avo::ResourceComponent
   def inline_edit_args(field)
     return {} unless field.inline_edit && resource.show_inline_edit_ids&.include?(field.id)
 
-    {inline_edit_path: helpers.edit_resource_path(resource: resource, record: resource.record, inline_edit: {field: field.id, view: :show})}
+    # The form is drawn on its own, so it needs the layout this row gets from its container
+    params = {field: field.id, view: :show, type: field.type, stacked: @field_component_extra_args[:stacked]}.compact
+    {inline_edit: {
+      path: helpers.edit_resource_path(resource: resource, record: resource.record, inline_edit: params),
+      autofocus: field.id == resource.inline_edit_focus
+    }}
   end
 
   def panel_component

@@ -14,7 +14,7 @@ execution: code
 
 - **Objective:** An admin fixes one value on a record's page where they read it, and is still at the same place on that
   page afterwards.
-- **Means:** The Index pencil and editor, attached to a Show field's value (KTD1).
+- **Means:** The Index pencil. On Show it swaps the field's row for its edit form, and a save swaps it back (KTD1, KTD3).
 - **Authority:** Requirements win on behavior, KTDs on mechanism.
 - **Stop when:** a save would have to skip a policy, a validation or a field's save rules.
 - **Execution:** one PR on avo-hq/avo, plus one docs PR on avo-hq/docs.avohq.io.
@@ -24,8 +24,8 @@ execution: code
 
 ### Summary
 
-A resource with `inline_edit` on gets the pencil on its Show page too. It opens the field's edit input over the value.
-After a save, the page shows the new value everywhere, at the same scroll position.
+A resource with `inline_edit` on gets the pencil on its Show page too. The field's row turns into its edit
+form, and a save turns it back into the row with the new value. The page never reloads.
 
 ### Problem Frame
 
@@ -38,6 +38,8 @@ since avo-hq/avo#5243, which is unreleased, so the same switch can cover both pa
   panel changes by surprise)
 - **The Index interaction, unchanged.** Governs R3, R4. (session-settled: user-directed - chosen over double-click and an
   edit mode; the pencil follows the value and the copy icon, and names its field in a tooltip)
+- **The whole row is replaced, not covered.** Governs R4, R6. (session-settled: user-directed - chosen over the Index panel
+  on top of the value and a page reload after the save)
 - **Any field the user could change on the edit page.** Governs R2. (session-settled: user-directed - chosen over a fixed
   list of types)
 - **Saves behave as the edit page's do.** Governs R5. (session-settled: user-approved - chosen over rules of its own)
@@ -54,12 +56,12 @@ since avo-hq/avo#5243, which is unreleased, so the same switch can cover both pa
 - R4. The check or Enter saves. The x or Esc cancels. One field is open at a time.
 - R5. A save follows the edit page's policies, validations, field save rules and `confirm_on_save`. A refused save keeps
   the input open with what was typed and the errors.
-- R6. After a save everything on the page that depends on the record is current, the title included, and the field is
-  where it was on the screen, with the focus back on its pencil.
+- R6. A save puts back every row the field has on the page, and updates the title, with the focus on the pencil. Other
+  fields that are computed from it wait for the next page load.
 
 ### Acceptance Examples
 
-- AE1. Covers R6. Renaming a project from a scrolled page updates the page title and does not move the field.
+- AE1. Covers R6. Renaming a project updates its row and the page title, without a page load.
 - AE2. Covers R6. An edit that changes the record's slug lands on the record's new address.
 - AE3. Covers R2. A has_one panel on the page has no pencils, while the record's own fields do.
 
@@ -80,23 +82,17 @@ since avo-hq/avo#5243, which is unreleased, so the same switch can cover both pa
   renders, and `SwitcherComponent`, which draws every Show field at any depth, passes the URL on. Associations share the
   `show` action, so it skips them. A lazy tab in a has_one panel loads from the record's own address, so its URL carries
   `in_association`. Previews and action modals never go through it.
-- KTD3. **A saved edit refreshes the page, without morphing.** A Turbo page refresh with `scroll="preserve"` keeps every
-  dependent part right without knowing it. Morphing would empty loaded lazy frames and undo what Stimulus drew.
-  The stream names `method="replace"`, because a host's meta tag can turn morphing on, and carries no request id, because
-  Turbo drops a refresh it takes for its own echo.
-- KTD4. **The pencil restores its own place.** Lazy frames reload, so the page can briefly be too short for the kept
-  scroll. The controller holds the page's height, remembers the saved field and its position, and moves the page by the
-  difference when that field connects again and after each frame load, until the user scrolls, clicks or types. It also
-  clears Turbo's page cache, which a stream response does not, so Back never shows the old value. When the user has gone to another page before the
-  save ends, the reload is dropped. A tab that loads on a click is loaded again.
-- KTD5. **A changed slug is a redirect** to the record's new path with `replace`, since a refresh would ask for the old
-  one.
+- KTD3. **The form is a Turbo frame placed after the hidden row.** Cancel removes the frame and shows the row, with no
+  request. A save answers with streams that replace the field's rows. A field can be on the page as two types, or stacked
+  in a sidebar, so each type and place gets its own stream.
+- KTD4. **Leaving the page drops the answer to a slow save**, so it never touches another record's page. The save itself
+  still happens. The page and Turbo's cache are not kept, so Back never shows the old value.
+- KTD5. **A changed slug is a redirect** to the record's new path with `replace`, since every link on the page names the
+  old one.
 
 ### Risks
 
-- The editor is `position: fixed`. A Show ancestor with a transform or containment would misplace it, so look at it in a
-  panel, a sidebar and a tab.
-- Tall values (trix, key_value) must not stretch the editor's controls.
+- The controls must sit well beside a one-line input, a tall one, and a stacked label.
 
 ## Implementation Units
 
@@ -111,22 +107,22 @@ since avo-hq/avo#5243, which is unreleased, so the same switch can cover both pa
 - **Test scenarios:** off by default, none. On, editable fields have it, and ID, read-only and opted-out ones do not. None
   for a user who may not update. A field in a lazily loaded tab has it. AE3.
 
-### U2. Save and refresh
+### U2. Save and put the row back
 
 - **Goal:** R5 and R6 on the server.
 - **Requirements:** R5, R6. KTD1, KTD3, KTD5. **Dependencies:** U1.
-- **Files:** `app/controllers/avo/base_controller.rb`, `lib/avo/turbo_stream_actions_helper.rb`,
+- **Files:** `app/controllers/avo/base_controller.rb`, `app/views/avo/base/inline_edit.html.erb`,
   `spec/requests/avo/inline_edit_request_spec.rb`
-- **Test scenarios:** a save answers with a refresh. AE2. Refused saves are already covered by the shared path.
+- **Test scenarios:** a save answers with each of the field's rows and the title. AE2. Refused saves are already covered by the shared path.
 
 ### U3. Browser behavior and look
 
-- **Goal:** the editor fits a Show value, and the page stays put.
+- **Goal:** the form looks as on the edit page.
 - **Requirements:** R3, R4, R6. KTD4. **Dependencies:** U1, U2.
-- **Files:** `app/javascript/js/controllers/inline_edit_controller.js`,
+- **Files:** `app/javascript/js/controllers/inline_edit_row_controller.js`,
   `app/assets/stylesheets/css/components/inline_edit.css`, `spec/system/avo/group_3/inline_edit_spec.rb`
-- **Test scenarios:** AE1, with the focus back on the pencil and the success message shown. A field in a lazily loaded tab
-  stays where it was.
+- **Test scenarios:** AE1, with the focus back on the pencil and the success message shown. Cancel, a refused save, and
+  leaving the page mid-edit or mid-save.
 
 ### U4. Docs and skills
 

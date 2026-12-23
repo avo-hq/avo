@@ -632,7 +632,7 @@ module Avo
     end
 
     def inline_edit_params
-      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :index, :checked, columns: []])[:inline_edit]
+      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :type, :stacked, :index, :checked, columns: []])[:inline_edit]
     end
 
     def set_inline_edit_field
@@ -647,17 +647,44 @@ module Avo
     end
 
     def render_inline_edit_success
-      flash.now[:success] = update_success_message
-      page_stream = (inline_edit_params[:view] == "show") ? inline_edit_reload_stream : inline_edit_row_stream
+      on_show = inline_edit_params[:view] == "show"
 
-      render turbo_stream: [page_stream, turbo_stream.avo_flash_alerts]
+      # The page's address and every link on it name a record that is not there anymore
+      if on_show && params[:id] != @record.to_param
+        flash[:success] = update_success_message
+        return render turbo_stream: turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
+      end
+
+      flash.now[:success] = update_success_message
+      page_streams = on_show ? inline_edit_show_streams : [inline_edit_row_stream]
+
+      render turbo_stream: [*page_streams, turbo_stream.avo_flash_alerts]
     end
 
-    # Loads the page again, because its title, its tabs and its computed fields can all depend on what was saved.
-    def inline_edit_reload_stream
-      return turbo_stream.avo_page_refresh if params[:id] == @record.to_param
+    # Updates every row the field has on the page, and the title, which can come from the field. A field's own `visible`
+    # block can hide it after the save, which leaves no row to put back.
+    def inline_edit_show_streams
+      resource = @resource.class.new(record: @record, view: Avo::ViewInquirer.new(:show), user: _current_user, params:).detect_fields
+      resource.show_inline_edit_ids = resource.inline_editable_ids
+      fields = resource.get_fields.select { |field| field.id == @inline_edit_field.id }.uniq(&:type)
+      row = ".inline-edit-row[data-field-id='#{@inline_edit_field.id}']"
 
-      turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
+      [
+        turbo_stream.update_all("[data-inline-edit-title], .breadcrumb-element:nth-last-child(3) .breadcrumb-element__text", html: ERB::Util.html_escape(resource.record_title)),
+        *(fields.empty? ? turbo_stream.remove_all(row) : fields.flat_map { |field| inline_edit_show_row_streams(resource, field, row) })
+      ]
+    end
+
+    # One field can be a text in the main card and an avatar in the sidebar, which stacks its rows.
+    def inline_edit_show_row_streams(resource, field, row)
+      {":not(.resource-sidebar-component *)" => {}, ":is(.resource-sidebar-component *)" => {stacked: true}}.map do |place, layout|
+        edited = inline_edit_params[:type] == field.type && inline_edit_params[:stacked].present? == layout.any?
+        resource.inline_edit_focus = (field.id if edited)
+
+        turbo_stream.replace_all("#{row}[data-field-type='#{field.type}']#{place}", render_to_string(Avo::Items::SwitcherComponent.new(
+          resource:, view: resource.view, item: field, index: 0, field_component_extra_args: layout
+        ), layout: false))
+      end
     end
 
     # Rebuilds the row as the index does: found through the index query, which can select columns the edit page's record

@@ -58,6 +58,7 @@ module Avo
       attr_accessor :user
       attr_accessor :record
       attr_accessor :show_inline_edit_ids
+      attr_accessor :inline_edit_focus
 
       class_attribute :id, default: :id
       class_attribute :title # TODO: extract this to HasTitle concern

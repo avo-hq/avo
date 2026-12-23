@@ -31,9 +31,7 @@
     data: content_data do %>
     <%= tag.div class: "field-wrapper__content-wrapper" do %>
       <% if on_show? %>
-        <%= content_tag :div,
-          class: class_names("flex flex-row items-center group gap-x-1 group/clipboard w-full", "inline-edit-cell inline-edit-cell--show": @inline_edit_path),
-          data: ({controller: "inline-edit"} if @inline_edit_path) do %>
+        <div class="flex flex-row items-center group gap-x-1 group/clipboard w-full">
           <%= value_tooltip_anchor(block: block_tooltip_anchor?) do %>
             <% if render_dash? %>
               —
@@ -48,10 +46,10 @@
           <% if @field.copyable %>
             <%= render Avo::ClipboardComponent.new(value: @field.value) %>
           <% end %>
-          <% if @inline_edit_path %>
-            <%= render Avo::InlineEditTriggerComponent.new(field: @field, path: @inline_edit_path) %>
+          <% if @inline_edit %>
+            <%= render Avo::InlineEditTriggerComponent.new(field: @field, controller: "inline-edit-row", **@inline_edit) %>
           <% end %>
-        <% end %>
+        </div>
       <% elsif on_edit? %>
         <%= content_tag :div, class: "field-wrapper__input", **tooltip_attributes(tooltip) do %>
           <%= content %>

@@ -21,7 +21,7 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
   prop :label_for do |value|
     value&.to_sym
   end
-  prop :inline_edit_path
+  prop :inline_edit
   prop :args, kind: :**, default: {}.freeze
 
   def after_initialize
@@ -38,6 +38,7 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
       {
         "field-wrapper--stacked": stacked?,
         "field-wrapper--full-width": full_width?,
+        "inline-edit-row inline-edit-cell": @inline_edit,
         "field-wrapper--density-#{@density}": @density && @density != :default,
       })
   end
@@ -140,6 +141,7 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
       add_stimulus_attributes_for(@action, attributes)
     end
 
+    add_controller(attributes, "inline-edit-row") if @inline_edit
     add_resizable_editor_attributes(attributes) if @view.form? && @field.resizable_editor?
 
     attributes[:action_target] = "requiredField" if required_on_action_form?
@@ -191,14 +193,18 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
 
   private
 
-  def add_resizable_editor_attributes(attributes)
+  def add_controller(attributes, name)
     controllers = [
       attributes.delete(:controller),
       attributes.delete("controller"),
-      "resizable-editor"
+      name
     ].compact_blank.flat_map { |value| value.to_s.split }.uniq
 
     attributes[:controller] = controllers.join(" ")
+  end
+
+  def add_resizable_editor_attributes(attributes)
+    add_controller(attributes, "resizable-editor")
     attributes[:resizable_editor_target_selector_value] = @field.resizable_editor_target_selector
     attributes[:resizable_editor_storage_key_value] = resizable_editor_storage_key
   end

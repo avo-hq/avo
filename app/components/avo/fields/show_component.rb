@@ -11,9 +11,9 @@ class Avo::Fields::ShowComponent < Avo::BaseComponent
   attr_reader :view
   attr_reader :full_width
   attr_reader :density
-  attr_reader :inline_edit_path
+  attr_reader :inline_edit
 
-  def initialize(field: nil, resource: nil, index: 0, form: nil, stacked: nil, full_width: nil, density: :default, inline_edit_path: nil, **kwargs)
+  def initialize(field: nil, resource: nil, index: 0, form: nil, stacked: nil, full_width: nil, density: :default, inline_edit: nil, **kwargs)
     @field = field
     @index = index
     @resource = resource
@@ -22,7 +22,7 @@ class Avo::Fields::ShowComponent < Avo::BaseComponent
     @view = Avo::ViewInquirer.new("show")
     @full_width = full_width
     @density = density
-    @inline_edit_path = inline_edit_path
+    @inline_edit = inline_edit
   end
 
   def wrapper_data
@@ -57,7 +57,7 @@ class Avo::Fields::ShowComponent < Avo::BaseComponent
       full_width: full_width,
       density: density,
       view: view,
-      inline_edit_path: inline_edit_path
+      inline_edit: inline_edit
     }
   end
 

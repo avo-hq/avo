@@ -1,11 +1,9 @@
 import { Controller } from '@hotwired/stimulus'
 import { Turbo } from '@hotwired/turbo-rails'
-import { followSave, isSavedField, returnToField } from '../helpers/inline_edit_show_reload'
 
 const VIEWPORT_MARGIN = 8
 
-// Sits on a table row, or on a Show field's value. The form it opens lives in the cell, so replacing the row after a
-// save closes it too.
+// Sits on a table row. The form it opens lives in the cell, so replacing the row after a save closes it too.
 export default class extends Controller {
   static values = { columns: Array }
 
@@ -13,15 +11,7 @@ export default class extends Controller {
 
   #trigger = null
 
-  connect() {
-    if (!this.#onShow || !isSavedField(this.element)) return
-
-    returnToField(this.element, { focus: true })
-    window.addEventListener('turbo:frame-load', this.#stayInPlace)
-  }
-
   disconnect() {
-    window.removeEventListener('turbo:frame-load', this.#stayInPlace)
     this.#remove()
   }
 
@@ -35,11 +25,7 @@ export default class extends Controller {
     this.#panel.dataset.turboTemporary = ''
     this.#panel.addEventListener('inline-edit:close', () => this.#remove())
     this.#panel.addEventListener('keydown', (event) => this.#closeOnEscape(event))
-    if (this.#onShow) {
-      this.#panel.addEventListener('turbo:submit-start', () => followSave(this.element))
-    } else {
-      this.#panel.addEventListener('turbo:before-fetch-response', (event) => this.#releaseRow(event))
-    }
+    this.#panel.addEventListener('turbo:before-fetch-response', (event) => this.#releaseSelection(event))
     this.#panel.addEventListener('turbo:frame-load', () => this.#focusInput())
     this.#panel.addEventListener('turbo:frame-missing', (event) => this.#reload(event))
 
@@ -87,14 +73,8 @@ export default class extends Controller {
     Array.from(inputs).find((input) => input.tabIndex >= 0 && input.checkVisibility())?.focus()
   }
 
-  get #onShow() {
-    return this.element.matches('.inline-edit-cell--show')
-  }
-
-  #stayInPlace = () => returnToField(this.element)
-
   // A saved row is about to be replaced, or removed. The new one selects itself again, under the id it has by then.
-  #releaseRow({ detail: { fetchResponse } }) {
+  #releaseSelection({ detail: { fetchResponse } }) {
     if (!fetchResponse.succeeded || !fetchResponse.contentType?.startsWith('text/vnd.turbo-stream.html')) return
 
     this.application.getControllerForElementAndIdentifier(this.element, 'item-selector')?.removeFromSelected()
