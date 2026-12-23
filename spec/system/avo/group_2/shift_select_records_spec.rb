@@ -75,6 +75,12 @@ RSpec.describe "ShiftSelectRecords", type: :system do
 
       expect(checked_row_indexes).to eq (0..71).to_a
       expect(long_range - short_range).to be < 25
+
+      # Checking a box without its events would leave the rows and the actions unaware of the selection.
+      expect(page).to have_css "tr.selected-row", count: 72
+      action = find("a[data-actions-picker-target='resourceAction']", match: :first, visible: false)
+      action_ids = URI.decode_www_form(URI(action[:href]).query).to_h["fields[avo_resource_ids]"].split(",")
+      expect(action_ids).to match_array fishes.map { |fish| fish.id.to_s }
     end
   end
 

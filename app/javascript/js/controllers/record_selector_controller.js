@@ -66,7 +66,8 @@ export default class extends Controller {
     theRange.forEach((index) => {
       const checkbox = this.#checkboxAt(index)
 
-      if (checkbox.checked !== state) {
+      // click() leaves a disabled checkbox alone; setting checked would not.
+      if (checkbox.checked !== state && !checkbox.disabled) {
         checkbox.checked = state
         checkbox.dispatchEvent(new Event('input', { bubbles: true }))
         checkbox.dispatchEvent(new Event('change', { bubbles: true }))
