@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe "Searchable filters", type: :request do
-  let(:admin_user) { create :user, roles: {admin: true}, first_name: "Root", last_name: "Admin" }
+  let(:admin_user) { create :user, roles: {admin: true}, first_name: "Root", last_name: "Admin", email: "root@example.com" }
   let!(:author) { create :user, first_name: "Ana", last_name: "Ruiz" }
   let!(:other_author) { create :user, first_name: "Bogdan", last_name: "Pop" }
   let(:author_choice) { {"value" => author.id.to_s, "label" => "Ana Ruiz"} }
@@ -20,11 +20,11 @@ RSpec.describe "Searchable filters", type: :request do
   end
 
   def control(filter_class)
-    Nokogiri::HTML(response.body).at_css("[data-searchable-filter-filter-class-value='#{filter_class}']")
+    Nokogiri::HTML(response.body).at_css("select[data-filter-class='#{filter_class}']")
   end
 
   def selected(filter_class)
-    JSON.parse(control(filter_class)["data-searchable-filter-selected-value"])
+    control(filter_class).css("option[selected]").map { |option| {"value" => option["value"], "label" => option.text} }
   end
 
   it "answers with the options the filter's own search finds" do
@@ -101,7 +101,7 @@ RSpec.describe "Searchable filters", type: :request do
   it "searches this app, whatever the page's params say" do
     get "/admin/resources/posts", params: {script_name: "//evil.example", view_type: "table"}
 
-    url = control("Avo::Filters::PostAuthorFilter")["data-searchable-filter-search-url-value"]
+    url = control("Avo::Filters::PostAuthorFilter").parent["data-searchable-select-search-url-value"]
     expect(url).to start_with("/admin/resources/posts/filter_options/post_author_filter?")
   end
 

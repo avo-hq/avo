@@ -264,13 +264,17 @@ module Avo
 
     def render_filter_options
       @resource.hydrate(view: Avo::ViewInquirer.new(:index))
+      query = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
+      choices = params[:dynamic] ? safe_call(:dynamic_filter_choices, query:) : filter_choices(query)
+
+      choices ? render(json: choices) : head(:not_found)
+    end
+
+    def filter_choices(query)
       set_filters
 
       filter = @filters.find { |filter| filter.try(:server_search?) && filter.class.to_param == params[:filter_id] }
-      return head :not_found unless filter
-
-      query = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
-      render json: filter.choices(filter.search_options(query))
+      filter&.choices(filter.search_options(query))
     end
 
     # `authorize_base_action` runs after filling, so a policy can check the submitted values. An existing

@@ -180,6 +180,7 @@
   @import "./css/components/modal.css";
   @import "./css/components/lightbox.css";
   @import "./css/components/filters.css";
+  @import "./css/components/searchable_select.css";
   @import "./css/css-animations.css";
   @import "./css/sidebar.css";
   /* After sidebar.css: the handle overlays the sidebar's end edge and its

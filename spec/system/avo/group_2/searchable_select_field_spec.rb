@@ -1,0 +1,128 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Searchable select field", type: :system do
+  after do
+    Avo::Resources::Volunteer.restore_items_from_backup
+    Avo::Resources::Post.restore_items_from_backup
+  end
+
+  let!(:volunteer) { create :volunteer, event: create(:event), department: "legal", skills: ["writing"] }
+
+  def volunteer_fields(&block)
+    Avo::Resources::Volunteer.with_temporary_items(&block)
+  end
+
+  def box(id)
+    find("[data-field-id='#{id}'] [data-controller='searchable-select']")
+  end
+
+  # The list slides open, and a click aimed at an option lands beside it until the slide ends.
+  def stop_the_slide
+    page.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>.tagify__dropdown__wrapper { transition: none !important; transform: none !important; max-height: 300px !important; }</style>')")
+  end
+
+  def pick(text)
+    find(".tagify__dropdown__item", text: text).click
+  end
+
+  it "saves the option found by typing, among grouped options" do
+    volunteer_fields { field :department, as: :select, searchable: true, grouped_options: Volunteer::DEPARTMENT_OPTIONS }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+    stop_the_slide
+
+    expect(box("department")).to have_css(".tagify__tag", text: "Legal")
+    box("department").find(".tagify__tag-text").click
+    box("department").find(".tagify__tag-text").send_keys([:control, "a"], "logi")
+    expect(page).to have_css(".searchable-select__group", text: "Operations")
+    expect(page).to have_css(".tagify__dropdown__item", count: 1)
+    pick "Logistics"
+    save
+
+    expect(volunteer.reload.department).to eq "logistics"
+  end
+
+  it "saves several picks, and drops the ones removed" do
+    volunteer_fields { field :skills, as: :select, multiple: true, searchable: true, grouped_options: Volunteer::SKILLS_OPTIONS }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+    stop_the_slide
+
+    box("skills").find(".tagify__input").send_keys("program")
+    pick "Programming"
+    box("skills").find(".tagify__input").send_keys("transl")
+    pick "Translation"
+    box("skills").find(".tagify__tag", text: "Writing").find(".tagify__tag__removeBtn").click
+    save
+
+    expect(volunteer.reload.skills).to match_array ["programming", "translation"]
+  end
+
+  it "empties a field that has a blank option, and only that one" do
+    volunteer_fields { field :department, as: :select, searchable: true, include_blank: "None", options: {Legal: "legal", HR: "hr"} }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+    box("department").find(".tagify__tag__removeBtn").click
+    save
+    expect(volunteer.reload.department).to be_blank
+
+    volunteer.update! department: "legal"
+    volunteer_fields { field :department, as: :select, searchable: true, include_blank: false, options: {Legal: "legal", HR: "hr"} }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+    expect(box("department")).to have_css(".tagify__tag", text: "Legal")
+    expect(box("department")).to have_no_css(".tagify__tag__removeBtn")
+    box("department").find(".tagify__tag-text").click
+    box("department").find(".tagify__tag-text").send_keys([:control, "a"], :backspace, :tab)
+    save
+    expect(volunteer.reload.department).to eq "legal"
+  end
+
+  it "saves an enum" do
+    post = create :post, status: "draft"
+    Avo::Resources::Post.with_temporary_items { field :status, as: :select, searchable: true, enum: ::Post.statuses }
+    visit "/admin/resources/posts/#{post.to_param}/edit"
+    stop_the_slide
+
+    box("status").find(".tagify__tag-text").click
+    box("status").find(".tagify__tag-text").send_keys([:control, "a"], "publ")
+    pick "published"
+    save
+
+    expect(post.reload.status).to eq "published"
+  end
+
+  it "opens from its label" do
+    volunteer_fields { field :skills, as: :select, multiple: true, searchable: true, grouped_options: Volunteer::SKILLS_OPTIONS }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+
+    find("label", text: /skills/i).click
+
+    expect(page).to have_css(".tagify__dropdown__item", text: "Programming")
+  end
+
+  it "lists the options above the modal of an action" do
+    action = Class.new(Avo::BaseAction) do
+      self.name = "Pick a team"
+      self.standalone = true
+      def fields = field(:team, as: :select, searchable: true, include_blank: true, options: {Legal: "legal", HR: "hr"})
+      def handle(fields:, **) = succeed("Picked #{fields[:team]}")
+    end
+    stub_const("Avo::Actions::PickATeam", action)
+    allow_any_instance_of(Avo::Resources::Volunteer).to receive(:actions) { |resource| resource.action Avo::Actions::PickATeam }
+
+    visit "/admin/resources/volunteers"
+    open_panel_action(action_name: "Pick a team")
+    stop_the_slide
+    find("[role=dialog] .tagify__input").send_keys("hr")
+    pick "HR"
+    click_on "Run"
+
+    expect(page).to have_text "Picked hr"
+  end
+
+  it "leaves a read-only field alone" do
+    volunteer_fields { field :department, as: :select, searchable: true, readonly: true, options: {Legal: "legal", HR: "hr"} }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+
+    expect(box("department")).to have_css(".tagify[disabled]", text: "Legal")
+  end
+end

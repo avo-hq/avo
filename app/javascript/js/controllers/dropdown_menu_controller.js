@@ -28,6 +28,9 @@ export default class extends Controller {
   }
 
   clickOutside(e) {
+    // Picking a suggestion, or removing a tag, takes the clicked element off the page before the click gets here
+    if (!e.target.isConnected) return
+
     if (this.hasMenuTarget) {
       const isInExemptionContainer = this.hasExemptionContainersValue && this.exemptionContainerTargets.some((container) => container.contains(e.target))
 

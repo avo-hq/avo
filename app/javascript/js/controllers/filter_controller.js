@@ -55,6 +55,10 @@ export default class extends Controller {
     )
   }
 
+  resetSelector() {
+    [...this.selectorTarget.options].forEach((option) => { option.selected = option.defaultSelected })
+  }
+
   changeFilter() {
     const value = this.getFilterValue()
     const filterClass = this.getFilterClass()

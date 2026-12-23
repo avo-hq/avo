@@ -263,6 +263,32 @@ module Avo
       end
     end
 
+    # The wrapper of a <select> its user can type into. The select inside is the `searchable_select_target`.
+    def searchable_select_data(label:, placeholder: t("avo.type_to_search"), search_url: nil)
+      {
+        controller: "searchable-select",
+        searchable_select_label_value: label,
+        searchable_select_placeholder_value: placeholder,
+        searchable_select_remove_label_value: t("avo.remove_selection"),
+        searchable_select_empty_label_value: t("avo.no_options_available"),
+        searchable_select_search_url_value: search_url
+      }
+    end
+
+    # The filter's loaded options, and any applied value that is not among them.
+    def searchable_filter_options(filter, applied)
+      selected = filter.selected_choices(applied)
+      choices = filter.server_search? ? [] : filter.choices(filter.options)
+      choices += selected.reject { |pick| choices.any? { |choice| choice[:value] == pick[:value] } }
+
+      safe_join(
+        choices.group_by { |choice| choice[:group] }.map do |group, grouped|
+          options = options_for_select(grouped.map { |choice| [choice[:label], choice[:value]] }, selected.pluck(:value))
+          group ? content_tag(:optgroup, options, label: group) : options
+        end
+      )
+    end
+
     # Filter `options` map each id to its label. A Hash in place of a label is a group: its key labels an <optgroup>
     # and the Hash holds that group's own id => label options.
     def filter_options_for_select(options, selected)
