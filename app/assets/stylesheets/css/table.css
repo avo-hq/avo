@@ -96,3 +96,49 @@ table[role="grid"] {
   letter-spacing: var(--label-letter-spacing, -0.025em);
   text-transform: var(--label-text-transform, none);
 }
+
+/* Column names that stay below the breadcrumbs while the page scrolls. The sticky-table controller sets the variables.
+   Screen only, so a page printed halfway down a table keeps its header on top. */
+@media screen {
+  .sticky-table thead th {
+    /* The rows passing underneath would show through round corners. */
+    @apply bg-secondary rounded-none!;
+  }
+
+  .sticky-table--native {
+    .sticky-table__scroller {
+      overflow: auto clip;
+    }
+
+    thead {
+      /* Above the rows' controls (z-10), below the toolbar whose menus open over the table (z-20). */
+      @apply sticky top-(--sticky-table-offset) z-15;
+    }
+  }
+
+  /* On the cells, because Safari does not move a relatively positioned thead. */
+  .sticky-table:not(.sticky-table--native) thead th {
+    @apply relative top-(--sticky-table-shift) z-15;
+  }
+}
+
+.sticky-table__scroller {
+  /* Rounded like the card, or the header's background squares off the card's corners. */
+  @apply overflow-auto rounded-t-card;
+}
+
+/* Sits outside the scroller, so it sticks to the page in every browser and stays put when the table scrolls sideways.
+   Without a height it takes no room from the table it covers. */
+.sticky-table__message {
+  @apply sticky h-0;
+  top: calc(var(--sticky-table-offset) - var(--spacing));
+
+  & > div {
+    @apply relative top-1.5;
+  }
+}
+
+/* The page's scroll padding only clears the navbar. A focused control uses its own margin, not its row's. */
+.sticky-table tbody :is(tr, a, button, input, select) {
+  scroll-margin-top: calc(var(--sticky-table-offset) + var(--sticky-table-header-height) - var(--top-navbar-height));
+}

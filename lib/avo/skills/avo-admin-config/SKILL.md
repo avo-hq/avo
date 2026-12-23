@@ -105,6 +105,7 @@ config.sidebar = {                                        # the sidebar's three 
 config.hide_layout_when_printing = true                   # drop sidebar/navbar/footer when printing
 config.body_classes = "custom-theme compact-layout"       # add classes to <body>; also accepts an Array or a block
 config.back_to_top = { enabled: false }                   # the floating "Back to top" pill; hash merged over {enabled: true, threshold: 400}
+config.sticky_table_headers = false                       # let table column names scroll away with the page (default true)
 ```
 
 `back_to_top` is **on by default** since Avo 4.1.4 (it was off before, and only revealed itself on an upward scroll). The pill now shows once the page is scrolled `threshold` pixels down and hides again near the top — scroll direction no longer matters. Like `sidebar`, it's merged over its defaults, so `{enabled: false}` or `{threshold: 1000}` alone is enough. Its label comes from the `avo.back_to_top` i18n key.
