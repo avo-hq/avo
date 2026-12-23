@@ -19,7 +19,7 @@
       <%= render_index_slot :records do %>
         <% prepare_table_rows %>
         <% sticky = Avo.configuration.sticky_table_headers %>
-        <%= tag.div class: class_names("w-full", "sticky-table": sticky), data: {controller: ("sticky-table" if sticky)} do %>
+        <%= tag.div class: class_names("w-full", "sticky-table relative": sticky), data: {controller: ("sticky-table" if sticky)} do %>
           <% if @pagy.pages > 1 %>
             <div
               class="<%= class_names("z-30 ms-11 hidden w-[calc(100%-4rem)]", sticky ? "sticky-table__message" : "absolute mt-1.5") %>"
@@ -47,6 +47,9 @@
                 </div>
               </div>
             </div>
+          <% end %>
+          <% if sticky %>
+            <div class="sticky-table__frame"><div></div></div>
           <% end %>
           <div class="<%= class_names("card__wrapper mac-styled-scrollbar", sticky ? "sticky-table__scroller" : "overflow-auto") %>">
             <%= content_tag :table, class: "w-full border-separate border-spacing-0", **table_attrs do %>

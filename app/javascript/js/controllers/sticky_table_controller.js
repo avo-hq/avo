@@ -37,13 +37,14 @@ export default class extends Controller {
   }
 
   update() {
-    const offset = parseFloat(getComputedStyle(this.bar).top) + this.bar.offsetHeight
+    // 1px of page and the card's 1px border stay visible above the header.
+    const offset = parseFloat(getComputedStyle(this.bar).top) + this.bar.offsetHeight + 2
     const headerHeight = this.header.offsetHeight
     const { top, bottom } = this.table.getBoundingClientRect()
 
     this.element.style.setProperty('--sticky-table-offset', `${offset}px`)
     this.element.style.setProperty('--sticky-table-header-height', `${headerHeight}px`)
-    this.element.classList.toggle('sticky-table--pinned', top < offset && bottom > offset)
+    this.element.classList.toggle('sticky-table--pinned', this.element.getBoundingClientRect().top < offset && bottom > offset)
 
     if (!this.native) {
       const room = bottom - top - headerHeight
