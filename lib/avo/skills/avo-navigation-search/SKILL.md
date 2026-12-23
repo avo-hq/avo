@@ -135,7 +135,7 @@ self.search = {
 }
 ```
 
-`search_type` is `:resource`, `:global`, or `:association` from the paid search layer (`avo-advanced_search`), and `:kanban` from the kanban board's card picker (`avo-kanban`, which also injects `q`). Nothing else injects it: Avo's own search on a Community-only install, the AI assistant (avo-ai) and the MCP server run the proc without it, and referencing it there raises. Guard with `defined?(search_type)` whenever one of those might hit the proc.
+`search_type` is `:resource`, `:global`, or `:association` from the paid search layer (`avo-advanced_search`), `:association` from the `belongs_to` dynamic filter (`avo-dynamic_filters`), and `:kanban` from the kanban board's card picker (`avo-kanban`, which also injects `q`). Nothing else injects it: Avo's own search on a Community-only install, the AI assistant (avo-ai) and the MCP server run the proc without it, and referencing it there raises. Guard with `defined?(search_type)` whenever one of those might hit the proc.
 
 ### Authorize search
 
@@ -265,7 +265,7 @@ Jump-to-menu-item shortcuts go through the menu `hotkey:` option, or `self.hotke
 - **`profile_menu` and `header_menu` render only `link_to`.** `resource`, `dashboard`, `action`, etc. are silently ignored there. The profile menu adds sign-out for you, and an **Avo Status** item for admin/developer users (avo 4.4.2+).
 - **`icon:` isn't universal.** It works on `section` and individual items, **not** on `group` or on sub-items nested inside a `resource` or `link_to` block. (`link_to` takes a block for sub-items too, not just `resource` — the parent link stays clickable and Avo forces it active while a child is.)
 - **Ransack v4+ needs an allowlist.** Add `ransackable_attributes` (and often `ransackable_associations`) to any model you search, or the query raises.
-- **`search_type` is undefined on Community-only installs and for avo-ai and the MCP server.** Only avo-advanced_search (index/global/association) and avo-kanban (`:kanban`) inject it. Guard with `defined?(search_type) && search_type == :global`; detect the kanban picker the same way with `:kanban`, since `params[:for_kanban_board]` is no longer set.
+- **`search_type` is undefined on Community-only installs and for avo-ai and the MCP server.** Only avo-advanced_search (index/global/association), avo-dynamic_filters (`:association`) and avo-kanban (`:kanban`) inject it. Guard with `defined?(search_type) && search_type == :global`; detect the kanban picker the same way with `:kanban`, since `params[:for_kanban_board]` is no longer set.
 - **Limit an array-result provider yourself.** avo-advanced_search 4.5.3+ trims the Array to `config.search_results_count` (100 on the results page), but only after your proc has built every item, so limit the relation before mapping it. Older versions never trim it.
 - **`.limit()` in your `query:` proc always wins** over `config.search_results_count`.
 - **Preload in `query:` what `item:` reads.** A `self.search[:item]` that shows an attachment or an association runs its own queries per result row; add `with_attached_cover_photo` / `includes(...)` to the relation the `query:` proc returns.

@@ -230,6 +230,7 @@ end
 - **Number `format:` is display-only** — prefer `field :population, as: :number, format: :delimited` to a custom delimiter proc; a supplied `format_display_using:` or view-specific formatter still wins.
 - **Computed block fields** show only on Index/Show and can't be `sortable: true`.
 - **`visible:` lambdas see `resource.record == nil` on create** — always safe-navigate (`resource.record&.foo`).
+- **Long `select` lists:** `searchable: true` lets the user type to narrow the choices, with a single or `multiple: true` select and with `options:`, `grouped_options:` or `enum:`. The choices still load with the form, so it suits hundreds, not a whole table. This is not the `searchable:` of association fields, which needs `avo-advanced_search`.
 - **`select` takes exactly one of `options:`, `grouped_options:`, or `enum:`** — never combine them.
 - **Fields an external tool submits must still be declared.** If a resource tool renders the input, keep the field with `hide_on: :forms` and draw the input with `avo_edit_field`, so Avo can parse and save the value. A save skips a field its form hides unless the tool drew it that way; a hand-written input for it (`form.text_field`) needs `self.extra_params`.
 - **`badge` vs `status`:** `badge` maps arbitrary values to colored pills (`options:`); `status` is a live indicator with `success_when:`/`loading_when:`/`failed_when:` arrays (everything else → neutral).

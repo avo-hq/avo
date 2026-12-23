@@ -28,6 +28,9 @@ export default class extends Controller {
   }
 
   clickOutside(e) {
+    // Picking a suggestion, or removing a tag, takes the clicked element off the page before the click gets here
+    if (!e.target.isConnected) return
+
     if (this.hasMenuTarget) {
       const isInExemptionContainer = this.hasExemptionContainersValue && this.exemptionContainerTargets.some((container) => container.contains(e.target))
 
@@ -40,6 +43,7 @@ export default class extends Controller {
   connect() {
     useClickOutside(this)
     this.boundHandleKeydown = this.handleKeydown.bind(this)
+    if (this.hasMenuTarget && this.isOpen) this.maybeFlip()
   }
 
   disconnect() {
@@ -94,7 +98,8 @@ export default class extends Controller {
   // past the viewport edge on the end side (right in LTR, left in RTL), so it
   // opens toward the free space instead of being clipped. The two modifiers are
   // defined in components/ui/dropdown.css. Dropdowns that don't opt in are
-  // untouched.
+  // untouched. One that fits neither way stays start-aligned, where the page can
+  // still scroll to the rest of it.
   maybeFlip() {
     if (!this.flipValue || !this.hasMenuTarget) return
 
@@ -102,16 +107,21 @@ export default class extends Controller {
     panel.classList.remove('dropdown-popover--end')
     panel.classList.add('dropdown-popover--start')
 
-    const rect = panel.getBoundingClientRect()
     const rtl = getComputedStyle(panel).direction === 'rtl'
-    const overflows = rtl ? rect.left < 0 : rect.right > document.documentElement.clientWidth
-    if (overflows) {
-      panel.classList.remove('dropdown-popover--start')
-      panel.classList.add('dropdown-popover--end')
+    const pastLeft = () => panel.getBoundingClientRect().left < 0
+    const pastRight = () => panel.getBoundingClientRect().right > document.documentElement.clientWidth
+    const align = (from, to) => { panel.classList.replace(`dropdown-popover--${from}`, `dropdown-popover--${to}`) }
+
+    if (rtl ? pastLeft() : pastRight()) {
+      align('start', 'end')
+      if (rtl ? pastRight() : pastLeft()) align('end', 'start')
     }
   }
 
   handleKeydown(event) {
+    // Tagify's box walks its own suggestions with the arrows
+    if (event.target.isContentEditable && event.key.startsWith('Arrow')) return
+
     const items = this.focusableItems
     if (items.length === 0) return
 

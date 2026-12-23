@@ -59,7 +59,7 @@ import ResourceIndexController from './controllers/resource_index_controller'
 import ResourceRefreshController from './controllers/resource_refresh_controller'
 import ResourceSearchController from './controllers/resource_search_controller'
 import ResourceShowController from './controllers/resource_show_controller'
-import SearchableFilterController from './controllers/searchable_filter_controller'
+import SearchableSelectController from './controllers/searchable_select_controller'
 import SelectController from './controllers/select_controller'
 import SelectFilterController from './controllers/select_filter_controller'
 import SelfDestroyController from './controllers/self_destroy_controller'
@@ -128,7 +128,7 @@ application.register('resource-index', ResourceIndexController)
 application.register('resource-refresh', ResourceRefreshController)
 application.register('resource-search', ResourceSearchController)
 application.register('resource-show', ResourceShowController)
-application.register('searchable-filter', SearchableFilterController)
+application.register('searchable-select', SearchableSelectController)
 application.register('select-filter', SelectFilterController)
 application.register('select', SelectController)
 application.register('self-destroy', SelfDestroyController)

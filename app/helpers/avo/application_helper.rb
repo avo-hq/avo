@@ -256,11 +256,42 @@ module Avo
         params: request.query_parameters.merge(encoded_filters: encode_filter_params(@applied_filters))
       }
 
-      if @parent_record.present?
-        avo.public_send(:"resources_#{@parent_resource.route_key}_associations_filter_options_path", @parent_record.to_param, params[:related_name], options)
+      filter_options_path(resource: @resource, parent_resource: @parent_resource, parent_record: @parent_record, related_name: params[:related_name], **options)
+    end
+
+    # On an association's table, the search runs under that table's own authorization.
+    def filter_options_path(resource:, parent_resource: nil, parent_record: nil, related_name: nil, **options)
+      if parent_record.present?
+        avo.public_send(:"resources_#{parent_resource.route_key}_associations_filter_options_path", parent_record.to_param, related_name, options)
       else
-        avo.public_send(:"resources_#{@resource.route_key}_filter_options_path", options)
+        avo.public_send(:"resources_#{resource.route_key}_filter_options_path", options)
       end
+    end
+
+    # The wrapper of a <select> its user can type into. The select inside is the `searchable_select_target`.
+    def searchable_select_data(label:, placeholder: t("avo.type_to_search"), search_url: nil)
+      {
+        controller: "searchable-select",
+        searchable_select_label_value: label,
+        searchable_select_placeholder_value: placeholder,
+        searchable_select_remove_label_value: t("avo.remove_selection"),
+        searchable_select_empty_label_value: t("avo.no_options_available"),
+        searchable_select_search_url_value: search_url
+      }
+    end
+
+    # The filter's loaded options, and any applied value that is not among them.
+    def searchable_filter_options(filter, applied)
+      selected = filter.selected_choices(applied)
+      choices = filter.server_search? ? [] : filter.choices(filter.options)
+      choices |= selected
+
+      safe_join(
+        choices.group_by { |choice| choice[:group] }.map do |group, grouped|
+          options = options_for_select(grouped.map { |choice| [choice[:label], choice[:value]] }, selected.pluck(:value))
+          group ? content_tag(:optgroup, options, label: group) : options
+        end
+      )
     end
 
     # Filter `options` map each id to its label. A Hash in place of a label is a group: its key labels an <optgroup>

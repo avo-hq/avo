@@ -1,0 +1,26 @@
+/* Once something is picked, the placeholder would take a line of its own below the tags. */
+[data-controller~="searchable-select"] .tagify:not(.tagify--empty) .tagify__input::before {
+  @apply hidden;
+}
+
+/* Important here and below, because Tagify's own stylesheet sits outside any layer. */
+[data-controller~="searchable-select"]:has(> select.hidden) .tagify {
+  @apply hidden!;
+}
+
+.searchable-select--always-picked .tagify__tag__removeBtn {
+  @apply hidden!;
+}
+
+.searchable-select__group {
+  @apply px-2 pt-2 pb-1 text-xs font-medium text-content-secondary;
+}
+
+.searchable-select__empty {
+  @apply px-2 py-1.5 text-sm text-content-secondary;
+}
+
+/* Tagify pins its arrow to the right, which is where the text starts in a right-to-left language. */
+[dir="rtl"] [data-controller~="searchable-select"] .tagify--select::after {
+  inset-inline: auto 3ch !important;
+}

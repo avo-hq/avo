@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Searchable filters", type: :system do
   def filter_control(name)
-    find("[data-controller='searchable-filter'][data-filter-name='#{name}']")
+    find("[data-filter-name='#{name}']")
   end
 
   def type_in(name, text)
@@ -68,7 +68,7 @@ RSpec.describe "Searchable filters", type: :system do
     visit "/admin/resources/posts?view_type=table"
     open_filters
     type_in "Author", "r"
-    expect(page).to have_css(".filters-search__group", exact_text: label)
+    expect(page).to have_css(".searchable-select__group", exact_text: label)
     pick label
     wait_for_loaded
 
@@ -96,6 +96,16 @@ RSpec.describe "Searchable filters", type: :system do
       sleep 1
 
       expect(page).to have_no_css(".tagify__dropdown")
+    end
+
+    it "keeps what was typed when Enter comes before the results" do
+      filter_control("Author").find(".tagify__input").send_keys("bog", :enter)
+      expect(page).to have_css(".tagify__dropdown__item", text: bogdan.name, count: 1)
+
+      filter_control("Author").find(".tagify__input").send_keys(:enter)
+      wait_for_loaded
+      open_filters if page.has_no_css?(".filters__panel")
+      expect(filter_control("Author")).to have_css(".tagify__tag", text: bogdan.name)
     end
 
     it "searches for pasted text" do
@@ -150,7 +160,7 @@ RSpec.describe "Searchable filters", type: :system do
     open_filters
     type_in "Author", "nobody"
 
-    expect(page).to have_css(".filters-search__empty", text: "No options available")
+    expect(page).to have_css(".searchable-select__empty", text: "No options available")
   end
 
   describe "a multiple select filter with loaded options" do
@@ -164,7 +174,7 @@ RSpec.describe "Searchable filters", type: :system do
       open_filters
 
       type_in "Searchable skills", "speak"
-      expect(page).to have_css(".filters-search__group", text: "Communication Skills")
+      expect(page).to have_css(".searchable-select__group", text: "Communication Skills")
       expect(page).to have_css(".tagify__dropdown__item", count: 1)
       pick "Public Speaking"
 
