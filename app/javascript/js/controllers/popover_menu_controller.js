@@ -23,12 +23,9 @@ export default class extends Controller {
     )
   }
 
-  get searchInput() {
-    return this.hasSearchInputTarget ? this.searchInputTarget : null
-  }
-
-  get listItems() {
-    return [...this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button')]
+  // The row Enter picks, as `filter` marked it
+  get firstResult() {
+    return this.element.querySelector('[data-first-result]')
   }
 
   connect() {
@@ -38,18 +35,11 @@ export default class extends Controller {
     this.boundOnToggle = this.onToggle.bind(this)
     this.element.addEventListener('toggle', this.boundOnToggle)
     this.element.addEventListener('keydown', this.boundHandleKeydown)
-    this.element.addEventListener('turbo:frame-load', this.filterLoadedItems)
   }
 
   disconnect() {
     this.element.removeEventListener('toggle', this.boundOnToggle)
     this.element.removeEventListener('keydown', this.boundHandleKeydown)
-    this.element.removeEventListener('turbo:frame-load', this.filterLoadedItems)
-  }
-
-  // A lazy frame's items can arrive after the user started typing
-  filterLoadedItems = () => {
-    if (this.hasSearchInputTarget) this.filter()
   }
 
   onToggle(event) {
@@ -80,22 +70,23 @@ export default class extends Controller {
 
   // Narrows the rendered items to those whose text matches the query. Items are
   // queried at call time (not cached) so lazily loaded content — e.g. a
-  // turbo-frame inside the list — is filterable as soon as it arrives. An item
+  // turbo-frame inside the list — is filterable as soon as it arrives, which
+  // may be after the user started typing, so its load filters again. An item
   // carrying data-filter-text matches on that instead of its full text, so
   // decorations (timestamps, tags) don't count as matches.
-  filter() {
+  filter(event) {
     const query = this.searchInputTarget.value.trim().toLowerCase()
-    const items = this.listItems
+    const items = [...this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button')]
     const textOf = (item) => (item.dataset.filterText ?? item.textContent).replace(/\s+/g, ' ').trim().toLowerCase()
 
     let matches = items.filter((item) => textOf(item).includes(query))
     // Only when nothing holds the query as typed, so a loose match never sits above or among the exact ones.
     if (matches.length === 0 && this.fuzzyValue) matches = items.filter((item) => holdsLetters(textOf(item), query))
 
-    items.forEach((item) => {
-      item.hidden = !matches.includes(item)
-      item.toggleAttribute('data-first-result', item === matches[0])
-    })
+    items.forEach((item) => { item.hidden = !matches.includes(item) })
+    const first = this.focusableItems.find((item) => matches.includes(item))
+    items.forEach((item) => item.toggleAttribute('data-first-result', item === first))
+    if (event?.type === 'input') first?.scrollIntoView({ block: 'nearest' })
 
     if (this.hasEmptyTarget) this.emptyTarget.hidden = matches.length > 0 || query === ''
   }
@@ -118,17 +109,18 @@ export default class extends Controller {
         event.preventDefault()
         let idx = items.indexOf(document.activeElement)
         // The first item is already the marked one while the user types, so Down moves on to the second.
-        if (event.target === this.searchInput && this.listItems.includes(items[0])) idx = 0
+        if (this.searchInputTargets.includes(event.target) && items[0] === this.firstResult) idx = 0
         if (event.key === 'ArrowDown') items[idx < items.length - 1 ? idx + 1 : 0].focus()
         else items[idx > 0 ? idx - 1 : items.length - 1].focus()
         break
       }
       case 'Enter': {
         // Enter also confirms a word from an input method, which Safari reports only through the keyCode.
-        if (event.target !== this.searchInput || event.isComposing || event.keyCode === 229) return
+        if (!this.searchInputTargets.includes(event.target) || event.isComposing || event.keyCode === 229) return
 
         event.preventDefault()
-        this.focusableItems.find((item) => this.listItems.includes(item))?.click()
+        // Holding down the Enter that opened the menu picks nothing
+        if (!event.repeat) this.firstResult?.click()
         break
       }
       case 'Escape':

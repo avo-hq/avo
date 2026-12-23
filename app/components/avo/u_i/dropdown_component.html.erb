@@ -7,7 +7,7 @@
         popover: "auto",
         id: popover_id,
         class: class_names("popover-menu__panel", @classes),
-        data: {controller: "popover-menu", popover_menu_fuzzy_value: (true if @searchable == :fuzzy)} do %>
+        data: {controller: "popover-menu", action: ("turbo:frame-load->popover-menu#filter" if @searchable), popover_menu_fuzzy_value: (true if @searchable == :fuzzy)} do %>
         <div class="dropdown-menu">
           <% if @searchable %>
             <div class="dropdown-menu__search search-input">

@@ -166,7 +166,7 @@
   background-color: var(--color-row-bg-hover);
 }
 
-/* While the user types, the first result is the one Enter picks. The popover-menu controller marks it. */
+/* While the search box has the focus, the first result is the one Enter picks. The popover-menu controller marks it. */
 .dropdown-menu:has(.dropdown-menu__search input:focus) .dropdown-menu__list [data-first-result] {
   background-color: var(--color-row-bg-hover);
 }
