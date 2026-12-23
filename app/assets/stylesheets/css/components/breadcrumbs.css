@@ -22,9 +22,19 @@
   pointer-events: none;
 }
 
-/* A pinned table header sits where the fade is, and its column names would be washed out. */
-.breadcrumbs:has(+ .main-content__container .sticky-table--pinned)::after {
-  @apply hidden;
+/* A pinned table header sits where the fade is, and its column names would be washed out. On pages with such a table,
+   the content draws the fade instead, below the header (z-15). */
+.breadcrumbs:has(+ .main-content__container .sticky-table) {
+  &::after {
+    @apply hidden;
+  }
+
+  & + .main-content__container::before {
+    @apply sticky z-14 h-4 -mt-4 shrink-0 pointer-events-none;
+    content: "";
+    top: var(--breadcrumbs-bottom);
+    background: linear-gradient(var(--color-main-content-background), transparent);
+  }
 }
 
 .breadcrumbs__container {

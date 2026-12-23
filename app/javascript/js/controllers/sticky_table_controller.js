@@ -3,7 +3,8 @@ import { Controller } from '@hotwired/stimulus'
 // Keeps a table's column names below the breadcrumbs while the page scrolls.
 //
 // The table scrolls sideways in its own container. Browsers with single-axis scroll containers can still stick the
-// header to the page from in there. In the others, this controller moves the header down as the page scrolls.
+// header to the page from in there. In the others, a table that fits needs no container, and for a wider one this
+// controller moves the header down as the page scrolls.
 export default class extends Controller {
   connect() {
     this.requestUpdate = this.requestUpdate.bind(this)
@@ -37,17 +38,26 @@ export default class extends Controller {
   }
 
   update() {
-    // Above the header stay 1px of page, the card's 1px border and its 4px padding, so it pins looking as it does at rest.
-    const offset = parseFloat(getComputedStyle(this.bar).top) + this.bar.offsetHeight + 6
+    const barBottom = parseFloat(getComputedStyle(this.bar).top) + this.bar.getBoundingClientRect().height
     const headerHeight = this.header.offsetHeight
     const { top, bottom } = this.table.getBoundingClientRect()
+    const inset = top - this.element.getBoundingClientRect().top
+    // Above the header stay 1px of page, the card's 1px border and its padding, so it pins looking as it does at rest.
+    // On a whole device pixel, or a zoomed page blurs the border.
+    const offset = Math.ceil((barBottom + 2) * window.devicePixelRatio) / window.devicePixelRatio + inset
 
+    document.documentElement.style.setProperty('--breadcrumbs-bottom', `${barBottom}px`)
+    this.element.style.setProperty('--sticky-table-inset', `${inset}px`)
     this.element.style.setProperty('--sticky-table-offset', `${offset}px`)
     this.element.style.setProperty('--sticky-table-header-height', `${headerHeight}px`)
-    // From 16px early, before the breadcrumbs' fade reaches the card and washes out its top edge.
-    this.element.classList.toggle('sticky-table--pinned', top < offset + 16 && bottom > offset)
+    this.element.classList.toggle('sticky-table--pinned', top < offset)
 
     if (!this.native) {
+      const scroller = this.table.parentElement
+      // The widths are rounded, so a table that fits can measure 1px wider.
+      const fits = this.table.offsetWidth + 2 * inset <= scroller.clientWidth + 1
+      this.element.classList.toggle('sticky-table--fits', fits)
+
       const room = bottom - top - headerHeight
       this.header.style.setProperty('--sticky-table-shift', `${Math.min(Math.max(offset - top, 0), room)}px`)
     }

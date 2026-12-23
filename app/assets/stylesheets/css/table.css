@@ -105,62 +105,74 @@ table[role="grid"] {
     @apply relative bg-secondary rounded-none!;
   }
 
-  .sticky-table--native {
-    .sticky-table__scroller {
-      overflow: auto clip;
-    }
+  .sticky-table--native .sticky-table__scroller {
+    overflow: auto clip;
+  }
 
-    thead {
-      /* Above the rows' controls (z-10), below the toolbar whose menus open over the table (z-20). */
-      @apply sticky top-(--sticky-table-offset) z-15;
-    }
+  .sticky-table--fits .sticky-table__scroller {
+    overflow: visible;
+  }
+
+  .sticky-table:is(.sticky-table--native, .sticky-table--fits) thead {
+    /* Above the rows' controls (z-10), below the toolbar whose menus open over the table (z-20). */
+    @apply sticky top-(--sticky-table-offset) z-15;
   }
 
   /* On the cells, because Safari does not move a relatively positioned thead. */
-  .sticky-table:not(.sticky-table--native) thead th {
+  .sticky-table:not(.sticky-table--native, .sticky-table--fits) thead th {
     @apply top-(--sticky-table-shift) z-15;
   }
 
-  /* While pinned, redraws the card's top edge over the rows: a sliver of page, the border and the round corners.
-     The shadow fills what the corners cut off, and the clip keeps it off the header. */
-  .sticky-table--pinned .sticky-table__frame > div {
+  /* Draws the card's top edge at rest and while pinned, so nothing switches at the pin point. The outline starts where
+     the card's border does, so both cover the same pixels at any zoom. The shadow fills what the corners cut off. */
+  .sticky-table__frame > div {
     @apply sticky;
-    top: calc(var(--sticky-table-offset) - 6px);
-    height: calc(var(--sticky-table-header-height) + 6px);
+    top: calc(var(--sticky-table-offset) - var(--sticky-table-inset));
+    height: calc(var(--sticky-table-inset) + var(--sticky-table-header-height));
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+    outline: 1px solid var(--color-tertiary);
+    /* The card's padding around the header, where the rows and the page's fade would show. */
+    border: solid var(--color-secondary);
+    border-width: var(--sticky-table-inset) var(--sticky-table-inset) 0;
+    box-shadow: 0 0 0 var(--radius-card) var(--color-main-content-background);
+    /* Past the outline, or the card shows beside it on a zoomed page. Short of the outline's bottom edge. */
+    clip-path: inset(-4px -2px 1px);
+  }
 
-    &::before {
-      @apply absolute inset-x-0 top-px bottom-0 border border-b-0 border-tertiary rounded-t-card;
-      content: "";
-      /* The card's padding above the header, where the rows would show. */
-      background: linear-gradient(var(--color-secondary) 4px, transparent 4px);
-      box-shadow: 0 0 0 var(--radius-card) var(--color-main-content-background);
-      clip-path: inset(-1px 0 0);
-    }
+  /* The card's focus ring sits right outside its border. */
+  .card:has(table[role="grid"]:focus-visible) .sticky-table__frame > div {
+    clip-path: inset(-1px -1px 1px);
+  }
+
+  /* Content placed in the card above the table has the card's top edge, until the table pins. */
+  .sticky-table:not(:first-child, .sticky-table--pinned) .sticky-table__frame {
+    @apply invisible;
   }
 
   /* The frame covers the card's border, which the card would clip. The table still scrolls in its own container. */
-  .card:has(> .sticky-table--pinned) {
+  .card:has(> .sticky-table) {
     overflow-x: visible;
   }
 
   /* The same for the rows' top edge. On the cells, so it moves along when the table scrolls sideways. */
-  .sticky-table--pinned thead th::after {
+  .sticky-table thead th::after {
     @apply absolute inset-x-0 top-full border-t border-tertiary pointer-events-none;
     content: "";
     height: var(--radius-card-wrapper);
   }
 
-  /* The shadow leans into the round corner only. Spread evenly, it leaves a seam between columns. */
-  .sticky-table--pinned thead th:first-child::after {
+  /* The shadow leans into the round corner only. Spread evenly, it leaves a seam between columns.
+     The clip starts 1px up, or it cuts the line on a zoomed page. */
+  .sticky-table thead th:first-child::after {
     @apply border-s rounded-ss-card-wrapper;
     box-shadow: calc(var(--sticky-table-start) * 4px) -2px var(--color-secondary);
-    clip-path: inset(0);
+    clip-path: inset(-1px 0 0);
   }
 
-  .sticky-table--pinned thead th:last-child::after {
+  .sticky-table thead th:last-child::after {
     @apply border-e rounded-se-card-wrapper;
     box-shadow: calc(var(--sticky-table-start) * -4px) -2px var(--color-secondary);
-    clip-path: inset(0);
+    clip-path: inset(-1px 0 0);
   }
 
   .sticky-table {
@@ -172,9 +184,10 @@ table[role="grid"] {
   }
 }
 
-/* Spans the card's borders and ends with the last row, so the frame leaves together with the header. */
+/* Ends with the last row, so the frame leaves together with the header. */
 .sticky-table__frame {
-  @apply absolute -inset-x-px -top-0.5 bottom-1 z-16 pointer-events-none;
+  @apply absolute inset-x-0 top-0 z-16 pointer-events-none;
+  bottom: var(--sticky-table-inset);
 }
 
 .sticky-table__scroller {
