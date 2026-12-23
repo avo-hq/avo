@@ -73,10 +73,10 @@ RSpec.feature "StackedWrapperLayouts", type: :feature do
     end
 
     describe "with stacked settings" do
-      before do
-        Avo.configure do |config|
-          config.field_wrapper_layout = :stacked
-        end
+      around do |example|
+        Avo.configuration.field_wrapper_layout = :stacked
+        example.run
+        Avo.configuration.field_wrapper_layout = :inline
       end
 
       context "with field default" do
