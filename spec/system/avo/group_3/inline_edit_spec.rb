@@ -13,7 +13,8 @@ RSpec.describe "Inline edit on the Index table", type: :system do
   def open_editor(field)
     cell(field).hover
     cell(field).find(".inline-edit-cell__trigger").click
-    expect(page).to have_css(".inline-edit form")
+    # Keys typed before the input takes the focus go to the page.
+    expect(page).to have_css(".inline-edit form :focus")
   end
 
   def save = find(".inline-edit button[aria-label='Save']").click
@@ -23,7 +24,6 @@ RSpec.describe "Inline edit on the Index table", type: :system do
     find("tr[data-record-id='#{project.to_param}'] input[type='checkbox']").check
     open_editor :name
 
-    # The input has the focus, so the admin can type at once.
     page.driver.browser.keyboard.type([:ctrl, "a"], "Gemini", :enter)
 
     expect(page).to have_no_css(".inline-edit")
@@ -48,6 +48,15 @@ RSpec.describe "Inline edit on the Index table", type: :system do
     end
 
     expect(gaps).to all(be_within(1).of(6))
+  end
+
+  it "names the field in the pencil's tooltip, and hides it once the editor opens" do
+    visit "/admin/resources/projects"
+    cell(:name).hover.find(".inline-edit-cell__trigger").hover
+    expect(page).to have_css(".tippy-box", text: "Edit Name")
+
+    open_editor :name
+    expect(page).to have_no_css(".tippy-box", text: "Edit Name")
   end
 
   it "closes with Esc and changes nothing" do

@@ -34,11 +34,14 @@
   <% if @inline_edit_path.present? %>
     <div class="inline-edit-cell__content">
       <div><%= value %></div>
+      <% label = t("avo.edit_item", item: @field.name).upcase_first %>
+      <% tooltip = avo_tooltip_attributes(label) %>
       <%= button_tag type: :button,
                      class: "inline-edit-cell__trigger",
-                     aria: {label: t("avo.edit_item", item: @field.name).upcase_first},
+                     title: tooltip[:title],
+                     aria: {label: label},
                      autofocus: @inline_edit_focus,
-                     data: {action: "inline-edit#open", inline_edit_url_param: @inline_edit_path} do %>
+                     data: {action: "inline-edit#open", inline_edit_url_param: @inline_edit_path, **tooltip[:data]} do %>
         <%= helpers.svg "tabler/outline/pencil", class: "size-4" %>
       <% end %>
     </div>
