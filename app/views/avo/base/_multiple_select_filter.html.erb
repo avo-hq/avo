@@ -1,21 +1,25 @@
-<div
-  class="filters-section__body"
-  data-controller="multiple-select-filter"
-  data-filter-name="<%= filter.name %>"
-  data-multiple-select-filter-keep-filters-panel-open-value="<%= @resource.keep_filters_panel_open %>">
-  <% options = filter.options %>
-  <%= select_tag filter.id, filter_options_for_select(options, filter.selected_value(@applied_filters)),
-    class: input_classes("filters-multi-select w-full"),
-    multiple: true,
-    size: filter_options_rows(options).clamp(2, 4),
-    id: "avo_filters_#{filter.id.parameterize.underscore}",
-    "data-filter-class": filter.class.to_s,
-    "data-multiple-select-filter-target": "selector" %>
+<% if filter.class.try(:searchable) %>
+  <%= render partial: "avo/base/searchable_filter", locals: {filter: filter, multiple: true} %>
+<% else %>
+  <div
+    class="filters-section__body"
+    data-controller="multiple-select-filter"
+    data-filter-name="<%= filter.name %>"
+    data-multiple-select-filter-keep-filters-panel-open-value="<%= @resource.keep_filters_panel_open %>">
+    <% options = filter.options %>
+    <%= select_tag filter.id, filter_options_for_select(options, filter.selected_value(@applied_filters)),
+      class: input_classes("filters-multi-select w-full"),
+      multiple: true,
+      size: filter_options_rows(options).clamp(2, 4),
+      id: "avo_filters_#{filter.id.parameterize.underscore}",
+      "data-filter-class": filter.class.to_s,
+      "data-multiple-select-filter-target": "selector" %>
 
-  <div class="flex justify-end">
-    <%= a_button style: :primary, size: :sm, data: {action: "multiple-select-filter#changeFilter"} do %>
-      <%= filter.button_label || "#{t("avo.filter_by")} #{filter.name}" %>
-    <% end %>
+    <div class="flex justify-end">
+      <%= a_button style: :primary, size: :sm, data: {action: "multiple-select-filter#changeFilter"} do %>
+        <%= filter.button_label || "#{t("avo.filter_by")} #{filter.name}" %>
+      <% end %>
+    </div>
+    <%= link_to "url_redirect", request.url, data: {"multiple-select-filter-target": "urlRedirect", "turbo-frame": params[:turbo_frame]}, class: "hidden" %>
   </div>
-  <%= link_to "url_redirect", request.url, data: {"multiple-select-filter-target": "urlRedirect", "turbo-frame": params[:turbo_frame]}, class: "hidden" %>
-</div>
+<% end %>

@@ -68,6 +68,19 @@ select.filters-multi-select option {
   @apply rounded-md px-2 py-1 text-sm text-foreground;
 }
 
+/* Once something is picked, the placeholder would take a line of its own below the tags. */
+.filters-search .tagify:not(.tagify--empty) .tagify__input::before {
+  @apply hidden;
+}
+
+.filters-search__group {
+  @apply px-2 pt-2 pb-1 text-xs font-medium text-content-secondary;
+}
+
+.filters-search__empty {
+  @apply px-2 py-1.5 text-sm text-content-secondary;
+}
+
 .filters-section .button {
   @apply whitespace-normal text-start;
 }

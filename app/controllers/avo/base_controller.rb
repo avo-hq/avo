@@ -18,7 +18,7 @@ module Avo
     before_action :set_inline_edit_field, only: [:edit, :update], if: :inline_edit_params
     before_action :fill_record, if: :filling_record?
     # AssociationsController authorizes each of its actions itself, so a new action needs its own check
-    before_action :authorize_base_action, except: [:preview, :search, :dependents], if: -> { controller_name != "associations" }
+    before_action :authorize_base_action, except: [:preview, :search, :dependents, :filter_options], if: -> { controller_name != "associations" }
     before_action :set_pagy_locale, only: :index
 
     before_action :set_modal_params
@@ -251,6 +251,13 @@ module Avo
       render json: {message: summary && t("avo.destroy_also_deletes", records: summary)}
     end
 
+    # The options of a searchable filter that looks them up as the user types. They answer whoever may open the index.
+    def filter_options
+      authorize_action @resource.model_class, :index
+
+      render_filter_options
+    end
+
     def search
       # Do not remove this method, it is implemented on avo-advanced_search
       # Just a placeholder to avoid:
@@ -263,6 +270,17 @@ module Avo
     end
 
     private
+
+    def render_filter_options
+      @resource.hydrate(view: Avo::ViewInquirer.new(:index))
+      set_filters
+
+      filter = @filters.find { |filter| filter.try(:server_search?) && filter.class.to_param == params[:filter_id] }
+      return head :not_found unless filter
+
+      query = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
+      render json: filter.choices(filter.search_options(query))
+    end
 
     # `authorize_base_action` runs after filling, so a policy can check the submitted values. An existing
     # record is also authorized as loaded, or submitting a new owner would make it pass an owner-only policy.
@@ -451,14 +469,23 @@ module Avo
     end
 
     def set_filters
-      @filters = @resource
-        .get_filters
-        .map do |filter|
-          filter[:class].new arguments: filter[:arguments]
-        end
-        .select do |filter|
-          filter.visible_in_view(resource: @resource, parent_resource: @parent_resource)
-        end
+      filters = @resource.get_filters.map { |filter| filter[:class].new arguments: filter[:arguments] }
+      assert_unique_filter_searches!(filters)
+
+      @filters = filters.select do |filter|
+        filter.visible_in_view(resource: @resource, parent_resource: @parent_resource)
+      end
+    end
+
+    # A search finds its filter by `to_param`, so of two filters sharing one, the first would answer for both.
+    # Hidden filters count too, or only some users would see the error.
+    def assert_unique_filter_searches!(filters)
+      searched = filters.select { |filter| filter.try(:server_search?) }.map(&:class).uniq
+      name, clashing = searched.group_by(&:to_param).find { |_name, classes| classes.many? }
+      return unless name
+
+      raise "Duplicate filter params on #{@resource.class}: #{name.inspect} <- #{clashing.join(", ")}. " \
+        "Override `self.to_param` on one of them."
     end
 
     def set_actions

@@ -74,6 +74,8 @@ Avo.configure do |config|
   # }.freeze
   # config.model_resource_mapping = {}
   # config.default_view_type = :table
+  # Set to false to let a table's column names scroll away with the page
+  # config.sticky_table_headers = true
   # config.resource_default_view = :show # :show or :edit, the page a record's links open
   # Load only these resources instead of every class in app/avo/resources
   # config.resources = [

@@ -98,7 +98,7 @@ class Avo::Resources::Items::Holder
 
   private
 
-  def add_invalid_field(payload, alert_type: :error)
+  def add_invalid_field(payload)
     invalid_fields << payload
   end
 

@@ -18,7 +18,7 @@ module Avo
         add_array_prop args, :delimiters, [","]
         add_array_prop args, :suggestions
         add_string_prop args, :suggestions_max_items
-        add_string_prop args, :mode, nil
+        add_string_prop args, :mode
         add_string_prop args, :fetch_values_from
       end
 

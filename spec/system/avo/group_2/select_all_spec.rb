@@ -262,6 +262,45 @@ RSpec.describe "SelectAll", type: :system do
       end
     end
   end
+
+  describe "selecting the page from the header checkbox" do
+    # More than one page at both sizes, so both runs render the same "select all matching" banner.
+    let!(:random_fishes) { create_list :fish, 20 }
+
+    def style_recalculations_for_select_all(rows)
+      visit "/admin/resources/fish?per_page=#{rows}&view_type=table"
+      expect(page).to have_css("[data-item-select-all-target='itemCheckbox']", count: rows)
+
+      cdp = page.driver.browser.page
+      cdp.command("Performance.enable")
+      count = -> { cdp.command("Performance.getMetrics")["metrics"].find { _1["name"] == "RecalcStyleCount" }["value"] }
+      before = count.call
+      page.evaluate_async_script(<<~JS)
+        const done = arguments[0]
+        document.querySelector("[data-item-select-all-target='checkbox']").click()
+        requestAnimationFrame(() => setTimeout(done, 0))
+      JS
+      expect(page).to have_css("[data-item-select-all-target='itemCheckbox']:checked", count: rows)
+
+      count.call - before
+    end
+
+    it "costs the browser no more style work on a longer page" do
+      expect(style_recalculations_for_select_all(8)).to be <= style_recalculations_for_select_all(2) + 1
+    end
+
+    it "leaves a disabled row checkbox unselected" do
+      visit "/admin/resources/fish?per_page=8&view_type=table"
+      checkboxes = all("[data-item-select-all-target='itemCheckbox']", count: 8)
+      page.execute_script("arguments[0].disabled = true", checkboxes.first)
+
+      check_select_all
+
+      expect(page).to have_css("[data-item-select-all-target='itemCheckbox']:checked", count: 7)
+      expect(checkboxes.first).not_to be_checked
+      expect(page).to have_css("tr.selected-row", count: 7)
+    end
+  end
 end
 
 def uncheck_first_record

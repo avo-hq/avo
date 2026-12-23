@@ -43,6 +43,7 @@ module Avo
     attr_accessor :time_format
     attr_reader :field_defaults
     attr_accessor :default_view_type
+    attr_accessor :sticky_table_headers
     attr_accessor :license_key
     attr_accessor :authorization_methods
     attr_accessor :authenticate
@@ -274,6 +275,7 @@ module Avo
       @resource_row_controls_config = {}
       @hotkeys = {}
       @back_to_top = {}
+      @sticky_table_headers = true
       @associations = {}
       @global_search = {
         enabled: true,
