@@ -47,6 +47,37 @@ RSpec.describe "ShiftSelectRecords", type: :system do
     end
   end
 
+  describe "on a long page" do
+    let!(:fishes) { create_list :fish, 72 }
+
+    def style_recalcs
+      cdp = page.driver.browser.page
+      cdp.command("Performance.enable")
+      cdp.command("Performance.getMetrics")["metrics"].find { |metric| metric["name"] == "RecalcStyleCount" }["value"]
+    end
+
+    def style_recalcs_for_range(from, to)
+      row_checkbox(from).click
+      before = style_recalcs
+      row_checkbox(to).click(:shift)
+      expect(checked_row_indexes).to include(*(from..to))
+
+      style_recalcs - before
+    end
+
+    # Clicking each row in the range made the browser recompute styles once per row.
+    it "selects a wide range without recomputing styles for every row in it" do
+      visit "/admin/resources/fish?per_page=72"
+      expect(page).to have_selector record_selector_checkbox_selector, count: 72
+
+      short_range = style_recalcs_for_range(0, 10)
+      long_range = style_recalcs_for_range(11, 71)
+
+      expect(checked_row_indexes).to eq (0..71).to_a
+      expect(long_range - short_range).to be < 25
+    end
+  end
+
   # A show page renders one table per has_many association, and every table numbers its rows from
   # zero, so an index only identifies a row within its own table.
   describe "with more than one table on the page" do
