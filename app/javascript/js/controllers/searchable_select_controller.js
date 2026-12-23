@@ -21,6 +21,8 @@ export default class extends Controller {
 
   searchCount = 0
 
+  searching = false
+
   fetchChoices = debouncePromise((url) => fetch(url, { headers: { Accept: 'application/json' } }), 300)
 
   connect() {
@@ -151,6 +153,7 @@ export default class extends Controller {
       this.tagify.on('input', ({ detail }) => this.search(detail.value))
       this.tagify.on('edit:input', ({ detail }) => this.search(detail.data.newValue))
       this.tagify.on('focus', () => this.search(''))
+      this.tagify.DOM.scope.addEventListener('keydown', this.holdEnter, true)
       // Tagify fills the input on a paste, or the pick typed over, without reporting it as input
       this.tagify.DOM.scope.addEventListener('paste', ({ target }) => setTimeout(() => this.search(target.textContent)))
     }
@@ -194,7 +197,16 @@ export default class extends Controller {
     return this.tagify.whitelist.find((choice) => choice.value === value)?.label ?? value
   }
 
+  // Before the results are in, Enter has nothing to pick, and Tagify would clear what was typed.
+  holdEnter = (event) => {
+    if (event.key !== 'Enter' || !this.searching) return
+
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
   async search(query) {
+    this.searching = true
     this.searchCount += 1
     const search = this.searchCount
 
@@ -209,8 +221,12 @@ export default class extends Controller {
       // Offline: the empty list says nothing was found, and the next keystroke tries again.
     }
 
-    // The user kept typing, or left the field or the page
-    if (search !== this.searchCount || !this.tagify || !this.element.contains(document.activeElement)) return
+    // The user kept typing
+    if (search !== this.searchCount) return
+
+    this.searching = false
+    // The user left the field or the page
+    if (!this.tagify || !this.element.contains(document.activeElement)) return
 
     this.tagify.whitelist = choices
     // The server did the matching, maybe on something other than the label, so every result shows. Tagify only

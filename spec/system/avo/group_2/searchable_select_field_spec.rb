@@ -103,7 +103,9 @@ RSpec.describe "Searchable select field", type: :system do
     action = Class.new(Avo::BaseAction) do
       self.name = "Pick a team"
       self.standalone = true
+
       def fields = field(:team, as: :select, searchable: true, include_blank: true, options: {Legal: "legal", HR: "hr"})
+
       def handle(fields:, **) = succeed("Picked #{fields[:team]}")
     end
     stub_const("Avo::Actions::PickATeam", action)
