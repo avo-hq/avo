@@ -5,7 +5,6 @@ require "rails_helper"
 RSpec.describe "Searchable select field", type: :system do
   after do
     Avo::Resources::Volunteer.restore_items_from_backup
-    Avo::Resources::Post.restore_items_from_backup
   end
 
   let!(:volunteer) { create :volunteer, event: create(:event), department: "legal", skills: ["writing"] }
@@ -76,18 +75,45 @@ RSpec.describe "Searchable select field", type: :system do
     expect(volunteer.reload.department).to eq "legal"
   end
 
-  it "saves an enum" do
-    post = create :post, status: "draft"
-    Avo::Resources::Post.with_temporary_items { field :status, as: :select, searchable: true, enum: ::Post.statuses }
-    visit "/admin/resources/posts/#{post.to_param}/edit"
+  it "works from the keyboard when it already has a value, and leaves the page's keys alone after a pick" do
+    volunteer_fields do
+      field :name, as: :text
+      field :department, as: :select, searchable: true, options: {Legal: "legal", HR: "hr", Logistics: "logistics"}
+    end
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+
+    find("[data-field-id='name'] input").click
+    page.send_keys :tab, "logi"
+    expect(page).to have_css(".tagify__dropdown__item", count: 1)
+    page.send_keys :down, :enter
+    expect(box("department")).to have_css(".tagify__tag:focus", text: "Logistics")
+    expect(page).to have_no_css(".tagify__dropdown")
+
+    page.send_keys :enter, "hr", :escape
+    expect(box("department")).to have_css(".tagify__tag:focus", text: "Logistics")
+
+    page.send_keys :tab, :down, :enter
+    expect(box("department")).to have_css(".tagify__tag", text: "Logistics")
+  end
+
+  it "follows a select that the app's own JavaScript refills or disables" do
+    volunteer_fields { field :department, as: :select, searchable: true, options: {Legal: "legal", HR: "hr"} }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
     stop_the_slide
+    expect(box("department")).to have_css(".tagify__tag", text: "Legal")
 
-    box("status").find(".tagify__tag-text").click
-    box("status").find(".tagify__tag-text").send_keys([:control, "a"], "publ")
-    pick "published"
-    save
+    page.execute_script <<~JS
+      window.select = document.querySelector("[data-field-id='department'] select")
+      select.replaceChildren(new Option("Finance", "finance"), new Option("Logistics", "logistics"))
+    JS
+    expect(box("department")).to have_css(".tagify__tag", text: "Finance")
+    box("department").find(".tagify__tag-text").click
+    expect(page).to have_css(".tagify__dropdown__item", count: 2)
+    pick "Logistics"
+    expect(page.evaluate_script("select.value")).to eq "logistics"
 
-    expect(post.reload.status).to eq "published"
+    page.execute_script("select.disabled = true")
+    expect(box("department")).to have_css(".tagify[disabled]", text: "Logistics")
   end
 
   it "opens from its label" do

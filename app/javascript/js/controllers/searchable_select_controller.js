@@ -21,8 +21,6 @@ export default class extends Controller {
 
   searchCount = 0
 
-  searching = false
-
   fetchChoices = debouncePromise((url) => fetch(url, { headers: { Accept: 'application/json' } }), 300)
 
   connect() {
@@ -71,6 +69,11 @@ export default class extends Controller {
     group: option.closest('optgroup')?.label,
   })
 
+  // Only a single select has one: it covers the input, so it takes the focus in its place.
+  get pick() {
+    return this.multiple ? null : this.tagify.getTagElms()[0]
+  }
+
   build = () => {
     if (this.tagify) return
 
@@ -79,17 +82,21 @@ export default class extends Controller {
     if (!this.clearable) this.input.classList.add('searchable-select--always-picked')
     this.input.placeholder = this.blankOption?.text || this.placeholderValue
     this.input.disabled = this.selectTarget.disabled
+    // Tagify reports its picks as JSON in a `change` of its own, which would reach the form's listeners
+    this.input.addEventListener('change', (event) => event.stopPropagation())
     this.selectTarget.after(this.input)
     this.selectTarget.hidden = true
 
     this.initTagify()
     this.labels = [...this.selectTarget.labels]
     this.labels.forEach((label) => label.addEventListener('click', this.focusInput))
+    this.observer.observe(this.selectTarget, { childList: true, subtree: true, attributeFilter: ['disabled'] })
   }
 
   teardown = () => {
     if (!this.tagify) return
 
+    this.observer.disconnect()
     this.labels.forEach((label) => label.removeEventListener('click', this.focusInput))
     this.tagify.destroy()
     this.tagify = null
@@ -102,14 +109,32 @@ export default class extends Controller {
     if (detail.renderMethod === 'morph') this.teardown()
   }
 
-  focusInput = () => this.tagify.DOM.input.focus()
+  rebuild = () => {
+    this.teardown()
+    this.build()
+  }
+
+  // The app may swap the select's options, or disable it
+  observer = new MutationObserver(this.rebuild)
+
+  focusInput = () => (this.pick || this.tagify.DOM.input).focus()
+
+  // Tagify replaces the pick it had focused, which leaves the focus on the page
+  restoreFocus = () => {
+    if (this.tagify && !this.multiple && document.activeElement === document.body) this.focusInput()
+  }
+
+  typeOverPick() {
+    this.tagify.editTag(this.pick)
+    getSelection().selectAllChildren(this.tagify.getTagTextNode(this.pick))
+  }
 
   initTagify() {
     const { emptyLabelValue } = this
 
     this.tagify = new Tagify(this.input, {
       mode: this.multiple ? null : 'select',
-      whitelist: this.choices,
+      whitelist: this.selected,
       enforceWhitelist: true,
       // Tagify also takes a typed label for a whitelisted value, and would pick the label itself.
       validate: ({ value }) => (this.tagify?.whitelist ?? []).some((choice) => choice.value === value),
@@ -147,13 +172,16 @@ export default class extends Controller {
     this.describeInput()
     this.groupSuggestions()
     this.tagify.addTags(this.selected, true, true)
+    // Tagify renders the whole list on every tag it adds, open or not, so it only gets the list now
+    this.tagify.whitelist = this.choices
+    this.describePick()
     this.tagify.on('change', () => this.updateSelect())
+    this.tagify.DOM.scope.addEventListener('keydown', this.onKeydown, true)
 
     if (this.searchUrlValue) {
       this.tagify.on('input', ({ detail }) => this.search(detail.value))
       this.tagify.on('edit:input', ({ detail }) => this.search(detail.data.newValue))
-      this.tagify.on('focus', () => this.search(''))
-      this.tagify.DOM.scope.addEventListener('keydown', this.holdEnter, true)
+      this.tagify.on('focus', () => { if (document.activeElement !== this.pick) this.search('') })
       // Tagify fills the input on a paste, or the pick typed over, without reporting it as input
       this.tagify.DOM.scope.addEventListener('paste', ({ target }) => setTimeout(() => this.search(target.textContent)))
     }
@@ -169,22 +197,37 @@ export default class extends Controller {
     this.tagify.on('dropdown:hide', () => input.setAttribute('aria-expanded', 'false'))
   }
 
+  describePick() {
+    if (!this.pick || this.input.disabled) return
+
+    this.pick.tabIndex = 0
+    this.pick.setAttribute('role', 'combobox')
+    this.pick.setAttribute('aria-expanded', 'false')
+    this.pick.setAttribute('aria-label', this.labelValue)
+  }
+
   updateSelect() {
     const picks = this.tagify.value
     const before = this.selected
 
     if (picks.length === 0 && !this.clearable) {
       this.tagify.addTags(before, true, true)
+      this.describePick()
+      setTimeout(this.restoreFocus)
 
       return
     }
 
     // A pick the server found is not among the select's options yet
-    picks.filter(({ value }) => !this.options.some((option) => option.value === value))
+    const known = new Set(this.options.map(({ value }) => value))
+    picks.filter(({ value }) => !known.has(value))
       .forEach(({ value }) => this.selectTarget.add(new Option(this.labelFor(value), value)))
+    this.observer.takeRecords()
 
     const values = picks.length > 0 || this.multiple ? picks.map(({ value }) => value) : ['']
     this.options.forEach((option) => { option.selected = values.includes(option.value) })
+    this.describePick()
+    setTimeout(this.restoreFocus)
 
     if (String(before.map(({ value }) => value)) === String(this.selected.map(({ value }) => value))) return
 
@@ -197,16 +240,31 @@ export default class extends Controller {
     return this.tagify.whitelist.find((choice) => choice.value === value)?.label ?? value
   }
 
-  // Before the results are in, Enter has nothing to pick, and Tagify would clear what was typed.
-  holdEnter = (event) => {
-    if (event.key !== 'Enter' || !this.searching) return
+  onKeydown = (event) => {
+    const { key } = event
 
-    event.preventDefault()
-    event.stopPropagation()
+    if (event.target === this.pick) {
+      const types = key.length === 1 && key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey
+      if (types || ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(key)) {
+        // A typed letter goes on to replace the pick's text
+        if (!types) event.preventDefault()
+        event.stopPropagation()
+        this.typeOverPick()
+      }
+
+      return
+    }
+
+    if (key === 'Enter') {
+      // Text that matches nothing would get a line break
+      event.preventDefault()
+      // Before the results are in there is nothing to pick, and Tagify would clear what was typed
+      if (this.tagify.state.isLoading) event.stopPropagation()
+    }
+    if (['Enter', 'Escape'].includes(key)) setTimeout(this.restoreFocus)
   }
 
   async search(query) {
-    this.searching = true
     this.searchCount += 1
     const search = this.searchCount
 
@@ -221,12 +279,8 @@ export default class extends Controller {
       // Offline: the empty list says nothing was found, and the next keystroke tries again.
     }
 
-    // The user kept typing
-    if (search !== this.searchCount) return
-
-    this.searching = false
-    // The user left the field or the page
-    if (!this.tagify || !this.element.contains(document.activeElement)) return
+    // The user kept typing, or left the field or the page
+    if (search !== this.searchCount || !this.tagify || !this.element.contains(document.activeElement)) return
 
     this.tagify.whitelist = choices
     // The server did the matching, maybe on something other than the label, so every result shows. Tagify only

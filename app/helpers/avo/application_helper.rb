@@ -256,10 +256,15 @@ module Avo
         params: request.query_parameters.merge(encoded_filters: encode_filter_params(@applied_filters))
       }
 
-      if @parent_record.present?
-        avo.public_send(:"resources_#{@parent_resource.route_key}_associations_filter_options_path", @parent_record.to_param, params[:related_name], options)
+      filter_options_path(resource: @resource, parent_resource: @parent_resource, parent_record: @parent_record, related_name: params[:related_name], **options)
+    end
+
+    # On an association's table, the search runs under that table's own authorization.
+    def filter_options_path(resource:, parent_resource: nil, parent_record: nil, related_name: nil, **options)
+      if parent_record.present?
+        avo.public_send(:"resources_#{parent_resource.route_key}_associations_filter_options_path", parent_record.to_param, related_name, options)
       else
-        avo.public_send(:"resources_#{@resource.route_key}_filter_options_path", options)
+        avo.public_send(:"resources_#{resource.route_key}_filter_options_path", options)
       end
     end
 
@@ -279,7 +284,7 @@ module Avo
     def searchable_filter_options(filter, applied)
       selected = filter.selected_choices(applied)
       choices = filter.server_search? ? [] : filter.choices(filter.options)
-      choices += selected.reject { |pick| choices.any? { |choice| choice[:value] == pick[:value] } }
+      choices |= selected
 
       safe_join(
         choices.group_by { |choice| choice[:group] }.map do |group, grouped|

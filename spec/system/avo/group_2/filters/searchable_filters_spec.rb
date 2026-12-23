@@ -98,6 +98,16 @@ RSpec.describe "Searchable filters", type: :system do
       expect(page).to have_no_css(".tagify__dropdown")
     end
 
+    it "keeps what was typed when Enter comes before the results" do
+      filter_control("Author").find(".tagify__input").send_keys("bog", :enter)
+      expect(page).to have_css(".tagify__dropdown__item", text: bogdan.name, count: 1)
+
+      filter_control("Author").find(".tagify__input").send_keys(:enter)
+      wait_for_loaded
+      open_filters if page.has_no_css?(".filters__panel")
+      expect(filter_control("Author")).to have_css(".tagify__tag", text: bogdan.name)
+    end
+
     it "searches for pasted text" do
       25.times { |i| create :user, first_name: "Aaron", last_name: "A#{i}" }
       zed = create :user, first_name: "Zed", last_name: "Zimmer"
