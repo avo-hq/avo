@@ -43,6 +43,7 @@ export default class extends Controller {
   connect() {
     useClickOutside(this)
     this.boundHandleKeydown = this.handleKeydown.bind(this)
+    if (this.hasMenuTarget && this.isOpen) this.maybeFlip()
   }
 
   disconnect() {
@@ -115,6 +116,9 @@ export default class extends Controller {
   }
 
   handleKeydown(event) {
+    // Tagify's box walks its own suggestions with the arrows
+    if (event.target.isContentEditable && event.key.startsWith('Arrow')) return
+
     const items = this.focusableItems
     if (items.length === 0) return
 
