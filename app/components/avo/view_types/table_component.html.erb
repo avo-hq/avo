@@ -22,7 +22,7 @@
         <%= tag.div class: class_names("w-full", "sticky-table": sticky), data: {controller: ("sticky-table" if sticky)} do %>
           <% if @pagy.pages > 1 %>
             <div
-              class="<%= class_names("z-30 ms-10 hidden w-[calc(100%-4rem)]", sticky ? "sticky-table__message" : "absolute mt-1.5") %>"
+              class="<%= class_names("z-30 ms-11 hidden w-[calc(100%-4rem)]", sticky ? "sticky-table__message" : "absolute mt-1.5") %>"
               data-item-select-all-target="selectAllOverlay">
               <div class="flex items-center ps-2 bg-secondary w-full">
                 <div data-item-select-all-target="unselectedMessage">

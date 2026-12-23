@@ -28,8 +28,9 @@ RSpec.describe "Sticky table header", type: :system do
     end
   end
 
+  # The cells, because browsers without single-axis scroll containers move those and leave the thead behind.
   def expect_pinned(table)
-    eventually { expect(rect("#{table} thead")["top"]).to be_within(1).of(rect(".breadcrumbs")["bottom"]) }
+    eventually { expect(rect("#{table} thead th")["top"]).to be_within(1).of(rect(".breadcrumbs")["bottom"]) }
   end
 
   describe "on an index page" do
@@ -55,7 +56,7 @@ RSpec.describe "Sticky table header", type: :system do
       expect(page).to have_css("#{table} tbody input[type=checkbox]:checked", count: 12)
       expect(page).to have_text "records selected on this page"
       message = rect("[data-item-select-all-target='selectAllOverlay'] > div")
-      expect(message["top"]).to be_between(rect(".breadcrumbs")["bottom"], rect("#{table} thead")["bottom"])
+      expect(message["top"]).to be_between(rect(".breadcrumbs")["bottom"], rect("#{table} thead th")["bottom"])
     end
 
     it "scrolls a row reached with the keyboard clear of the header" do
@@ -66,7 +67,7 @@ RSpec.describe "Sticky table header", type: :system do
 
       eventually do
         expect(page).to have_css("#{table} tbody tr:nth-child(11).is-keyboard-focused", wait: 0)
-        expect(rect("#{table} tbody tr:nth-child(11)")["top"]).to be >= rect("#{table} thead")["bottom"]
+        expect(rect("#{table} tbody tr:nth-child(11)")["top"]).to be >= rect("#{table} thead th")["bottom"]
       end
     end
 
@@ -77,7 +78,7 @@ RSpec.describe "Sticky table header", type: :system do
       expect(page).to have_css(".filters__panel")
       eventually do
         panel = rect(".filters__panel")
-        header = rect("#{table} thead")
+        header = rect("#{table} thead th")
         expect(panel["bottom"]).to be > header["bottom"]
         x, y = panel["left"] + 40, header["top"] + header["height"] / 2
         expect(page.evaluate_script("document.elementFromPoint(#{x}, #{y}).closest('.filters__panel') !== null")).to be true
@@ -90,7 +91,7 @@ RSpec.describe "Sticky table header", type: :system do
       visit "/admin/resources/fish"
       scroll_to_offset("#{table} tbody tr:nth-child(10)", 300)
 
-      expect(rect("#{table} thead")["bottom"]).to be < 0
+      expect(rect("#{table} thead th")["bottom"]).to be < 0
     end
   end
 
@@ -116,8 +117,7 @@ RSpec.describe "Sticky table header", type: :system do
     expect(page).to have_no_css(".sticky-table--native")
     scroll_to_offset("#{table} tbody tr:nth-child(10)", 300)
 
-    # The cells move here, not the thead.
-    eventually { expect(rect("#{table} thead th")["top"]).to be_within(1).of(rect(".breadcrumbs")["bottom"]) }
+    expect_pinned(table)
 
     # A short window, so the page can scroll the table's last rows under the breadcrumbs.
     page.current_window.resize_to(700, 180)
@@ -157,7 +157,7 @@ RSpec.describe "Sticky table header", type: :system do
 
       scroll_to_offset("#{reviews} tbody tr:nth-child(4)", 200)
       expect_pinned(reviews)
-      expect(rect("#{comments} thead")["bottom"]).to be <= rect(comments)["bottom"] + 1
+      expect(rect("#{comments} thead th")["bottom"]).to be <= rect(comments)["bottom"] + 1
     end
 
     it "scrolls a control reached with Shift+Tab clear of the header" do
@@ -170,7 +170,7 @@ RSpec.describe "Sticky table header", type: :system do
       eventually do
         focused = page.evaluate_script("document.activeElement.closest('tbody tr') && document.activeElement.getBoundingClientRect().toJSON()")
         expect(focused).to be_present, "focus left the table's rows"
-        expect(focused["top"]).to be >= rect("#{comments} thead")["bottom"]
+        expect(focused["top"]).to be >= rect("#{comments} thead th")["bottom"]
       end
     end
   end
