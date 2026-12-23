@@ -7,8 +7,6 @@ import range from 'lodash/range'
 export default class extends Controller {
   lastCheckedIndex = null
 
-  autoClicking = false
-
   // Every lookup in here is scoped to this controller's element. A page can hold several tables (a
   // show page renders one per has_many association) and each numbers its rows from zero, so a
   // document-wide lookup by index always lands in the first table.
@@ -38,11 +36,6 @@ export default class extends Controller {
 
   // Toggle multiple items
   toggleMultiple(event) {
-    // this check is to prevent the method from running twice when the script clicks the checkboxes
-    if (this.autoClicking) {
-      return
-    }
-
     // Ranges are addressed by row. Index view types outside a table (avo-notifications renders one)
     // give this component an index but no row to walk up to, so there's nothing to span.
     if (!event.target.closest('tr')) {
@@ -66,26 +59,21 @@ export default class extends Controller {
     const currentIndex = parseInt(event.target.dataset.index)
     const theRange = difference(range(this.lastCheckedIndex, currentIndex), [this.lastCheckedIndex, currentIndex])
 
-    // Set the autoClicking flag to true to prevent the method from running twice
-    this.autoClicking = true
-
     // Get the state of the target checkbox
     const state = event.target.checked
 
-    // Loop through the range of rows and toggle the checkboxes
+    // click() makes the browser recompute styles once per row. Input and change run the same row handlers.
     theRange.forEach((index) => {
       const checkbox = this.#checkboxAt(index)
 
-      // Toggle the checkbox if it's not in the same state as the target checkbox
       if (checkbox.checked !== state) {
-        checkbox.click()
+        checkbox.checked = state
+        checkbox.dispatchEvent(new Event('input', { bubbles: true }))
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }))
       }
     })
 
     this.#setEndingIndex(event)
-
-    // Reset the autoClicking flag
-    this.autoClicking = false
 
     // Reset the last checked index
     this.#resetLastCheckedIndex()
