@@ -47,7 +47,7 @@
             <%= render Avo::ClipboardComponent.new(value: @field.value) %>
           <% end %>
           <% if @inline_edit %>
-            <%= render Avo::InlineEditTriggerComponent.new(field: @field, controller: "inline-edit-row", **@inline_edit) %>
+            <%= render Avo::InlineEditTriggerComponent.new(field: @field, controller: "inline-edit-row", **@inline_edit.except(:copy)) %>
           <% end %>
         </div>
       <% elsif on_edit? %>

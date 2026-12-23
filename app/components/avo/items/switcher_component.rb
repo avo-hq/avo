@@ -81,11 +81,16 @@ class Avo::Items::SwitcherComponent < Avo::ResourceComponent
   def inline_edit_args(field)
     return {} unless field.inline_edit && resource.show_inline_edit_ids&.include?(field.id)
 
+    # A field can be declared more than once, each time drawn its own way, so a row says which one it is
+    copy = resource.only_fields.select { |declared| declared.id == field.id }.index(item)
     # The form is drawn on its own, so it needs the layout this row gets from its container
-    params = {field: field.id, view: :show, type: field.type, stacked: @field_component_extra_args[:stacked]}.compact
+    params = {inline_edit: {field: field.id, view: :show, copy:, stacked: @field_component_extra_args[:stacked]}.compact}
+
     {inline_edit: {
-      path: helpers.edit_resource_path(resource: resource, record: resource.record, inline_edit: params),
-      autofocus: field.id == resource.inline_edit_focus
+      copy:,
+      path: helpers.edit_resource_path(resource: resource, record: resource.record, **params),
+      # The row a save came from takes the focus back
+      autofocus: request.query_parameters.slice(:inline_edit).to_query == params.to_query
     }}
   end
 

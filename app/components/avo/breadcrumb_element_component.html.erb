@@ -14,5 +14,5 @@
     <%= helpers.svg @icon, class: "breadcrumb-element__icon" %>
   <% end %>
 
-  <%= content_tag :span, @text, class: "breadcrumb-element__text" %>
+  <%= content_tag :span, @text, class: "breadcrumb-element__text", data: @data %>
 <% end %>

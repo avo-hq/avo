@@ -83,10 +83,10 @@ since avo-hq/avo#5243, which is unreleased, so the same switch can cover both pa
   `show` action, so it skips them. A lazy tab in a has_one panel loads from the record's own address, so its URL carries
   `in_association`. Previews and action modals never go through it.
 - KTD3. **The form is a Turbo frame placed after the hidden row.** Cancel removes the frame and shows the row, with no
-  request. A save answers with streams that replace the field's rows. A field can be on the page as two types, or stacked
-  in a sidebar, so each type and place gets its own stream.
+  request. A save answers with streams that replace the field's rows. A field can be declared more than once, each
+  time drawn its own way, so a row carries which declaration it is, and each visible one gets its own stream.
 - KTD4. **Leaving the page drops the answer to a slow save**, so it never touches another record's page. The save itself
-  still happens. The page and Turbo's cache are not kept, so Back never shows the old value.
+  still happens. The form can't be cancelled while a save runs, or a refusal would go unnoticed. The page and Turbo's cache are not kept, so Back never shows the old value.
 - KTD5. **A changed slug is a redirect** to the record's new path with `replace`, since every link on the page names the
   old one.
 

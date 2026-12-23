@@ -141,7 +141,10 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
       add_stimulus_attributes_for(@action, attributes)
     end
 
-    add_controller(attributes, "inline-edit-row") if @inline_edit
+    if @inline_edit
+      add_controller(attributes, "inline-edit-row")
+      attributes[:inline_edit_copy] = @inline_edit[:copy]
+    end
     add_resizable_editor_attributes(attributes) if @view.form? && @field.resizable_editor?
 
     attributes[:action_target] = "requiredField" if required_on_action_form?

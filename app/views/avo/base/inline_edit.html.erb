@@ -4,7 +4,6 @@
 
 <% on_show = @inline_edit_params[:view] == "show" %>
 <% block = on_show ? "inline-edit-form" : "inline-edit" %>
-<% layout = on_show ? {stacked: (true if @inline_edit_params[:stacked].present?)} : {stacked: true} %>
 
 <%= turbo_frame_tag "inline_edit" do %>
   <%= form_with model: @record,
@@ -25,7 +24,7 @@
       field: @inline_edit_field,
       resource: @resource,
       form: form,
-      **layout,
+      stacked: on_show ? @inline_edit_params[:stacked].presence : true,
       full_width: true,
       autofocus: true
     ) %>

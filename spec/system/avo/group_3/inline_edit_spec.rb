@@ -186,6 +186,38 @@ RSpec.describe "Inline edit", type: :system do
       expect(row(:name)).to have_text("Apollo")
     end
 
+    it "keeps the form open while a save runs, so a refusal is seen" do
+      save_may_end = Queue.new
+      allow_any_instance_of(Project).to receive(:save!).and_wrap_original do |save, *args|
+        save_may_end.pop
+        save.call(*args)
+      end
+      open_row :name
+      type([:ctrl, "a"], :backspace, :enter)
+      expect(page).to have_css(".inline-edit-form form[aria-busy]")
+      type(:escape)
+      save_may_end << true
+
+      expect(page).to have_css(".inline-edit-form .field-wrapper__error", text: "Name can't be blank")
+      type(:escape)
+      expect(row(:name)).to have_text("Apollo")
+    end
+
+    it "gives the form the width of its row" do
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :text, width: 50
+        field :country, as: :text, width: 50
+      end
+      visit "/admin/resources/projects/#{project.to_param}"
+      width = row(:name).evaluate_script("this.offsetWidth")
+      open_row :name
+
+      expect(find(".inline-edit-form").evaluate_script("this.offsetWidth")).to eq width
+      expect(find(".inline-edit-form .field-wrapper").evaluate_script("this.offsetWidth")).to be > width / 2
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
     it "has the row, not an empty space, when the user comes back to a page left mid-edit" do
       open_row :name
       page.execute_script("Turbo.visit('/admin/resources/projects')")

@@ -110,7 +110,8 @@ module Avo
 
       add_via_breadcrumbs
 
-      add_breadcrumb title: @resource.record_title, path: nil, avatar: @resource.avatar, initials: @resource.initials, color: @resource.class.color
+      add_breadcrumb title: @resource.record_title, path: nil, avatar: @resource.avatar, initials: @resource.initials, color: @resource.class.color,
+        data: ({inline_edit_title: true} if @resource.show_inline_edit_ids.present?)
       add_breadcrumb title: I18n.t("avo.details").upcase_first, path: nil
 
       set_component_for __method__
@@ -632,7 +633,7 @@ module Avo
     end
 
     def inline_edit_params
-      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :type, :stacked, :index, :checked, columns: []])[:inline_edit]
+      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :copy, :stacked, :index, :checked, columns: []])[:inline_edit]
     end
 
     def set_inline_edit_field
@@ -650,7 +651,7 @@ module Avo
       on_show = inline_edit_params[:view] == "show"
 
       # The page's address and every link on it name a record that is not there anymore
-      if on_show && params[:id] != @record.to_param
+      if on_show && params[:id] != @record.to_param.to_s
         flash[:success] = update_success_message
         return render turbo_stream: turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
       end
@@ -661,29 +662,29 @@ module Avo
       render turbo_stream: [*page_streams, turbo_stream.avo_flash_alerts]
     end
 
-    # Updates every row the field has on the page, and the title, which can come from the field. A field's own `visible`
-    # block can hide it after the save, which leaves no row to put back.
+    # Updates every row the field has on the page, and the title, which can come from the field.
     def inline_edit_show_streams
       resource = @resource.class.new(record: @record, view: Avo::ViewInquirer.new(:show), user: _current_user, params:).detect_fields
       resource.show_inline_edit_ids = resource.inline_editable_ids
-      fields = resource.get_fields.select { |field| field.id == @inline_edit_field.id }.uniq(&:type)
-      row = ".inline-edit-row[data-field-id='#{@inline_edit_field.id}']"
+      copies = resource.only_fields.select { |field| field.id == @inline_edit_field.id }
+      visible_copies = copies & resource.visible_fields
 
-      [
-        turbo_stream.update_all("[data-inline-edit-title], .breadcrumb-element:nth-last-child(3) .breadcrumb-element__text", html: ERB::Util.html_escape(resource.record_title)),
-        *(fields.empty? ? turbo_stream.remove_all(row) : fields.flat_map { |field| inline_edit_show_row_streams(resource, field, row) })
-      ]
+      # The save can change which fields the resource declares, so the row it came from may have no field anymore
+      rows = [*copies.each_index, inline_edit_params[:copy].to_i].uniq.flat_map do |copy|
+        row = ".inline-edit-row[data-field-id='#{@inline_edit_field.id}'][data-inline-edit-copy='#{copy}']"
+
+        visible_copies.include?(copies[copy]) ? inline_edit_show_row_streams(resource, copies[copy], row) : turbo_stream.remove_all(row)
+      end
+
+      [turbo_stream.update_all("[data-inline-edit-title]", html: ERB::Util.html_escape(resource.record_title)), *rows]
     end
 
-    # One field can be a text in the main card and an avatar in the sidebar, which stacks its rows.
+    # A sidebar stacks its rows, and only the page knows which rows are in one.
     def inline_edit_show_row_streams(resource, field, row)
-      {":not(.resource-sidebar-component *)" => {}, ":is(.resource-sidebar-component *)" => {stacked: true}}.map do |place, layout|
-        edited = inline_edit_params[:type] == field.type && inline_edit_params[:stacked].present? == layout.any?
-        resource.inline_edit_focus = (field.id if edited)
+      {":not" => {}, ":is" => {stacked: true}}.map do |place, layout|
+        component = Avo::Items::SwitcherComponent.new(resource:, view: resource.view, item: field, index: 0, field_component_extra_args: layout)
 
-        turbo_stream.replace_all("#{row}[data-field-type='#{field.type}']#{place}", render_to_string(Avo::Items::SwitcherComponent.new(
-          resource:, view: resource.view, item: field, index: 0, field_component_extra_args: layout
-        ), layout: false))
+        turbo_stream.replace_all("#{row}#{place}(.resource-sidebar-component *)", component)
       end
     end
 

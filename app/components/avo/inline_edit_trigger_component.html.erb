@@ -4,6 +4,6 @@
                title: tooltip[:title],
                aria: {label: label},
                autofocus: @autofocus,
-               data: {action: "#{@controller}#open", "#{@controller}-url-param": @path, **tooltip[:data]} do %>
+               data: {action: "#{@controller}#open", "#{@controller}-url-param": @path, "#{@controller}-width-param": @field.width_class, **tooltip[:data]} do %>
   <%= helpers.svg "tabler/outline/pencil", class: "size-4" %>
 <% end %>
