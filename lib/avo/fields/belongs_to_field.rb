@@ -87,6 +87,9 @@ module Avo
         @can_create = args[:can_create].nil? ? true : args[:can_create]
         @link_to_record = args[:link_to_record].present? ? args[:link_to_record] : false
         @link_to_child_resource = args[:link_to_child_resource]
+
+        # Memoized later; declared now for one instance variable layout (see BaseField::LATER_INSTANCE_VARIABLES)
+        @foreign_key = @target_resource = nil
       end
 
       def value
