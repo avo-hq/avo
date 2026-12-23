@@ -13,6 +13,8 @@ tags.tagify {
   --tag-remove-btn-color: var(--color-content);
   --tag-bg: var(--color-secondary);
   --tag-hover: var(--color-tertiary);
+  /* Tagify paints a tag's background as an inset shadow only deep enough for one line of text. */
+  --tag-inset-shadow-size: 5em;
 
   padding-block: var(--input-py);
   align-items: center;
