@@ -166,6 +166,13 @@
   background-color: var(--color-row-bg-hover);
 }
 
+/* While the user types, the first result is the one Enter picks. */
+.dropdown-menu:has(.dropdown-menu__search input:focus)
+  .dropdown-menu__list
+  :nth-child(1 of :is(a, button):not([hidden])) {
+  background-color: var(--color-row-bg-hover);
+}
+
 .dropdown-menu__item:focus-visible,
 .dropdown-menu__list > :is(a, button):focus-visible,
 .dropdown-menu__list form > :is(a, button):focus-visible {

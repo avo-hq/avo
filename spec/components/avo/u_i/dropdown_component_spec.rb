@@ -44,6 +44,13 @@ RSpec.describe Avo::UI::DropdownComponent, type: :component do
       expect(page).to have_css('.dropdown-menu__search-empty[data-popover-menu-target="empty"][hidden]', visible: :hidden)
     end
 
+    it "forgives skipped letters only where the menu asks for it" do
+      fuzzy = "[data-popover-menu-fuzzy-value='true']"
+
+      expect(render_inline(described_class.new(popover_mode: true, searchable: true)) { |menu| menu.with_items { "Item" } }.css(fuzzy)).to be_empty
+      expect(render_inline(described_class.new(popover_mode: true, searchable: :fuzzy)) { |menu| menu.with_items { "Item" } }.css(fuzzy)).to be_present
+    end
+
     it "does not render a search input when not searchable" do
       render_inline(described_class.new(popover_mode: true)) do |component|
         component.with_trigger { "Trigger" }

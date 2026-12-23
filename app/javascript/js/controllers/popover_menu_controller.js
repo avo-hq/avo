@@ -1,13 +1,34 @@
 import { Controller } from '@hotwired/stimulus'
 
+// Whether `text` holds the letters of `query` in order, with any others in between: "cretd" finds "Created at".
+const holdsLetters = (text, query) => {
+  let from = 0
+
+  return [...query].every((letter) => {
+    from = text.indexOf(letter, from) + 1
+
+    return from > 0
+  })
+}
+
 export default class extends Controller {
   static targets = ['searchInput', 'empty']
+
+  static values = { fuzzy: Boolean }
 
   // Used by both onToggle (auto-focus) and handleKeydown (arrow navigation).
   get focusableItems() {
     return [...this.element.querySelectorAll('a, button')].filter(
       (el) => !el.closest('[hidden]') && el.dataset.disabled !== 'true',
     )
+  }
+
+  get searchInput() {
+    return this.hasSearchInputTarget ? this.searchInputTarget : null
+  }
+
+  get listItems() {
+    return [...this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button')]
   }
 
   connect() {
@@ -57,16 +78,16 @@ export default class extends Controller {
   // decorations (timestamps, tags) don't count as matches.
   filter() {
     const query = this.searchInputTarget.value.trim().toLowerCase()
-    let anyVisible = false
+    const items = this.listItems
+    const textOf = (item) => (item.dataset.filterText ?? item.textContent).replace(/\s+/g, ' ').trim().toLowerCase()
 
-    this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button').forEach((item) => {
-      const text = item.dataset.filterText ?? item.textContent
-      const match = query === '' || text.replace(/\s+/g, ' ').trim().toLowerCase().includes(query)
-      item.hidden = !match
-      if (match) anyVisible = true
-    })
+    let matches = items.filter((item) => textOf(item).includes(query))
+    // Only when nothing holds the query as typed, so a loose match never sits above or among the exact ones.
+    if (matches.length === 0 && this.fuzzyValue) matches = items.filter((item) => holdsLetters(textOf(item), query))
 
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = anyVisible || query === ''
+    items.forEach((item) => { item.hidden = !matches.includes(item) })
+
+    if (this.hasEmptyTarget) this.emptyTarget.hidden = matches.length > 0 || query === ''
   }
 
   resetFilter() {
@@ -85,9 +106,18 @@ export default class extends Controller {
         if (items.length === 0) return
 
         event.preventDefault()
-        const idx = items.indexOf(document.activeElement)
+        let idx = items.indexOf(document.activeElement)
+        // The first item is already the marked one while the user types, so Down moves on to the second.
+        if (event.target === this.searchInput) idx = 0
         if (event.key === 'ArrowDown') items[idx < items.length - 1 ? idx + 1 : 0].focus()
         else items[idx > 0 ? idx - 1 : items.length - 1].focus()
+        break
+      }
+      case 'Enter': {
+        if (event.target !== this.searchInput || event.isComposing) return
+
+        event.preventDefault()
+        this.focusableItems.find((item) => this.listItems.includes(item))?.click()
         break
       }
       case 'Escape':
