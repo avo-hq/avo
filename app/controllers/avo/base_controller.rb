@@ -633,7 +633,7 @@ module Avo
     end
 
     def inline_edit_params
-      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :copy, :stacked, :index, :checked, columns: []])[:inline_edit]
+      @inline_edit_params ||= params.slice(:inline_edit).permit(inline_edit: [:field, :view, :copy, :copies, :stacked, :index, :checked, columns: []])[:inline_edit]
     end
 
     def set_inline_edit_field
@@ -650,8 +650,8 @@ module Avo
     def render_inline_edit_success
       on_show = inline_edit_params[:view] == "show"
 
-      # The page's address and every link on it name a record that is not there anymore
-      if on_show && params[:id] != @record.to_param.to_s
+      # A new slug outdates the page's address and links, and a field declared more or fewer times outdates its rows
+      if on_show && (params[:id] != @record.to_param.to_s || inline_edit_params[:copies].to_i != inline_edit_show_copies.size)
         flash[:success] = update_success_message
         return render turbo_stream: turbo_stream.avo_redirect_to(resource_path(resource: @resource, record: @record), turbo_action: :replace)
       end
@@ -662,18 +662,25 @@ module Avo
       render turbo_stream: [*page_streams, turbo_stream.avo_flash_alerts]
     end
 
+    # The resource as the page shows it after the save, which can change the fields it declares.
+    def inline_edit_show_resource
+      @inline_edit_show_resource ||= @resource.class.new(record: @record, view: Avo::ViewInquirer.new(:show), user: _current_user, params:).detect_fields
+    end
+
+    def inline_edit_show_copies
+      inline_edit_show_resource.only_fields.select { |field| field.id == @inline_edit_field.id }
+    end
+
     # Updates every row the field has on the page, and the title, which can come from the field.
     def inline_edit_show_streams
-      resource = @resource.class.new(record: @record, view: Avo::ViewInquirer.new(:show), user: _current_user, params:).detect_fields
+      resource = inline_edit_show_resource
       resource.show_inline_edit_ids = resource.inline_editable_ids
-      copies = resource.only_fields.select { |field| field.id == @inline_edit_field.id }
-      visible_copies = copies & resource.visible_fields
+      visible_fields = resource.visible_fields
 
-      # The save can change which fields the resource declares, so the row it came from may have no field anymore
-      rows = [*copies.each_index, inline_edit_params[:copy].to_i].uniq.flat_map do |copy|
-        row = ".inline-edit-row[data-field-id='#{@inline_edit_field.id}'][data-inline-edit-copy='#{copy}']"
+      rows = inline_edit_show_copies.each_with_index.flat_map do |field, copy|
+        row = ".inline-edit-row[data-field-id='#{field.id}'][data-inline-edit-copy='#{copy}']"
 
-        visible_copies.include?(copies[copy]) ? inline_edit_show_row_streams(resource, copies[copy], row) : turbo_stream.remove_all(row)
+        visible_fields.include?(field) ? inline_edit_show_row_streams(resource, field, row) : turbo_stream.remove_all(row)
       end
 
       [turbo_stream.update_all("[data-inline-edit-title]", html: ERB::Util.html_escape(resource.record_title)), *rows]

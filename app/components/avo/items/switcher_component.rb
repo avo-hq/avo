@@ -82,9 +82,10 @@ class Avo::Items::SwitcherComponent < Avo::ResourceComponent
     return {} unless field.inline_edit && resource.show_inline_edit_ids&.include?(field.id)
 
     # A field can be declared more than once, each time drawn its own way, so a row says which one it is
-    copy = resource.only_fields.select { |declared| declared.id == field.id }.index(item)
+    copies = resource.only_fields.select { |declared| declared.id == field.id }
+    copy = copies.index(item)
     # The form is drawn on its own, so it needs the layout this row gets from its container
-    params = {inline_edit: {field: field.id, view: :show, copy:, stacked: @field_component_extra_args[:stacked]}.compact}
+    params = {inline_edit: {field: field.id, view: :show, copy:, copies: copies.size, stacked: @field_component_extra_args[:stacked]}.compact}
 
     {inline_edit: {
       copy:,

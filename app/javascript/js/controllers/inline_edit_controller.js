@@ -11,6 +11,8 @@ export default class extends Controller {
 
   #trigger = null
 
+  #saving = false
+
   disconnect() {
     this.#remove()
   }
@@ -18,16 +20,19 @@ export default class extends Controller {
   open({ currentTarget, params }) {
     // One cell at a time, whichever row holds it.
     document.querySelector('.inline-edit')?.dispatchEvent(new CustomEvent('inline-edit:close'))
+    if (document.querySelector('.inline-edit')) return
 
     this.#trigger = currentTarget
     this.#panel = document.createElement('div')
     this.#panel.className = 'inline-edit'
     this.#panel.dataset.turboTemporary = ''
-    this.#panel.addEventListener('inline-edit:close', () => this.#remove())
+    this.#panel.addEventListener('inline-edit:close', () => this.#close())
     this.#panel.addEventListener('keydown', (event) => this.#closeOnEscape(event))
     this.#panel.addEventListener('turbo:before-fetch-response', (event) => this.#releaseSelection(event))
     this.#panel.addEventListener('turbo:frame-load', () => focusFirstInput(this.#panel))
     this.#panel.addEventListener('turbo:frame-missing', reloadPage)
+    this.#panel.addEventListener('turbo:submit-start', () => { this.#saving = true })
+    this.#panel.addEventListener('turbo:submit-end', () => { this.#saving = false })
 
     const frame = document.createElement('turbo-frame')
     frame.id = 'inline_edit'
@@ -44,11 +49,16 @@ export default class extends Controller {
   }
 
   close() {
-    this.#remove()
-    this.#trigger?.focus()
+    this.#close()
+    if (!this.#panel) this.#trigger?.focus()
   }
 
   // Private
+
+  // Stays open while a save runs, or a refused one would go unnoticed.
+  #close() {
+    if (!this.#saving) this.#remove()
+  }
 
   #remove() {
     this.resizeObserver?.disconnect()
@@ -56,6 +66,7 @@ export default class extends Controller {
     window.removeEventListener('scroll', this.#place, true)
     this.#panel?.remove()
     this.#panel = null
+    this.#saving = false
   }
 
   #closeOnEscape(event) {
