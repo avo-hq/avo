@@ -122,7 +122,16 @@ RSpec.describe "Inline edit on the Index table", type: :request do
       # Drops them as a host app does by default. The dummy app raises instead.
       allow(ActionController::Parameters).to receive(:action_on_unpermitted_parameters).and_return(false)
 
-      save_cell :name, {project: {name: "Gemini", stage: "Done", users_required: 99}}
+      # What avo-nested adds to a resource with nested forms.
+      without_partial_double_verification do
+        allow_any_instance_of(Avo::Resources::Project).to receive(:nested_params).and_return({comments_attributes: [:body]})
+        allow_any_instance_of(Avo::Resources::Project).to receive(:fill_nested_records) do |_resource, record:, permitted_params:|
+          raise "saved a nested record" if permitted_params.key?(:comments_attributes)
+          record
+        end
+      end
+
+      save_cell :name, {project: {name: "Gemini", stage: "Done", users_required: 99, comments_attributes: [{body: "Hi"}]}}
 
       expect(project.reload).to have_attributes(name: "Gemini", stage: "Idea", users_required: 20)
     end

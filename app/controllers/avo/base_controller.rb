@@ -350,9 +350,11 @@ module Avo
 
     def permitted_params
       # An inline edit shows one field, so it saves no other. By id, because the saved form declares its own copy of it.
-      fields = @inline_edit_field ? saved_form_fields.select { |field| field.id == @inline_edit_field.id } : saved_form_fields
+      if @inline_edit_field
+        return saved_form_fields.select { |field| field.id == @inline_edit_field.id }.map(&:to_permitted_param).concat(extra_params)
+      end
 
-      fields
+      saved_form_fields
         .map(&:to_permitted_param)
         .concat(extra_params)
         .push(saved_form.safe_call(:nested_params))
