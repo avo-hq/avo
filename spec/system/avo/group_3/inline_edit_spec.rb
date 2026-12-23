@@ -128,9 +128,7 @@ RSpec.describe "Inline edit", type: :system do
   describe "on the Show page" do
     def value(field) = find("[data-field-id='#{field}'] .inline-edit-cell")
 
-    def top(field)
-      page.evaluate_script("document.querySelector(`[data-field-id='#{field}'] .inline-edit-cell`).getBoundingClientRect().top")
-    end
+    def top(field) = value(field).evaluate_script("this.getBoundingClientRect().top")
 
     # Scrolls once the editor is open, because hovering the field scrolls the page too.
     def save_scrolled_to(field, scroll, typed)
@@ -173,6 +171,48 @@ RSpec.describe "Inline edit", type: :system do
       expect(page).to have_css("[data-field-id='country'] .inline-edit-cell__trigger:focus")
       expect(value(:country)).to have_text("FR")
       expect(page.evaluate_script("window.scrollY")).to be > 0
+      expect(top(:country)).to be_within(1).of(before)
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
+    it "does not reload the page the user has gone to before the save ends" do
+      other = create :project, name: "Voyager"
+      other_page_loaded = Queue.new
+      allow_any_instance_of(Project).to receive(:save!).and_wrap_original do |save, *args|
+        other_page_loaded.pop
+        save.call(*args)
+      end
+      visit "/admin/resources/projects/#{project.to_param}"
+      value(:name).hover.find(".inline-edit-cell__trigger").click
+      expect(page).to have_css(".inline-edit form :focus")
+      page.driver.browser.keyboard.type([:ctrl, "a"], "Gemini", :enter)
+      page.execute_script("Turbo.visit('/admin/resources/projects/#{other.to_param}')")
+      expect(page).to have_css(".breadcrumbs", text: "Voyager")
+      page.execute_script("document.body.dataset.sameBody = true")
+      other_page_loaded << true
+
+      Timeout.timeout(5) { sleep 0.1 until project.reload.name == "Gemini" }
+      sleep 1.5
+      expect(page).to have_css("body[data-same-body]", wait: 0)
+    end
+
+    it "comes back to the copy of a field that was edited, in a tab that loads on a click" do
+      Avo::Resources::Project.with_temporary_items do
+        8.times { |i| field(:"line_#{i}", as: :text) { "Line" } }
+        tabs do
+          tab(title: "Loaded") { panel { card { field :country, as: :text } } }
+          tab(title: "Manual", loading: :manual) { panel { card { field :country, as: :text } } }
+        end
+      end
+
+      visit "/admin/resources/projects/#{project.to_param}"
+      find("button, a", text: "Manual", match: :first).click
+      click_on "Load Manual"
+      before = save_scrolled_to(:country, "document.body.scrollHeight", "FR")
+
+      expect(page).to have_css("[data-field-id='country'] .inline-edit-cell__trigger:focus")
+      expect(value(:country)).to have_text("FR")
       expect(top(:country)).to be_within(1).of(before)
     ensure
       Avo::Resources::Project.restore_items_from_backup

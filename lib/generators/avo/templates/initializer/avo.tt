@@ -205,7 +205,8 @@ Avo.configure do |config|
 
   ## == Customization ==
   config.click_row_to_view_record = true
-  # Edit a value right in its Index table cell, or in place on the Show page. A resource sets its own with `self.inline_edit = true` or `false`.
+  # Edit a value right in its Index table cell, or in place on the Show page.
+  # A resource sets its own with `self.inline_edit = true` or `false`.
   # config.inline_edit = false
   # config.density = :normal # :tight, :normal, :relaxed
   # config.app_name = 'Avocadelicious'

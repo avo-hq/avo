@@ -971,7 +971,6 @@ module Avo
         end
       end
 
-      # The fields to put a pencil on, for a user who may change this record.
       def inline_editable_ids
         return [] if !inline_edit?
         return [] unless [:edit, :update].all? { |action| authorization.authorize_action(action, raise_exception: false) }

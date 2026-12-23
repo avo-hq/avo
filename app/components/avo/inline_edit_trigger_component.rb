@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Avo::InlineEditTriggerComponent < Avo::BaseComponent
-  include Avo::ApplicationHelper
-
   prop :field
   prop :path
   prop :autofocus, default: false

@@ -71,10 +71,10 @@ class Avo::Index::TableRowComponent < Avo::BaseComponent
   end
 
   def inline_editable_ids
-    @inline_editable_ids ||= inline_edit_allowed? ? @resource.inline_editable_ids : []
+    @inline_editable_ids ||= own_index_table? ? @resource.inline_editable_ids : []
   end
 
-  def inline_edit_allowed?
+  def own_index_table?
     @reflection.blank? && @parent_record.blank? && @resource.view_type.to_sym == :table
   end
 

@@ -87,7 +87,8 @@ since avo-hq/avo#5243, which is unreleased, so the same switch can cover both pa
 - KTD4. **The pencil restores its own place.** Lazy frames reload, so the page can briefly be too short for the kept
   scroll. The controller holds the page's height, remembers the saved field and its position, and moves the page by the
   difference when that field connects again and after each frame load, until the user scrolls, clicks or types. It also
-  clears Turbo's page cache, which a stream response does not, so Back never shows the old value.
+  clears Turbo's page cache, which a stream response does not, so Back never shows the old value. When the user has gone to another page before the
+  save ends, the reload is dropped. A tab that loads on a click is loaded again.
 - KTD5. **A changed slug is a redirect** to the record's new path with `replace`, since a refresh would ask for the old
   one.
 
