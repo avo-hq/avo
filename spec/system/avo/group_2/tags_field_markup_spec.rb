@@ -23,6 +23,7 @@ RSpec.describe "Tags field markup", type: :system do
 
     expect_payload_not_to_run
     expect(page).to have_css("tag .tagify__tag-text", exact_text: payload)
+    expect(page).to have_css("tag [aria-label='remove tag']")
   end
 
   it "shows a stored tag as text, with its special characters once" do

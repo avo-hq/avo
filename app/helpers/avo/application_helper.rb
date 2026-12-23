@@ -248,6 +248,21 @@ module Avo
       Avo::Filters::BaseFilter.encode_filters(filter_params)
     end
 
+    # The page's own params go along, so the filter's `visible`, `params` and `applied_filters` read there as they do here.
+    def searchable_filter_path(filter)
+      # Under `params:`, a page param named after a route option, like `script_name`, cannot point the search elsewhere.
+      options = {
+        filter_id: filter.class.to_param,
+        params: request.query_parameters.merge(encoded_filters: encode_filter_params(@applied_filters))
+      }
+
+      if @parent_record.present?
+        avo.public_send(:"resources_#{@parent_resource.route_key}_associations_filter_options_path", @parent_record.to_param, params[:related_name], options)
+      else
+        avo.public_send(:"resources_#{@resource.route_key}_filter_options_path", options)
+      end
+    end
+
     # Filter `options` map each id to its label. A Hash in place of a label is a group: its key labels an <optgroup>
     # and the Hash holds that group's own id => label options.
     def filter_options_for_select(options, selected)

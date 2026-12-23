@@ -8,12 +8,14 @@ sorted_resources.each do |resource|
   # controller/action across all per-resource routes).
   defaults resource_name: resource.route_key do
     constraints resource_name: resource.route_key do
-      # Actions are declared BEFORE `resources` so that paths like `/users/actions`
+      # Actions and filter options are declared BEFORE `resources` so that paths like `/users/actions`
       # are not shadowed by the show route (`/users/:id`) which would match
       # `:id = "actions"`.
       scope resource.route_path, as: resource.route_key do
         get "(/:id)/actions/(:action_id)", to: "actions#show", as: "actions_show"
         post "(/:id)/actions/(:action_id)", to: "actions#handle", as: "actions_handle"
+
+        get "filter_options/:filter_id", to: "#{resource.controller_path}#filter_options", as: "filter_options"
       end
 
       resources resource.route_key,
@@ -37,6 +39,7 @@ sorted_resources.each do |resource|
         # Associations
         get ":id/:related_name/new", to: "associations#new", as: "associations_new"
         get ":id/:related_name/", to: "associations#index", as: "associations_index"
+        get ":id/:related_name/filter_options/:filter_id", to: "associations#filter_options", as: "associations_filter_options"
         get ":id/:related_name/:related_id", to: "associations#show", as: "associations_show"
         post ":id/:related_name", to: "associations#create", as: "associations_create"
         delete ":id/:related_name/:related_id", to: "associations#destroy", as: "associations_destroy"

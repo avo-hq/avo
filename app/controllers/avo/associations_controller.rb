@@ -1,8 +1,8 @@
 module Avo
   class AssociationsController < Avo::BaseController
-    before_action :set_record, only: [:show, :index, :new, :create, :destroy]
+    before_action :set_record, only: [:show, :index, :new, :create, :destroy, :filter_options]
     before_action :set_related_resource_name
-    before_action :set_related_resource, only: [:show, :index, :new, :create, :destroy]
+    before_action :set_related_resource, only: [:show, :index, :new, :create, :destroy, :filter_options]
     before_action :set_related_authorization
     before_action :set_reflection_field
     before_action :set_related_record, only: [:show]
@@ -11,7 +11,7 @@ module Avo
     before_action :set_attachment_resource, only: [:show, :index, :new, :create, :destroy]
     before_action :set_attachment_record, only: [:create, :destroy]
     before_action :set_attach_fields, only: [:new, :create]
-    before_action :authorize_index_action, only: :index
+    before_action :authorize_index_action, only: [:index, :filter_options]
     before_action :authorize_show_action, only: :show
     before_action :authorize_attach_action, only: [:new, :create]
     before_action :authorize_detach_action, only: :destroy
@@ -23,6 +23,14 @@ module Avo
       @resource = @related_resource
 
       super
+    end
+
+    # `authorize_index_action` guards it, as it does the association's table
+    def filter_options
+      @parent_resource, @parent_record = @resource, @record
+      @resource = @related_resource
+
+      render_filter_options
     end
 
     def show
