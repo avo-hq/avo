@@ -166,10 +166,8 @@
   background-color: var(--color-row-bg-hover);
 }
 
-/* While the user types, the first result is the one Enter picks. */
-.dropdown-menu:has(.dropdown-menu__search input:focus)
-  .dropdown-menu__list
-  :nth-child(1 of :is(a, button):not([hidden])) {
+/* While the user types, the first result is the one Enter picks. The popover-menu controller marks it. */
+.dropdown-menu:has(.dropdown-menu__search input:focus) .dropdown-menu__list [data-first-result] {
   background-color: var(--color-row-bg-hover);
 }
 

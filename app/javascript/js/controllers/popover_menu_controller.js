@@ -38,11 +38,18 @@ export default class extends Controller {
     this.boundOnToggle = this.onToggle.bind(this)
     this.element.addEventListener('toggle', this.boundOnToggle)
     this.element.addEventListener('keydown', this.boundHandleKeydown)
+    this.element.addEventListener('turbo:frame-load', this.filterLoadedItems)
   }
 
   disconnect() {
     this.element.removeEventListener('toggle', this.boundOnToggle)
     this.element.removeEventListener('keydown', this.boundHandleKeydown)
+    this.element.removeEventListener('turbo:frame-load', this.filterLoadedItems)
+  }
+
+  // A lazy frame's items can arrive after the user started typing
+  filterLoadedItems = () => {
+    if (this.hasSearchInputTarget) this.filter()
   }
 
   onToggle(event) {
@@ -85,7 +92,10 @@ export default class extends Controller {
     // Only when nothing holds the query as typed, so a loose match never sits above or among the exact ones.
     if (matches.length === 0 && this.fuzzyValue) matches = items.filter((item) => holdsLetters(textOf(item), query))
 
-    items.forEach((item) => { item.hidden = !matches.includes(item) })
+    items.forEach((item) => {
+      item.hidden = !matches.includes(item)
+      item.toggleAttribute('data-first-result', item === matches[0])
+    })
 
     if (this.hasEmptyTarget) this.emptyTarget.hidden = matches.length > 0 || query === ''
   }
@@ -108,13 +118,14 @@ export default class extends Controller {
         event.preventDefault()
         let idx = items.indexOf(document.activeElement)
         // The first item is already the marked one while the user types, so Down moves on to the second.
-        if (event.target === this.searchInput) idx = 0
+        if (event.target === this.searchInput && this.listItems.includes(items[0])) idx = 0
         if (event.key === 'ArrowDown') items[idx < items.length - 1 ? idx + 1 : 0].focus()
         else items[idx > 0 ? idx - 1 : items.length - 1].focus()
         break
       }
       case 'Enter': {
-        if (event.target !== this.searchInput || event.isComposing) return
+        // Enter also confirms a word from an input method, which Safari reports only through the keyCode.
+        if (event.target !== this.searchInput || event.isComposing || event.keyCode === 229) return
 
         event.preventDefault()
         this.focusableItems.find((item) => this.listItems.includes(item))?.click()
