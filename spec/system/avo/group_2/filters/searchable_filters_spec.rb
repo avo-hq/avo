@@ -121,9 +121,8 @@ RSpec.describe "Searchable filters", type: :system do
     click_on "Filter by Searchable skills"
     wait_for_loaded
     page.go_back
-    wait_for_loaded
 
-    open_filters if page.has_no_css?(".filters__panel")
+    # Turbo brings the page back with its filters still open
     expect(filter_control("Searchable skills")).to have_no_css(".tagify__tag")
   end
 
