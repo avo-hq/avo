@@ -78,6 +78,12 @@ export default class extends BaseFilterController {
       },
     })
 
+    // Tagify ignores case here, but `US` and `us` are two values
+    this.tagify.isTagDuplicate = (value, _caseSensitive, tagId) => (
+      // eslint-disable-next-line no-underscore-dangle
+      this.tagify.value.some((tag) => tag.value === String(value) && tag.__tagId !== tagId)
+    )
+
     this.describeInput()
     this.groupSuggestions()
     this.tagify.addTags(this.selectedValue, true, true)

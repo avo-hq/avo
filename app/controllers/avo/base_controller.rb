@@ -266,8 +266,8 @@ module Avo
       @resource.hydrate(view: Avo::ViewInquirer.new(:index))
       set_filters
 
-      filter = @filters.find { |filter| filter.class.to_param == params[:filter_id] }
-      return head :not_found unless filter.try(:server_search?)
+      filter = @filters.find { |filter| filter.try(:server_search?) && filter.class.to_param == params[:filter_id] }
+      return head :not_found unless filter
 
       query = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
       render json: filter.choices(filter.search_options(query))
@@ -453,14 +453,23 @@ module Avo
     end
 
     def set_filters
-      @filters = @resource
-        .get_filters
-        .map do |filter|
-          filter[:class].new arguments: filter[:arguments]
-        end
-        .select do |filter|
-          filter.visible_in_view(resource: @resource, parent_resource: @parent_resource)
-        end
+      filters = @resource.get_filters.map { |filter| filter[:class].new arguments: filter[:arguments] }
+      assert_unique_filter_searches!(filters)
+
+      @filters = filters.select do |filter|
+        filter.visible_in_view(resource: @resource, parent_resource: @parent_resource)
+      end
+    end
+
+    # A search finds its filter by `to_param`, so of two filters sharing one, the first would answer for both.
+    # Hidden filters count too, or only some users would see the error.
+    def assert_unique_filter_searches!(filters)
+      searched = filters.select { |filter| filter.try(:server_search?) }.map(&:class).uniq
+      name, clashing = searched.group_by(&:to_param).find { |_name, classes| classes.many? }
+      return unless name
+
+      raise "Duplicate filter params on #{@resource.class}: #{name.inspect} <- #{clashing.join(", ")}. " \
+        "Override `self.to_param` on one of them."
     end
 
     def set_actions

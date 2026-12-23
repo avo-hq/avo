@@ -127,6 +127,24 @@ RSpec.describe "Searchable filters", type: :system do
     expect(filter_control("Searchable skills")).to have_no_css(".tagify__tag")
   end
 
+  it "picks two values that differ only by case" do
+    allow_any_instance_of(Avo::Filters::VolunteerSearchableSkillsFilter).to receive(:options)
+      .and_return({"US" => "United States", "us" => "Unsorted"})
+
+    visit "/admin/resources/volunteers"
+    open_filters
+    type_in "Searchable skills", "uni"
+    pick "United States"
+    type_in "Searchable skills", "uns"
+    pick "Unsorted"
+    expect(filter_control("Searchable skills")).to have_css(".tagify__tag", count: 2)
+
+    click_on "Filter by Searchable skills"
+    wait_for_loaded
+    open_filters if page.has_no_css?(".filters__panel")
+    expect(filter_control("Searchable skills").all(".tagify__tag").map(&:text)).to eq ["United States", "Unsorted"]
+  end
+
   it "says so when the search finds nothing" do
     visit "/admin/resources/posts?view_type=table"
     open_filters
