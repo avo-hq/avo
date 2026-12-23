@@ -90,6 +90,8 @@ end
 
 Default; needs no config. Two independent customizations: **row controls** (where the show/edit/delete/action buttons sit) and **`row_options`** (HTML attributes on each `<tr>`).
 
+Since `avo` 4.5.28 the column names stay visible below the breadcrumbs while the page scrolls, on index pages, association tables and the table beside a map. It's on by default with no per-resource setting; `config.sticky_table_headers = false` turns it off everywhere. An app that ejected the table component or subclassed it with its own template keeps its old header until it copies the new markup.
+
 **Row controls** — move or float the per-row buttons. Per resource:
 
 ```ruby
