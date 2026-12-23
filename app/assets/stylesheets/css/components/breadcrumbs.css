@@ -1,7 +1,13 @@
 .breadcrumbs {
   @apply sticky z-40 w-full bg-(--color-main-content-background) mb-4 top-(--top-navbar-height);
-  /* Vertical optical adjustment */
-  @apply  -mt-1;
+  /* Covers .main-content's top padding, so the bar rests where it sticks and does not slide when scrolling starts.
+     The padding is 1 short of the margin as a vertical optical adjustment. */
+  @apply -mt-2 pt-1 lg:-mt-4 lg:pt-3;
+}
+
+/* The bar covers the top edge of the content's focus ring, so it draws that part. */
+.main-content:is(.focused, :focus-visible) > .breadcrumbs {
+  box-shadow: inset 0 2px var(--color-content);
 }
 
 /* Soft fade strip just below the sticky breadcrumbs. Eases the seam between

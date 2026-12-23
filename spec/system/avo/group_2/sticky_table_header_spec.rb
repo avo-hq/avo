@@ -45,6 +45,15 @@ RSpec.describe "Sticky table header", type: :system do
       expect(rect(".header__title")["bottom"]).to be < 0
     end
 
+    it "keeps the breadcrumbs where they are when the page starts to scroll" do
+      visit "/admin/resources/fish"
+      at_rest = rect(".breadcrumbs")["top"]
+      page.execute_script("window.scrollTo(0, 300)")
+
+      eventually { expect(rect(".header__title")["bottom"]).to be < 0 }
+      expect(rect(".breadcrumbs")["top"]).to eq at_rest
+    end
+
     it "keeps the select all checkbox and its message within reach" do
       visit "/admin/resources/fish?per_page=12"
       scroll_to_offset("#{table} tbody tr:nth-child(6)", 300)

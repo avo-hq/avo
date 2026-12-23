@@ -131,9 +131,10 @@ table[role="grid"] {
     height: calc(var(--sticky-table-inset) + var(--sticky-table-header-height));
     border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
     outline: 1px solid var(--color-tertiary);
-    /* The card's padding around the header, where the rows and the page's fade would show. */
+    /* The card's padding around the header, where the rows and the page's fade would show. The top reaches 2px over the
+       header, or the rows show through a hairline between the two on a zoomed page. */
     border: solid var(--color-secondary);
-    border-width: var(--sticky-table-inset) var(--sticky-table-inset) 0;
+    border-width: calc(var(--sticky-table-inset) + 2px) var(--sticky-table-inset) 0;
     box-shadow: 0 0 0 var(--radius-card) var(--color-main-content-background);
     /* Past the outline, or the card shows beside it on a zoomed page. Short of the outline's bottom edge. */
     clip-path: inset(-4px -2px 1px);
