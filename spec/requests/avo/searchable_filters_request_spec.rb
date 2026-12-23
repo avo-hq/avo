@@ -73,6 +73,31 @@ RSpec.describe "Searchable filters", type: :request do
     expect(response).to have_http_status :not_found
   end
 
+  it "raises when two searched filters share a URL name, naming both" do
+    clash = Class.new(Avo::Filters::PostAuthorFilter) { def self.to_param = "post_author_filter" }
+    stub_const("Avo::Filters::Clash", clash)
+    allow_any_instance_of(Avo::Resources::Post).to receive(:filters) do |resource|
+      resource.filter Avo::Filters::PostAuthorFilter
+      resource.filter Avo::Filters::Clash
+    end
+
+    expect { get "/admin/resources/posts" }
+      .to raise_error(/"post_author_filter" <- Avo::Filters::PostAuthorFilter, Avo::Filters::Clash.*self\.to_param/)
+  end
+
+  it "searches past a filter without a search that has the same URL name" do
+    plain = Class.new(Avo::Filters::SelectFilter) { def self.to_param = "post_author_filter" }
+    stub_const("Avo::Filters::Plain", plain)
+    allow_any_instance_of(Avo::Resources::Post).to receive(:filters) do |resource|
+      resource.filter Avo::Filters::Plain
+      resource.filter Avo::Filters::PostAuthorFilter
+    end
+
+    get "/admin/resources/posts/filter_options/post_author_filter", params: {q: "ana"}
+
+    expect(response.parsed_body).to eq([author_choice])
+  end
+
   it "searches this app, whatever the page's params say" do
     get "/admin/resources/posts", params: {script_name: "//evil.example", view_type: "table"}
 
