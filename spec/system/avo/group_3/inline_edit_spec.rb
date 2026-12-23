@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # avo-hq/avo#1112
-RSpec.describe "Inline edit on the Index table", type: :system do
+RSpec.describe "Inline edit", type: :system do
   let!(:project) { create :project, name: "Apollo", stage: "Idea", country: "RO" }
 
   before { allow_any_instance_of(Avo::Resources::Project).to receive(:inline_edit).and_return(true) }
@@ -122,5 +122,128 @@ RSpec.describe "Inline edit on the Index table", type: :system do
     expect(page).to have_no_css(".inline-edit-cell__trigger", visible: :all)
     expect(page).to have_no_css(".inline-edit")
     expect(cell(:name)).to have_text("Apollo")
+  end
+
+  # avo-hq/avo#3495
+  describe "on the Show page" do
+    def row(field) = find(".inline-edit-row[data-field-id='#{field}']")
+
+    def open_row(field)
+      row(field).hover.find(".inline-edit-cell__trigger").click
+      expect(page).to have_css(".inline-edit-form form :focus")
+    end
+
+    def type(*keys) = page.driver.browser.keyboard.type(*keys)
+
+    before { visit "/admin/resources/projects/#{project.to_param}" }
+
+    it "turns the row into the field's form, then back into the row with the saved value" do
+      page.execute_script("document.body.dataset.sameBody = true")
+      open_row :name
+
+      expect(page).to have_no_css(".inline-edit-row[data-field-id='name']")
+      expect(find(".inline-edit-form")).to have_css(".field-wrapper__label", text: "Name")
+      expect(page).to have_field("project[name]", with: "Apollo")
+
+      type([:ctrl, "a"], "Gemini", :enter)
+
+      expect(row(:name)).to have_text("Gemini")
+      expect(page).to have_no_css(".inline-edit-form")
+      expect(page).to have_text("Project was successfully updated")
+      expect(page).to have_css(".breadcrumbs", text: "Gemini")
+      expect(page).to have_css(".header__title", text: "Gemini")
+      expect(page).to have_css("[data-field-id='name'] .inline-edit-cell__trigger:focus")
+      expect(page).to have_css("body[data-same-body]")
+    end
+
+    it "gives the row back unchanged on Esc and on the x" do
+      open_row :name
+      type("Typed", :escape)
+      expect(row(:name)).to have_text("Apollo")
+      expect(page).to have_css("[data-field-id='name'] .inline-edit-cell__trigger:focus")
+
+      open_row :name
+      find(".inline-edit-form button[aria-label='Cancel']").click
+      expect(row(:name)).to have_text("Apollo")
+      expect(page).to have_no_css(".inline-edit-form")
+    end
+
+    it "shows why a save was refused, then saves the corrected value" do
+      open_row :name
+      type([:ctrl, "a"], :backspace, :enter)
+      expect(page).to have_css(".inline-edit-form .field-wrapper__error", text: "Name can't be blank")
+
+      fill_in "project[name]", with: "Mercury"
+      find(".inline-edit-form button[aria-label='Save']").click
+      expect(row(:name)).to have_text("Mercury")
+    end
+
+    it "edits one row at a time" do
+      open_row :name
+      open_row :country
+
+      expect(page).to have_css(".inline-edit-form", count: 1)
+      expect(row(:name)).to have_text("Apollo")
+    end
+
+    it "keeps the form open while a save runs, so a refusal is seen" do
+      save_may_end = Queue.new
+      allow_any_instance_of(Project).to receive(:save!).and_wrap_original do |save, *args|
+        save_may_end.pop
+        save.call(*args)
+      end
+      open_row :name
+      type([:ctrl, "a"], :backspace, :enter)
+      expect(page).to have_css(".inline-edit-form form[aria-busy]")
+      type(:escape)
+      save_may_end << true
+
+      expect(page).to have_css(".inline-edit-form .field-wrapper__error", text: "Name can't be blank")
+      type(:escape)
+      expect(row(:name)).to have_text("Apollo")
+    end
+
+    it "gives the form the width of its row" do
+      Avo::Resources::Project.with_temporary_items do
+        field :name, as: :text, width: 50
+        field :country, as: :text, width: 50
+      end
+      visit "/admin/resources/projects/#{project.to_param}"
+      width = row(:name).evaluate_script("this.offsetWidth")
+      open_row :name
+
+      expect(find(".inline-edit-form").evaluate_script("this.offsetWidth")).to eq width
+      expect(find(".inline-edit-form .field-wrapper").evaluate_script("this.offsetWidth")).to be > width / 2
+    ensure
+      Avo::Resources::Project.restore_items_from_backup
+    end
+
+    it "has the row, not an empty space, when the user comes back to a page left mid-edit" do
+      open_row :name
+      page.execute_script("Turbo.visit('/admin/resources/projects')")
+      expect(page).to have_css("tr[data-record-id='#{project.to_param}']")
+      page.go_back
+
+      expect(row(:name)).to have_text("Apollo")
+    end
+
+    it "leaves alone the page the user has gone to before the save ends" do
+      other = create :project, name: "Voyager"
+      other_page_loaded = Queue.new
+      allow_any_instance_of(Project).to receive(:save!).and_wrap_original do |save, *args|
+        other_page_loaded.pop
+        save.call(*args)
+      end
+      open_row :name
+      type([:ctrl, "a"], "Gemini", :enter)
+      page.execute_script("Turbo.visit('/admin/resources/projects/#{other.to_param}')")
+      expect(page).to have_css(".breadcrumbs", text: "Voyager")
+      other_page_loaded << true
+
+      Timeout.timeout(5) { sleep 0.1 until project.reload.name == "Gemini" }
+      sleep 1
+      expect(row(:name)).to have_text("Voyager")
+      expect(page).to have_css(".breadcrumbs", text: "Voyager")
+    end
   end
 end

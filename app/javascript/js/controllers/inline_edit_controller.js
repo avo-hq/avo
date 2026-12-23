@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
-import { Turbo } from '@hotwired/turbo-rails'
+import { focusFirstInput, reloadPage } from '../helpers/inline_edit'
 
 const VIEWPORT_MARGIN = 8
 
@@ -26,8 +26,8 @@ export default class extends Controller {
     this.#panel.addEventListener('inline-edit:close', () => this.#remove())
     this.#panel.addEventListener('keydown', (event) => this.#closeOnEscape(event))
     this.#panel.addEventListener('turbo:before-fetch-response', (event) => this.#releaseSelection(event))
-    this.#panel.addEventListener('turbo:frame-load', () => this.#focusInput())
-    this.#panel.addEventListener('turbo:frame-missing', (event) => this.#reload(event))
+    this.#panel.addEventListener('turbo:frame-load', () => focusFirstInput(this.#panel))
+    this.#panel.addEventListener('turbo:frame-missing', reloadPage)
 
     const frame = document.createElement('turbo-frame')
     frame.id = 'inline_edit'
@@ -65,25 +65,11 @@ export default class extends Controller {
     this.close()
   }
 
-  // Some inputs, like the date picker and tags, hide the one marked `autofocus` behind their own.
-  #focusInput() {
-    if (this.#panel?.contains(document.activeElement)) return
-
-    const inputs = this.#panel?.querySelectorAll('input, select, textarea, [contenteditable]') ?? []
-    Array.from(inputs).find((input) => input.tabIndex >= 0 && input.checkVisibility())?.focus()
-  }
-
   // A saved row is about to be replaced, or removed. The new one selects itself again, under the id it has by then.
   #releaseSelection({ detail: { fetchResponse } }) {
     if (!fetchResponse.succeeded || !fetchResponse.contentType?.startsWith('text/vnd.turbo-stream.html')) return
 
     this.application.getControllerForElementAndIdentifier(this.element, 'item-selector')?.removeFromSelected()
-  }
-
-  // The record or the user's access changed since the table loaded, so show the table as it is now.
-  #reload(event) {
-    event.preventDefault()
-    Turbo.visit(window.location.href, { action: 'replace' })
   }
 
   // What the server needs to draw this row again under the page's columns.
