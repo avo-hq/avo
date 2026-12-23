@@ -288,6 +288,18 @@ RSpec.describe "SelectAll", type: :system do
     it "costs the browser no more style work on a longer page" do
       expect(style_recalculations_for_select_all(8)).to be <= style_recalculations_for_select_all(2) + 1
     end
+
+    it "leaves a disabled row checkbox unselected" do
+      visit "/admin/resources/fish?per_page=8&view_type=table"
+      checkboxes = all("[data-item-select-all-target='itemCheckbox']", count: 8)
+      page.execute_script("arguments[0].disabled = true", checkboxes.first)
+
+      check_select_all
+
+      expect(page).to have_css("[data-item-select-all-target='itemCheckbox']:checked", count: 7)
+      expect(checkboxes.first).not_to be_checked
+      expect(page).to have_css("tr.selected-row", count: 7)
+    end
   end
 end
 

@@ -122,6 +122,9 @@ export default class extends Controller {
   // click() makes the browser recompute styles once per row. Sending input and change runs the handlers a click
   // would, minus the shift-range one, which a page-wide toggle has no use for.
   setItem(checkbox, checked) {
+    // click() leaves a disabled checkbox alone; setting checked would not.
+    if (checkbox.disabled) return
+
     checkbox.checked = checked
     checkbox.dispatchEvent(new Event('input', { bubbles: true }))
     checkbox.dispatchEvent(new Event('change', { bubbles: true }))
