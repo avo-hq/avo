@@ -58,9 +58,7 @@ export default class extends Controller {
 
       if (checkbox.checked || !ids.includes(resourceId)) return
 
-      // Go through the same handlers as a click so the row, header checkbox and actions follow.
-      checkbox.checked = true
-      checkbox.dispatchEvent(new Event('input', { bubbles: true }))
+      this.setItem(checkbox, true)
     })
   }
 
@@ -95,7 +93,7 @@ export default class extends Controller {
   }
 
   deselectAll() {
-    this.itemCheckboxTargets.forEach((checkbox) => checkbox.checked && checkbox.click())
+    this.itemCheckboxTargets.forEach((checkbox) => checkbox.checked && this.setItem(checkbox, false))
 
     if (this.hasCheckboxTarget) {
       this.checkboxTarget.checked = false
@@ -109,7 +107,7 @@ export default class extends Controller {
 
   toggle(event) {
     const checked = !!event.target.checked
-    this.itemCheckboxTargets.forEach((checkbox) => checkbox.checked !== checked && checkbox.click())
+    this.itemCheckboxTargets.forEach((checkbox) => checkbox.checked !== checked && this.setItem(checkbox, checked))
 
     if (this.selectAllEnabled()) {
       this.selectAllOverlay(checked)
@@ -119,6 +117,17 @@ export default class extends Controller {
         this.resetUnselected()
       }
     }
+  }
+
+  // click() makes the browser recompute styles once per row. Sending input and change runs the handlers a click
+  // would, minus the shift-range one, which a page-wide toggle has no use for.
+  setItem(checkbox, checked) {
+    // click() leaves a disabled checkbox alone; setting checked would not.
+    if (checkbox.disabled) return
+
+    checkbox.checked = checked
+    checkbox.dispatchEvent(new Event('input', { bubbles: true }))
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }))
   }
 
   selectRow() {
