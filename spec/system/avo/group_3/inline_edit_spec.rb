@@ -34,6 +34,22 @@ RSpec.describe "Inline edit on the Index table", type: :system do
     expect(page.evaluate_script("document.activeElement.getAttribute('aria-label')")).to eq "Edit Name"
   end
 
+  it "puts the pencil right after the value, with a copy icon or without one" do
+    visit "/admin/resources/projects"
+
+    # The name can be copied, the country cannot, and the stage is a badge.
+    gaps = %w[name country stage].map do |field|
+      page.evaluate_script(<<~JS)
+        (() => {
+          const pencil = document.querySelector("td[data-field-id='#{field}'] .inline-edit-cell__trigger")
+          return pencil.getBoundingClientRect().left - pencil.previousElementSibling.getBoundingClientRect().right
+        })()
+      JS
+    end
+
+    expect(gaps).to all(be_within(1).of(6))
+  end
+
   it "closes with Esc and changes nothing" do
     visit "/admin/resources/projects"
     open_editor :name

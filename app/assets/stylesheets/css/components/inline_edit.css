@@ -1,17 +1,10 @@
-/* Inherits the row's background, so the pencil hides what is under it on a hovered or a colored row alike. */
-.inline-edit-cell {
-  @apply relative;
-  background: inherit;
+/* Keeps the pencil right after the value, even one drawn as a block, like tags. Inline, so the cell still aligns it. */
+.inline-edit-cell__content {
+  @apply inline-flex items-center gap-1.5 align-middle;
 }
 
 .inline-edit-cell__trigger {
-  @apply absolute inset-y-px end-0 flex items-center px-2 cursor-pointer text-content opacity-0;
-  background: inherit;
-}
-
-/* The copy icon already takes its place after the value, so the pencil follows it instead of covering it. */
-.inline-edit-cell:has([data-controller~="clipboard"]) .inline-edit-cell__trigger {
-  @apply static inline-flex align-middle p-0 ms-1.5;
+  @apply shrink-0 cursor-pointer text-content opacity-0;
 }
 
 .inline-edit-cell:hover .inline-edit-cell__trigger,
