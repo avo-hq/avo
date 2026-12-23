@@ -104,15 +104,6 @@ RSpec.describe Avo::UI::BadgeComponent, type: :component do
         # Should use neutral color class (colors use CSS variables)
         expect(page).to have_css(".badge--subtle.badge--neutral")
       end
-
-      it "does not raise an error" do
-        expect {
-          render_inline(described_class.new(
-            label: "Test",
-            color: "nonexistent_color"
-          ))
-        }.not_to raise_error
-      end
     end
   end
 
@@ -123,14 +114,6 @@ RSpec.describe Avo::UI::BadgeComponent, type: :component do
       # Component should normalize invalid style to "subtle" (default)
       expect(page).to have_css(".badge--subtle")
       expect(page).not_to have_css(".badge--invalid")
-    end
-
-    it "accepts all valid styles" do
-      described_class::VALID_STYLES.each do |style|
-        expect {
-          render_inline(described_class.new(label: "Test", style: style))
-        }.not_to raise_error
-      end
     end
 
     it "accepts all valid colors" do

@@ -45,7 +45,7 @@ export default class extends Controller {
     // We won't navigate if the user clicks on the item selector cell
     const isItemSelector = event.target.closest('.item-selector-cell')
     // Leave links and form controls to their own handlers and native browser behavior.
-    const isInteractive = event.target.closest('a, button, input, select, textarea, label, [contenteditable]')
+    const isInteractive = event.target.closest('a, button, input, select, textarea, label, [contenteditable], .inline-edit')
 
     if (isShiftPressed || isInteractive || isItemSelector) {
       return

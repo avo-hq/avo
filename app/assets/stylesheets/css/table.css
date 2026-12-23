@@ -96,3 +96,108 @@ table[role="grid"] {
   letter-spacing: var(--label-letter-spacing, -0.025em);
   text-transform: var(--label-text-transform, none);
 }
+
+/* Column names that stay below the breadcrumbs while the page scrolls. The sticky-table controller sets the variables.
+   Screen only, so a page printed halfway down a table keeps its header on top. */
+@media screen {
+  .sticky-table thead th {
+    /* The rows passing underneath would show through round corners. The frame below draws those. */
+    @apply relative bg-secondary rounded-none!;
+    /* Set only when the controller moves the header. On the cells, because Safari does not move a relative thead. */
+    @apply top-(--sticky-table-shift) z-15;
+  }
+
+  .sticky-table--native .sticky-table__scroller {
+    overflow: auto clip;
+  }
+
+  .sticky-table--fits .sticky-table__scroller {
+    overflow: visible;
+  }
+
+  .sticky-table:is(.sticky-table--native, .sticky-table--fits) thead {
+    /* Above the rows' controls (z-10), below the toolbar whose menus open over the table (z-20). */
+    @apply sticky top-(--sticky-table-offset) z-15;
+  }
+
+  /* Draws the card's top edge at rest and while pinned, so nothing switches at the pin point. The outline starts where
+     the card's border does, so both cover the same pixels at any zoom. The shadow fills what the corners cut off. */
+  .sticky-table__frame > div {
+    @apply sticky;
+    top: calc(var(--sticky-table-offset) - var(--sticky-table-inset));
+    height: calc(var(--sticky-table-inset) + var(--sticky-table-header-height));
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+    outline: 1px solid var(--color-tertiary);
+    /* The card's padding around the header, where the rows and the page's fade would show. The top reaches 2px over the
+       header, or the rows show through a hairline between the two on a zoomed page. */
+    border: solid var(--color-secondary);
+    border-width: calc(var(--sticky-table-inset) + 2px) var(--sticky-table-inset) 0;
+    box-shadow: 0 0 0 var(--radius-card) var(--color-main-content-background);
+    /* Past the outline, or the card shows beside it on a zoomed page. Short of the outline's bottom edge. */
+    clip-path: inset(-4px -2px 1px);
+  }
+
+  /* The card's focus ring sits right outside its border. */
+  .card:has(table[role="grid"]:focus-visible) .sticky-table__frame > div {
+    clip-path: inset(-1px -1px 1px);
+  }
+
+  /* Content placed in the card above the table has the card's top edge, until the table pins. */
+  .sticky-table:not(:first-child, .sticky-table--pinned) .sticky-table__frame {
+    @apply invisible;
+  }
+
+  /* The frame covers the card's border, which the card would clip. The table still scrolls in its own container. */
+  .card:has(> .sticky-table) {
+    overflow-x: visible;
+  }
+
+  /* The same for the rows' top edge. On the cells, so it moves along when the table scrolls sideways. */
+  .sticky-table thead th::after {
+    @apply absolute inset-x-0 top-full border-t border-tertiary pointer-events-none;
+    content: "";
+    height: var(--radius-card-wrapper);
+  }
+
+  .sticky-table thead th:first-child::after {
+    @apply border-s rounded-ss-card-wrapper;
+  }
+
+  .sticky-table thead th:last-child::after {
+    @apply border-e rounded-se-card-wrapper;
+  }
+
+  /* The shadow fills what the round corners cut off, high up so no hairline shows below them.
+     The clip starts 1px up, or it cuts the line on a zoomed page. */
+  .sticky-table thead th:is(:first-child, :last-child)::after {
+    box-shadow: 0 -6px 0 4px var(--color-secondary);
+    clip-path: inset(-1px 0 0);
+  }
+}
+
+/* Ends with the last row, so the frame leaves together with the header. */
+.sticky-table__frame {
+  @apply absolute inset-x-0 top-0 z-16 pointer-events-none;
+  bottom: var(--sticky-table-inset);
+}
+
+.sticky-table__scroller {
+  /* Rounded like the card, or the header's background squares off the card's corners. */
+  @apply overflow-auto rounded-t-card;
+}
+
+/* Sits outside the scroller, so it sticks to the page in every browser and stays put when the table scrolls sideways.
+   Without a height it takes no room from the table it covers. */
+.sticky-table__message {
+  @apply sticky h-0;
+  top: calc(var(--sticky-table-offset) - var(--spacing));
+
+  & > div {
+    @apply relative top-1.5;
+  }
+}
+
+/* The page's scroll padding only clears the navbar. A focused control uses its own margin, not its row's. */
+.sticky-table tbody :is(tr, a, button, input, select) {
+  scroll-margin-top: calc(var(--sticky-table-offset) + var(--sticky-table-header-height) - var(--top-navbar-height));
+}

@@ -30,6 +30,7 @@ import ImageLightboxController from './controllers/image_lightbox_controller'
 import IndexRowNavigatorController from './controllers/index_row_navigator_controller'
 import IndexScrollController from './controllers/index_scroll_controller'
 import InputAutofocusController from './controllers/input_autofocus_controller'
+import InlineEditController from './controllers/inline_edit_controller'
 import ItemSelectAllController from './controllers/item_select_all_controller'
 import ItemSelectorController from './controllers/item_selector_controller'
 import KeyboardShortcutsSearchController from './controllers/keyboard_shortcuts_search_controller'
@@ -66,6 +67,7 @@ import SidebarController from './controllers/sidebar_controller'
 import SidebarResizeController from './controllers/sidebar_resize_controller'
 import SignOutController from './controllers/sign_out_controller'
 import StarsFieldController from './controllers/fields/stars_field_controller'
+import StickyTableController from './controllers/sticky_table_controller'
 import TableRowController from './controllers/table_row_controller'
 import TabsController from './controllers/tabs_controller'
 import TabsOverflowController from './controllers/tabs_overflow_controller'
@@ -102,6 +104,7 @@ application.register('index-row-navigator', IndexRowNavigatorController)
 application.register('index-scroll', IndexScrollController)
 application.register('input-autofocus', InputAutofocusController)
 application.register('keyboard-shortcuts-search', KeyboardShortcutsSearchController)
+application.register('inline-edit', InlineEditController)
 application.register('item-select-all', ItemSelectAllController)
 application.register('item-selector', ItemSelectorController)
 application.register('loading-button', LoadingButtonController)
@@ -132,6 +135,7 @@ application.register('self-destroy', SelfDestroyController)
 application.register('sidebar', SidebarController)
 application.register('sidebar-resize', SidebarResizeController)
 application.register('sign-out', SignOutController)
+application.register('sticky-table', StickyTableController)
 application.register('table-row', TableRowController)
 application.register('tabs', TabsController)
 application.register('tabs-overflow', TabsOverflowController)

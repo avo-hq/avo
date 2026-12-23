@@ -1,0 +1,106 @@
+/* Keeps the pencil right after the value, even one drawn as a block, like tags. Inline, so the cell still aligns it. */
+.inline-edit-cell__content {
+  @apply inline-flex items-center gap-1.5 align-middle;
+}
+
+.inline-edit-cell__trigger {
+  @apply shrink-0 cursor-pointer text-content opacity-0;
+}
+
+.inline-edit-cell:hover .inline-edit-cell__trigger,
+.inline-edit-cell__trigger:focus-visible {
+  @apply opacity-100;
+}
+
+@media (hover: none) {
+  .inline-edit-cell__trigger {
+    @apply opacity-100;
+  }
+}
+
+/* Lies exactly over its cell, whose height the controller hands down, so the cell itself seems to become the input. */
+.inline-edit {
+  @apply fixed z-50 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-md bg-primary text-start whitespace-normal leading-normal shadow-md cursor-default;
+  min-height: var(--inline-edit-height);
+  outline: var(--focus-outline);
+  outline-offset: -1px;
+}
+
+.inline-edit:has(.field-wrapper__error, .inline-edit__errors) {
+  outline-color: var(--color-danger);
+}
+
+.inline-edit__form {
+  @apply grid grid-cols-[minmax(12rem,1fr)_auto] items-start;
+}
+
+/* Resets what the field wrapper and the inputs set for the edit page. */
+.inline-edit__form .field-wrapper.field-wrapper--stacked {
+  @apply p-0;
+
+  /* The column header already names the field, so its label is for screen readers only. */
+  .field-wrapper__label {
+    @apply sr-only;
+  }
+
+  .field-wrapper__content {
+    @apply p-0;
+  }
+
+  .field-wrapper__error,
+  .field-wrapper__help {
+    @apply mt-0 px-2 pb-2;
+  }
+
+  /* No width of its own, or a long option would stretch the panel far past its column. */
+  .field-wrapper__input:has(select, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])):not(:has(textarea)) {
+    @apply w-0 min-w-full;
+  }
+
+  /* The panel draws the frame. */
+  .field-wrapper__input :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea, tags) {
+    @apply border-0 bg-transparent text-sm shadow-none;
+    outline: none;
+    min-height: var(--inline-edit-height);
+  }
+
+  .field-wrapper__input:has(input:is([type="checkbox"], [type="radio"], [type="file"])) {
+    @apply p-2;
+  }
+
+  .field-wrapper__input:has(textarea) {
+    @apply min-w-md;
+  }
+
+  .field-wrapper__input a:not(.key-value__action-button) {
+    @apply inline-block px-2 pb-2;
+  }
+}
+
+.inline-edit__controls {
+  @apply flex items-center gap-0.5 pe-1.5;
+  height: var(--inline-edit-height);
+}
+
+/* Sets the controls apart from an input's own, like the x that clears a date. */
+.inline-edit__controls::before {
+  @apply me-1 h-4 border-s border-tertiary;
+  content: "";
+}
+
+.inline-edit__control {
+  @apply flex items-center justify-center size-6 rounded cursor-pointer text-content-secondary;
+}
+
+.inline-edit__control:hover {
+  @apply bg-tertiary text-content;
+}
+
+.inline-edit__control--save {
+  @apply text-content;
+}
+
+/* No width of its own, so a long message wraps instead of widening the panel. */
+.inline-edit__errors {
+  @apply col-span-2 w-0 min-w-full px-2 pb-2 text-xs text-danger-content;
+}

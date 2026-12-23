@@ -108,6 +108,8 @@
 @import "./css/components/ui/checkbox.css";
 @import "./css/components/tooltip.css";
 @import "./css/fields/tags.css";
+/* Outside the layers like the tags styles, which it has to override inside a table cell. */
+@import "./css/components/inline_edit.css";
 
 /* variables.css uses explicit @layer theme { .dark } and @layer components
    { .neutral-theme-*, .accent-theme-* } blocks internally. Importing it OUTSIDE

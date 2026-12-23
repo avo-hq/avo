@@ -81,6 +81,7 @@ config.first_sorting_option = :asc               # direction on first sort click
 config.density = :tight                          # row height: :tight, :normal (default), :relaxed
 config.field_wrapper_layout = :stacked           # label above value everywhere (default :inline)
 config.click_row_to_view_record = false          # stop the whole row linking to Show (default true)
+config.inline_edit = true                        # edit values in the Index table on every resource (default false)
 config.id_links_to_resource = true               # render id fields as links to the record (default false)
 config.cache_resources_on_index_view = false     # disable per-row index caching (default: on outside development)
 config.index_cache_context = -> { [current_user.role, I18n.locale] }  # what a row's cache key varies by besides the record (default: current_user record, I18n.locale, Avo::Current.tenant_id)
@@ -105,6 +106,7 @@ config.sidebar = {                                        # the sidebar's three 
 config.hide_layout_when_printing = true                   # drop sidebar/navbar/footer when printing
 config.body_classes = "custom-theme compact-layout"       # add classes to <body>; also accepts an Array or a block
 config.back_to_top = { enabled: false }                   # the floating "Back to top" pill; hash merged over {enabled: true, threshold: 400}
+config.sticky_table_headers = false                       # let table column names scroll away with the page (default true)
 ```
 
 `back_to_top` is **on by default** since Avo 4.1.4 (it was off before, and only revealed itself on an upward scroll). The pill now shows once the page is scrolled `threshold` pixels down and hides again near the top — scroll direction no longer matters. Like `sidebar`, it's merged over its defaults, so `{enabled: false}` or `{threshold: 1000}` alone is enough. Its label comes from the `avo.back_to_top` i18n key.

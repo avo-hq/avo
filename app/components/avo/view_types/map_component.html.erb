@@ -4,7 +4,8 @@
   <% end %>
 
   <% if render_table? %>
-    <div class="overflow-auto <%= table_component_order_class %>">
+    <%# A scroll container here would catch the sticky table header before the page does. %>
+    <div class="min-w-0 <%= table_component_order_class %>">
       <% if @resources.present? %>
         <%= render(@resource.resolve_component(Avo::ViewTypes::TableComponent).new(resources: @resources, resource: @resource, reflection: @reflection, parent_record: @parent_record, parent_resource: @parent_resource, pagy: @pagy, query: @query, actions: @actions, turbo_frame: @turbo_frame, index_params: @index_params)) %>
       <% else %>
