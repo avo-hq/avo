@@ -37,14 +37,15 @@ export default class extends Controller {
   }
 
   update() {
-    // 1px of page and the card's 1px border stay visible above the header.
-    const offset = parseFloat(getComputedStyle(this.bar).top) + this.bar.offsetHeight + 2
+    // Above the header stay 1px of page, the card's 1px border and its 4px padding, so it pins looking as it does at rest.
+    const offset = parseFloat(getComputedStyle(this.bar).top) + this.bar.offsetHeight + 6
     const headerHeight = this.header.offsetHeight
     const { top, bottom } = this.table.getBoundingClientRect()
 
     this.element.style.setProperty('--sticky-table-offset', `${offset}px`)
     this.element.style.setProperty('--sticky-table-header-height', `${headerHeight}px`)
-    this.element.classList.toggle('sticky-table--pinned', this.element.getBoundingClientRect().top < offset && bottom > offset)
+    // From 16px early, before the breadcrumbs' fade reaches the card and washes out its top edge.
+    this.element.classList.toggle('sticky-table--pinned', top < offset + 16 && bottom > offset)
 
     if (!this.native) {
       const room = bottom - top - headerHeight

@@ -30,8 +30,8 @@ RSpec.describe "Sticky table header", type: :system do
 
   # The cells, because browsers without single-axis scroll containers move those and leave the thead behind.
   def expect_pinned(table)
-    # 1px of page and the card's border stay visible above it.
-    eventually { expect(rect("#{table} thead th")["top"]).to be_within(0.5).of(rect(".breadcrumbs")["bottom"] + 2) }
+    # 1px of page, the card's border and its padding stay visible above it.
+    eventually { expect(rect("#{table} thead th")["top"]).to be_within(0.5).of(rect(".breadcrumbs")["bottom"] + 6) }
   end
 
   describe "on an index page" do

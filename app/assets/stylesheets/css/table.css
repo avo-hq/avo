@@ -125,12 +125,14 @@ table[role="grid"] {
      The shadow fills what the corners cut off, and the clip keeps it off the header. */
   .sticky-table--pinned .sticky-table__frame > div {
     @apply sticky;
-    top: calc(var(--sticky-table-offset) - 2px);
-    height: calc(var(--sticky-table-header-height) + 2px);
+    top: calc(var(--sticky-table-offset) - 6px);
+    height: calc(var(--sticky-table-header-height) + 6px);
 
     &::before {
       @apply absolute inset-x-0 top-px bottom-0 border border-b-0 border-tertiary rounded-t-card;
       content: "";
+      /* The card's padding above the header, where the rows would show. */
+      background: linear-gradient(var(--color-secondary) 4px, transparent 4px);
       box-shadow: 0 0 0 var(--radius-card) var(--color-main-content-background);
       clip-path: inset(-1px 0 0);
     }
