@@ -30,6 +30,7 @@ import ImageLightboxController from './controllers/image_lightbox_controller'
 import IndexRowNavigatorController from './controllers/index_row_navigator_controller'
 import IndexScrollController from './controllers/index_scroll_controller'
 import InputAutofocusController from './controllers/input_autofocus_controller'
+import InlineEditController from './controllers/inline_edit_controller'
 import ItemSelectAllController from './controllers/item_select_all_controller'
 import ItemSelectorController from './controllers/item_selector_controller'
 import KeyboardShortcutsSearchController from './controllers/keyboard_shortcuts_search_controller'
@@ -103,6 +104,7 @@ application.register('index-row-navigator', IndexRowNavigatorController)
 application.register('index-scroll', IndexScrollController)
 application.register('input-autofocus', InputAutofocusController)
 application.register('keyboard-shortcuts-search', KeyboardShortcutsSearchController)
+application.register('inline-edit', InlineEditController)
 application.register('item-select-all', ItemSelectAllController)
 application.register('item-selector', ItemSelectorController)
 application.register('loading-button', LoadingButtonController)

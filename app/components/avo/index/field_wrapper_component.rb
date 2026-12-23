@@ -20,6 +20,8 @@ class Avo::Index::FieldWrapperComponent < Avo::BaseComponent
   # The wrapper element. Defaults to a table cell; non-table hosts (e.g. the
   # dashboards list card) render the same field components inside a :div.
   prop :html_tag, default: :td
+  prop :inline_edit_path
+  prop :inline_edit_focus, default: false
   prop :args, kind: :**, default: {}.freeze
 
   def after_initialize

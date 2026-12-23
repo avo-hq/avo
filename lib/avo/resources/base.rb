@@ -80,6 +80,7 @@ module Avo
       class_attribute :grid_view
       class_attribute :table_view
       class_attribute :confirm_on_save, default: false
+      class_attribute :inline_edit
       class_attribute :visible_on_sidebar, default: true
       class_attribute :hotkey, default: nil
       class_attribute :color, default: nil
@@ -954,6 +955,20 @@ module Avo
       end
 
       def sorting_supported? = true
+
+      def inline_edit? = inline_edit.nil? ? Avo.configuration.inline_edit : inline_edit
+
+      # Read from the edit form, not from the table, because a field can be declared once for each.
+      def inline_editable_fields
+        return [] if !inline_edit? || read_only_array?
+
+        form = dup.tap { |form| form.view = Avo::ViewInquirer.new(:edit) }.detect_fields.hydrate(record:)
+
+        form.visible_fields.select do |field|
+          field.hydrate(record:)
+          field.updatable && !field.is_readonly? && !field.computed && !field.is_a?(Avo::Fields::FrameBaseField)
+        end
+      end
 
       def view_type
         @view_type ||= if @params[:view_type].present?

@@ -175,7 +175,8 @@ class Avo::Index::ResourceControlsComponent < Avo::ResourceComponent
       hidden[:refresh_on_destroy] = true if field&.refresh_on_destroy
     else
       # Keep the filters, sorting and page after a destroy redirects back here.
-      hidden[:referrer] = request.fullpath
+      # A row sent back after an inline edit sits on the page that asked for it, not on the save's own path.
+      hidden[:referrer] = params[:inline_edit] ? request.referer : request.fullpath
     end
 
     hidden.compact

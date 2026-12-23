@@ -60,6 +60,7 @@ module Avo
       attr_reader :computed # if block is present
       attr_reader :computed_value # the value after computation
       attr_reader :copyable # if allowed to be copyable
+      attr_reader :inline_edit # false keeps its Index cells out of inline editing
 
       # Hydrated payload
       attr_accessor :record
@@ -123,6 +124,7 @@ module Avo
         @for_attribute = args[:for_attribute]
         @meta = args[:meta]
         @copyable = args[:copyable] || false
+        @inline_edit = args.fetch(:inline_edit, true)
         @react_on = Array.wrap(args[:react_on]).map(&:to_s)
         @record = args[:record]
 

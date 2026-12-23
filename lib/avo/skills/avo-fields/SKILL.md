@@ -158,6 +158,7 @@ Every field accepts these common options (full list + types at the field-options
 - **`update_using:`** — parse the raw form `value` before it's saved.
 - **`nullable:`** / **`null_values:`** — store empty input as `NULL` (optionally define which values count as null).
 - **`copyable:`** — clipboard icon on Show/Index. Copies the **displayed** (formatted) value.
+- **`inline_edit:`** — `false` keeps the field's Index cells out of inline editing on a resource with `self.inline_edit = true`. It does not turn inline editing on.
 - **`always_show:`** — editor fields only (`trix`, `rhino`, `lexxy`, `markdown`, `easy_mde`, `tip_tap`, `code`). `true` renders the full value on Show instead of the collapsed preview. Defaults to `false`.
 - **`link_to_record:`** — make the Index cell a link to the record. Only on `:id`, `:text`, `:number`, `:date`, `:date_time`, `:time`, `:gravatar`, `:file`, `:external_image`, and `belongs_to`.
 - **`as_html:`** — `:text` only. Renders the value as HTML on Index and Show (forms unchanged). A plain string goes through Rails' `sanitize` first (avo 4.5.3+), which drops scripts, event handlers, `iframe` and the `style`/`target`/`data-*` attributes; a safe string renders as is. Build links with `link_to`/`safe_join` in the block, `.html_safe` only markup you wrote, never a string that interpolates record data.

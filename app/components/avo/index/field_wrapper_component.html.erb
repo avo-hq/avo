@@ -5,7 +5,8 @@
     @classes,
     @field.get_html(:classes, view: @view, element: :wrapper),
     {
-      density_padding_class => !@flush
+      density_padding_class => !@flush,
+      :"inline-edit-cell" => @inline_edit_path.present?
     }
   ),
   data: {
@@ -14,19 +15,38 @@
     **stimulus_attributes
   },
   style: @field.get_html(:style, view: @view, element: :wrapper) do %>
-  <% if render_dash? %>
-    <%= value_tooltip_anchor { "—" } %>
-  <% else %>
-    <% if @center_content %>
-      <div class="flex items-center justify-center">
-        <%= value_tooltip_anchor(block: @field.tooltip_anchor == :block) { content } %>
-      </div>
+  <% value = capture do %>
+    <% if render_dash? %>
+      <%= value_tooltip_anchor { "—" } %>
     <% else %>
-      <%= value_tooltip_anchor(block: @field.tooltip_anchor == :block) { content } %>
+      <% if @center_content %>
+        <div class="flex items-center justify-center">
+          <%= value_tooltip_anchor(block: @field.tooltip_anchor == :block) { content } %>
+        </div>
+      <% else %>
+        <%= value_tooltip_anchor(block: @field.tooltip_anchor == :block) { content } %>
+      <% end %>
+      <% if @field.copyable %>
+        <%= render Avo::ClipboardComponent.new(value: @field.value) %>
+      <% end %>
     <% end %>
-    <% if @field.copyable %>
-      <%= render Avo::ClipboardComponent.new(value: @field.value) %>
-    <% end %>
+  <% end %>
+  <% if @inline_edit_path.present? %>
+    <div class="inline-edit-cell__content">
+      <div><%= value %></div>
+      <% label = t("avo.edit_item", item: @field.name).upcase_first %>
+      <% tooltip = avo_tooltip_attributes(label) %>
+      <%= button_tag type: :button,
+                     class: "inline-edit-cell__trigger",
+                     title: tooltip[:title],
+                     aria: {label: label},
+                     autofocus: @inline_edit_focus,
+                     data: {action: "inline-edit#open", inline_edit_url_param: @inline_edit_path, **tooltip[:data]} do %>
+        <%= helpers.svg "tabler/outline/pencil", class: "size-4" %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= value %>
   <% end %>
   <% if params[:avo_debug].present? %>
     <!-- Raw value: -->
