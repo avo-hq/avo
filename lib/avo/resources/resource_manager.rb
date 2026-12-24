@@ -5,6 +5,13 @@ module Avo
 
       alias_method :all, :resources
 
+      # Ruby changed the order of Class#subclasses. Search results follow discovery order, newest siblings first.
+      SUBCLASSES_OLDEST_FIRST = Class.new.then do |parent|
+        children = [Class.new(parent), Class.new(parent)]
+        parent.subclasses == children
+      end
+      private_constant :SUBCLASSES_OLDEST_FIRST
+
       class << self
         def build
           instance = new
@@ -45,8 +52,7 @@ module Avo
             load_resources_namespace
           end
 
-          # All descendants from Avo::Resources::Base except the internal abstract ones
-          Base.descendants.reject { _1.is_abstract? }
+          resource_descendants(Base).reject(&:is_abstract?)
         end
 
         attr_writer :resources_namespace_loaded
@@ -66,6 +72,15 @@ module Avo
           Avo.configuration.resources.each do |resource|
             resource.to_s.safe_constantize
           end
+        end
+
+        private
+
+        # Match Active Support's traversal: direct children before any grandchildren, even under abstract resources.
+        def resource_descendants(parent)
+          children = parent.subclasses
+          children.reverse! if SUBCLASSES_OLDEST_FIRST
+          children.concat(children.flat_map { |child| resource_descendants(child) })
         end
       end
 
@@ -158,9 +173,11 @@ module Avo
       end
 
       # The resources that speak for a row whose polymorphic type names this class: its own and its subclasses',
-      # because Rails stores an inherited record under its base class. `try`, as a removed model's name can be a module.
+      # because Rails stores an inherited record under its base class. A removed model's name can now be a module.
       def get_resources_by_polymorphic_class(klass)
-        [klass, *klass.try(:descendants)].filter_map { |model| get_resource_by_model_class(model) }.uniq
+        return [] unless klass.is_a?(Class)
+
+        [klass, *klass.descendants].filter_map { |model| get_resource_by_model_class(model) }.uniq
       end
 
       # Returns the Avo resource by singular snake_cased name

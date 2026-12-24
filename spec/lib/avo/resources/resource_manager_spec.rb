@@ -4,6 +4,17 @@ require "open3"
 RSpec.describe Avo::Resources::ResourceManager do
   subject(:manager) { described_class.build }
 
+  it "discovers sibling resources newest first, before their subclasses" do
+    first = Class.new(Avo::BaseResource)
+    second = Class.new(Avo::BaseResource)
+    child = Class.new(second)
+    resources = [first, second, child]
+
+    expect(described_class.fetch_resources & resources).to eq([second, first, child])
+  ensure
+    resources.each(&:abstract_resource!)
+  end
+
   describe "#valid_resources" do
     it "sorts the resources once per locale, by their name in that locale" do
       sorts = 0
