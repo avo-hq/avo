@@ -1,6 +1,6 @@
 ---
 name: avo-resources
-description: Generate an Avo CRUD resource from a Rails model and configure resource-level behavior in `app/avo/resources/<name>.rb` plus its controller. Use when the user wants to generate an Avo resource, add a model to the admin panel, expose a table in the admin, set a resource's title/description/icon/cover/avatar or discreet info, fix ActionDispatch::MissingController, avoid N+1 with includes, tune sort/pagination/index query, build an array (non-DB) resource, or map multiple resources to one model.
+description: Generate an Avo CRUD resource from a Rails model and configure resource-level behavior in `app/avo/resources/<name>.rb` plus its controller. Use when the user wants to generate an Avo resource, add a model to the admin panel, expose a table in the admin, set a resource's title/description/icon/cover/avatar or discreet info, fix ActionDispatch::MissingController, avoid N+1 with includes, tune sort/pagination/index query, let people edit values inline on Index or Show, build an array (non-DB) resource, or map multiple resources to one model.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 metadata:
   requires-gem: none — Community
@@ -327,7 +327,7 @@ For STI, send index clicks to the child record with `self.link_to_child_resource
 | `self.find_record_method` | Lookup by slug/custom id | `-> { query.find_by!(slug: id) }` |
 | `self.pagination` | Skip count on big tables | `self.pagination = { type: :countless }` |
 | `self.index_refresh_every` | Reload the Index records on a timer | `self.index_refresh_every = 30.seconds` |
-| `self.inline_edit` | Edit a value in its Index table cell, or in place on Show. Policies, validations and `update_using` apply as on Edit; `update_success_action`/`update_fail_action` do not run. Not in association tables, `has_one` panels, grid or map | `self.inline_edit = true` (default `config.inline_edit`, `false`) |
+| `self.inline_edit` | Edit a value in its Index table cell, or in place on Show. Policies, validations, `update_using`, `confirm_on_save` and `save_record` apply as on Edit; `after_update_path`, `update_success_action`/`update_fail_action` and a field's `react_on` do not run. Builds the Edit fields for every row, so the page renders slower. Not in association tables, `has_one` panels, grid or map | `self.inline_edit = true` (default `config.inline_edit`, `false`) |
 | `self.confirm_on_save` | Confirm dialog before save | `self.confirm_on_save = true` |
 | `self.after_create_path` / `_update_path` | Post-save redirect | `self.after_create_path = :index` |
 | `self.visible_on_sidebar` / `self.hotkey` | Menu presence / shortcut | `self.visible_on_sidebar = false` |
