@@ -216,7 +216,7 @@ module Avo
       end
 
       def fill_field(record, key, value, params)
-        return record unless record.methods.include? key.to_sym
+        return record unless has_attribute?(record, key)
 
         if polymorphic_as.present?
           valid_model_class = valid_polymorphic_class params[:"#{polymorphic_as}_type"]

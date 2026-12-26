@@ -398,4 +398,25 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
 
     expect(on_show.instance_variables).to eq on_index.instance_variables
   end
+
+  describe "#fill_field" do
+    before { Avo::Current.resource_manager = Avo::Resources::ResourceManager.build }
+
+    it "fills text, belongs_to and files fields and skips an attribute the record lacks, without listing its methods" do
+      user = create :user
+      project = Project.new
+      allow(project).to receive(:methods).and_call_original
+      resource = Avo::Resources::Project.new(record: project, view: Avo::ViewInquirer.new(:new), user:)
+      resource.detect_fields
+      params = ActionController::Parameters.new(name: "Probe", user_id: user.to_param, files: [""]).permit!
+
+      resource.fill_record(project, params)
+
+      expect(project.name).to eq "Probe"
+      expect(project.user).to eq user
+      expect(project).not_to have_received(:methods)
+      expect { described_class.new(:not_on_project).fill_field(project, "not_on_project", "x", params) }
+        .not_to change { project.attributes }
+    end
+  end
 end
