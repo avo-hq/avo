@@ -8,7 +8,8 @@ class Avo::UI::DropdownComponent < Avo::BaseComponent
   prop :dropdown_menu_classes, default: ""
   prop :popover_mode, default: false
   # Renders a filter input above the items that narrows them as the user types
-  # (client-side, over the rendered items). Popover mode only.
+  # (client-side, over the rendered items). Popover mode only. `:fuzzy` falls back
+  # to items holding the typed letters in order when none holds the text itself.
   prop :searchable, default: false
   prop :search_placeholder
 

@@ -5,8 +5,9 @@ import { saveAs } from 'file-saver'
 // TODO: move these to the avo_filters gem
 
 StreamActions.close_filters_dropdown = function () {
-  const el = document.querySelector('.filters-dropdown-selector[open]')
-  if (el) el.close()
+  // A dialog in avo-dynamic_filters before its menu became a popover
+  document.querySelector('.filters-dropdown-selector[open]')?.close()
+  document.querySelector('.filters-dropdown-selector:popover-open')?.hidePopover()
 }
 
 // Uses Turbo to refresh the page

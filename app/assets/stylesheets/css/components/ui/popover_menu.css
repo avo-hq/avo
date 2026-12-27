@@ -5,7 +5,8 @@
 .popover-menu__panel {
   @apply m-0 p-0 border-0 rounded-lg bg-primary mt-1;
   position-anchor: auto;
-  position-area: bottom span-left;
+  /* A menu that opens another way sets the variable, on a class of its own. */
+  position-area: var(--popover-menu-area, bottom span-left);
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   box-shadow: var(--box-shadow-card);
 

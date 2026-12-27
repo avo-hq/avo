@@ -43,6 +43,11 @@ module UI
       render_with_template(template: "u_i/dropdown_component_preview/searchable")
     end
 
+    # When nothing holds the text as typed, the search lists the items that hold its letters in order ("bnn")
+    def fuzzy
+      render_with_template(template: "u_i/dropdown_component_preview/fuzzy")
+    end
+
     # Popover dropdown with a footer row pinned under the (filterable) list
     def with_footer
       render_with_template(template: "u_i/dropdown_component_preview/with_footer")

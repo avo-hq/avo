@@ -41,15 +41,34 @@ RSpec.feature "Locale selector", type: :system do
     expect(page).to have_css("html[lang='ro']")
   end
 
-  it "filters a long list as the viewer types" do
+  it "filters a long list as the viewer types, accents or not" do
     visit "/admin/resources/posts"
     open_locale_menu
 
     within(".locale-selector__panel") do
-      find("input[type='search']").fill_in with: "rom"
+      find("input[type='search']").fill_in with: "romana"
       expect(page).to have_css(".locale-selector__item", text: "Română")
       expect(page).not_to have_css(".locale-selector__item", text: "Deutsch")
     end
+  end
+
+  it "marks only the first result, and switches to it on Enter" do
+    visit "/admin/resources/posts"
+    open_locale_menu
+    expect(page).to have_css(".locale-selector__panel input:focus")
+    page.send_keys("an")
+    expect(page).to have_no_css(".locale-selector__item", text: "Deutsch")
+
+    marked = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(":popover-open .locale-selector__item:not([hidden])")]
+        .map((item) => getComputedStyle(item).backgroundColor !== "rgba(0, 0, 0, 0)")
+    JS
+    expect(marked.first).to be true
+    expect(marked.drop(1)).to all(be false)
+
+    first_lang = first(".locale-selector__item")["lang"]
+    page.send_keys(:enter)
+    expect(page).to have_css("html[lang='#{first_lang}']")
   end
 
   it "flips the page to right-to-left for Arabic" do

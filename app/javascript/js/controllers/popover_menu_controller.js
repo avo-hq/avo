@@ -1,13 +1,41 @@
 import { Controller } from '@hotwired/stimulus'
 
+// Whether `text` holds the letters of `query` in order, with any others in between: "cretd" finds "Created at".
+const holdsLetters = (text, query) => {
+  let from = 0
+
+  return [...query].every((letter) => {
+    from = text.indexOf(letter, from) + 1
+
+    return from > 0
+  })
+}
+
+// Text as people type it: no case, no accents, single spaces. "romana" finds "Română". Only the Latin, Greek and
+// Cyrillic accents go: in Japanese, Hindi or Thai a combining mark makes another letter, so another word.
+const fold = (text) => text
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .normalize('NFC')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLowerCase()
+
 export default class extends Controller {
   static targets = ['searchInput', 'empty']
+
+  static values = { fuzzy: Boolean }
 
   // Used by both onToggle (auto-focus) and handleKeydown (arrow navigation).
   get focusableItems() {
     return [...this.element.querySelectorAll('a, button')].filter(
       (el) => !el.closest('[hidden]') && el.dataset.disabled !== 'true',
     )
+  }
+
+  // The row Enter picks, as `filter` marked it
+  get firstResult() {
+    return this.element.querySelector('[data-first-result]')
   }
 
   connect() {
@@ -52,21 +80,25 @@ export default class extends Controller {
 
   // Narrows the rendered items to those whose text matches the query. Items are
   // queried at call time (not cached) so lazily loaded content — e.g. a
-  // turbo-frame inside the list — is filterable as soon as it arrives. An item
+  // turbo-frame inside the list — is filterable as soon as it arrives, which
+  // may be after the user started typing, so its load filters again. An item
   // carrying data-filter-text matches on that instead of its full text, so
   // decorations (timestamps, tags) don't count as matches.
-  filter() {
-    const query = this.searchInputTarget.value.trim().toLowerCase()
-    let anyVisible = false
+  filter(event) {
+    const query = fold(this.searchInputTarget.value)
+    const items = [...this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button')]
+    const textOf = (item) => fold(item.dataset.filterText ?? item.textContent)
 
-    this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button').forEach((item) => {
-      const text = item.dataset.filterText ?? item.textContent
-      const match = query === '' || text.replace(/\s+/g, ' ').trim().toLowerCase().includes(query)
-      item.hidden = !match
-      if (match) anyVisible = true
-    })
+    let matches = items.filter((item) => textOf(item).includes(query))
+    // Only when nothing holds the query as typed, so a loose match never sits above or among the exact ones.
+    if (matches.length === 0 && this.fuzzyValue) matches = items.filter((item) => holdsLetters(textOf(item), query))
 
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = anyVisible || query === ''
+    items.forEach((item) => { item.hidden = !matches.includes(item) })
+    const first = this.focusableItems.find((item) => matches.includes(item))
+    items.forEach((item) => item.toggleAttribute('data-first-result', item === first))
+    if (event?.type === 'input') first?.scrollIntoView({ block: 'nearest' })
+
+    if (this.hasEmptyTarget) this.emptyTarget.hidden = matches.length > 0 || query === ''
   }
 
   resetFilter() {
@@ -85,9 +117,21 @@ export default class extends Controller {
         if (items.length === 0) return
 
         event.preventDefault()
-        const idx = items.indexOf(document.activeElement)
+        let idx = items.indexOf(document.activeElement)
+        // The first result is already the marked one while the user types, so Down moves on to the second, if any.
+        const marked = items[0] === this.firstResult && items[1]?.closest('.dropdown-menu__list')
+        if (this.searchInputTargets.includes(event.target) && marked) idx = 0
         if (event.key === 'ArrowDown') items[idx < items.length - 1 ? idx + 1 : 0].focus()
         else items[idx > 0 ? idx - 1 : items.length - 1].focus()
+        break
+      }
+      case 'Enter': {
+        // Enter also confirms a word from an input method, which Safari reports only through the keyCode.
+        if (!this.searchInputTargets.includes(event.target) || event.isComposing || event.keyCode === 229) return
+
+        event.preventDefault()
+        // Holding down the Enter that opened the menu picks nothing
+        if (!event.repeat) this.firstResult?.click()
         break
       }
       case 'Escape':
