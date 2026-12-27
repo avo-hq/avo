@@ -85,6 +85,15 @@ def toggle_filters_menu
   open_filters_menu
 end
 
+# A Tagify list slides open, and a click aimed at an option lands beside it until the slide ends.
+def stop_the_slide
+  page.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>.tagify__dropdown__wrapper { transition: none !important; transform: none !important; max-height: 300px !important; }</style>')")
+end
+
+def pick(text)
+  find(".tagify__dropdown__item", text: text).click
+end
+
 # Generators helpers
 def check_files_and_clean_up(files = [], delete: true)
   files = Array.wrap files

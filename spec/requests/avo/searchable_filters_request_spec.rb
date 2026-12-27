@@ -33,6 +33,12 @@ RSpec.describe "Searchable filters", type: :request do
     expect(response.parsed_body).to eq([author_choice])
   end
 
+  it "cuts a very long search text, also for a search that reads it from the params" do
+    get "/admin/resources/posts/filter_options/post_author_filter", params: {q: "a" * 500}
+
+    expect(controller.params[:q].length).to eq 200
+  end
+
   it "answers on an association's table" do
     get "/admin/resources/users/#{admin_user.to_param}/posts/filter_options/post_author_filter", params: {q: "ana"}
 

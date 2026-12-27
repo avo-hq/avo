@@ -276,6 +276,7 @@ module Avo
         searchable_select_placeholder_value: placeholder,
         searchable_select_remove_label_value: t("avo.remove_selection"),
         searchable_select_empty_label_value: t("avo.no_options_available"),
+        searchable_select_more_label_value: t("avo.type_to_search"),
         searchable_select_search_url_value: search_url
       }
     end

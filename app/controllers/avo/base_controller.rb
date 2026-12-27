@@ -277,7 +277,7 @@ module Avo
 
     def render_filter_options
       @resource.hydrate(view: Avo::ViewInquirer.new(:index))
-      query = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
+      query = params[:q] = params[:q].to_s.first(SEARCH_TEXT_MAX_LENGTH)
       choices = params[:dynamic] ? safe_call(:dynamic_filter_choices, query:) : filter_choices(query)
 
       choices ? render(json: choices) : head(:not_found)

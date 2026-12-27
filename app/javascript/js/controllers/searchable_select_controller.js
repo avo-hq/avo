@@ -6,6 +6,9 @@ import { escapeHTML, suggestionItemTemplate, tagTemplate } from './fields/tags_f
 import { installTagifyTopLayerPositioning, tagifyAppendTarget } from '../helpers/tagify_top_layer'
 import debouncePromise from '../helpers/debounce_promise'
 
+// Tagify renders every match again on each key, which lags on a long list. Past this many the list says to type.
+const MAX_SHOWN = 500
+
 // Puts a type-to-search box in front of a <select>, which stays the form control: every pick lands in it and fires
 // its `change`, so whatever submits or listens to the select needs to know nothing about this.
 export default class extends Controller {
@@ -16,6 +19,7 @@ export default class extends Controller {
     placeholder: String,
     removeLabel: String,
     emptyLabel: String,
+    moreLabel: String,
     searchUrl: String,
   }
 
@@ -29,12 +33,15 @@ export default class extends Controller {
     document.addEventListener('turbo:before-cache', this.teardown)
     document.addEventListener('turbo:before-render', this.teardownBeforeMorph)
     document.addEventListener('turbo:morph', this.build)
+    // A frame visit that changes the URL caches the page it stays on, which takes the box down for good.
+    document.addEventListener('turbo:load', this.build)
   }
 
   disconnect() {
     document.removeEventListener('turbo:before-cache', this.teardown)
     document.removeEventListener('turbo:before-render', this.teardownBeforeMorph)
     document.removeEventListener('turbo:morph', this.build)
+    document.removeEventListener('turbo:load', this.build)
     this.teardown()
   }
 
@@ -129,15 +136,20 @@ export default class extends Controller {
     getSelection().selectAllChildren(this.tagify.getTagTextNode(this.pick))
   }
 
+  // Text typed over a pick reaches Tagify as that pick's value with the typed label, and must not pass as the pick.
+  allows = ({ value, label }) => (this.tagify?.whitelist ?? []).some((choice) => (
+    choice.value === value && (label === undefined || String(choice.label).trim() === String(label).trim())
+  ))
+
   initTagify() {
-    const { emptyLabelValue } = this
+    const { emptyLabelValue, moreLabelValue } = this
 
     this.tagify = new Tagify(this.input, {
       mode: this.multiple ? null : 'select',
       whitelist: this.selected,
       enforceWhitelist: true,
       // Tagify also takes a typed label for a whitelisted value, and would pick the label itself.
-      validate: ({ value }) => (this.tagify?.whitelist ?? []).some((choice) => choice.value === value),
+      validate: this.allows,
       skipInvalid: true,
       removeLabel: this.removeLabelValue,
       addTagOnBlur: false,
@@ -149,7 +161,7 @@ export default class extends Controller {
       tagTextProp: 'label',
       dropdown: {
         enabled: 0,
-        maxItems: Infinity,
+        maxItems: MAX_SHOWN,
         searchKeys: ['label'],
         mapValueTo: 'label',
         closeOnSelect: !this.multiple,
@@ -159,6 +171,9 @@ export default class extends Controller {
         tag: tagTemplate,
         dropdownItem: suggestionItemTemplate,
         dropdownItemNoMatch: () => `<div class="searchable-select__empty">${escapeHTML(emptyLabelValue)}</div>`,
+        dropdownFooter: (matches) => (
+          matches.length < MAX_SHOWN ? '' : `<footer class="searchable-select__empty">${escapeHTML(moreLabelValue)}</footer>`
+        ),
       },
     })
     installTagifyTopLayerPositioning(this.tagify)
@@ -176,6 +191,8 @@ export default class extends Controller {
     this.tagify.whitelist = this.choices
     this.describePick()
     this.tagify.on('change', () => this.updateSelect())
+    // Text that was typed and not picked is no value, so it does not stay in the box.
+    this.tagify.on('blur', () => this.tagify.input.set.call(this.tagify, ''))
     this.tagify.DOM.scope.addEventListener('keydown', this.onKeydown, true)
 
     if (this.searchUrlValue) {
@@ -255,12 +272,10 @@ export default class extends Controller {
       return
     }
 
-    if (key === 'Enter') {
-      // Text that matches nothing would get a line break
-      event.preventDefault()
-      // Before the results are in there is nothing to pick, and Tagify would clear what was typed
-      if (this.tagify.state.isLoading) event.stopPropagation()
-    }
+    // Text that matches nothing would get a line break
+    if (key === 'Enter') event.preventDefault()
+    // Before the results are in there is nothing to pick, and Tagify would clear what was typed. Tab moves on.
+    if (['Enter', 'Tab'].includes(key) && this.tagify.state.isLoading) event.stopPropagation()
     if (['Enter', 'Escape'].includes(key)) setTimeout(this.restoreFocus)
   }
 

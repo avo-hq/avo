@@ -110,6 +110,8 @@
 @import "./css/fields/tags.css";
 /* Outside the layers like the tags styles, which it has to override inside a table cell. */
 @import "./css/components/inline_edit.css";
+/* Outside the layers too: Tagify's own stylesheet is, and a layered rule can't override it. */
+@import "./css/components/searchable_select.css";
 
 /* variables.css uses explicit @layer theme { .dark } and @layer components
    { .neutral-theme-*, .accent-theme-* } blocks internally. Importing it OUTSIDE
@@ -182,7 +184,6 @@
   @import "./css/components/modal.css";
   @import "./css/components/lightbox.css";
   @import "./css/components/filters.css";
-  @import "./css/components/searchable_select.css";
   @import "./css/css-animations.css";
   @import "./css/sidebar.css";
   /* After sidebar.css: the handle overlays the sidebar's end edge and its

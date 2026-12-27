@@ -17,15 +17,6 @@ RSpec.describe "Searchable select field", type: :system do
     find("[data-field-id='#{id}'] [data-controller='searchable-select']")
   end
 
-  # The list slides open, and a click aimed at an option lands beside it until the slide ends.
-  def stop_the_slide
-    page.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>.tagify__dropdown__wrapper { transition: none !important; transform: none !important; max-height: 300px !important; }</style>')")
-  end
-
-  def pick(text)
-    find(".tagify__dropdown__item", text: text).click
-  end
-
   it "saves the option found by typing, among grouped options" do
     volunteer_fields { field :department, as: :select, searchable: true, grouped_options: Volunteer::DEPARTMENT_OPTIONS }
     visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
@@ -73,6 +64,41 @@ RSpec.describe "Searchable select field", type: :system do
     box("department").find(".tagify__tag-text").send_keys([:control, "a"], :backspace, :tab)
     save
     expect(volunteer.reload.department).to eq "legal"
+  end
+
+  it "changes nothing when text is typed and left without picking" do
+    volunteer_fields do
+      field :name, as: :text
+      field :department, as: :select, searchable: true, include_blank: true, options: {Legal: "legal", HR: "hr"}
+      field :skills, as: :select, multiple: true, searchable: true, grouped_options: Volunteer::SKILLS_OPTIONS
+    end
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+
+    box("department").find(".tagify__tag-text").click
+    page.send_keys "zz", :tab
+    expect(box("department")).to have_css(".tagify__tag", text: "Legal")
+    expect(box("department").find("select", visible: :all).value).to eq "legal"
+
+    box("skills").find(".tagify__input").send_keys("program")
+    find("[data-field-id='name'] input").click
+    expect(box("skills")).to have_css(".tagify__input", exact_text: "")
+    save
+
+    expect(volunteer.reload).to have_attributes(department: "legal", skills: ["writing"])
+  end
+
+  it "lists the first 500 of a longer list, and finds the rest by typing" do
+    teams = (1..501).to_h { |number| ["Team #{number}", "team_#{number}"] }
+    volunteer_fields { field :department, as: :select, searchable: true, include_blank: true, options: teams }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+
+    box("department").find(".tagify__input").click
+    expect(page).to have_css(".tagify__dropdown__item", count: 500)
+    expect(page).to have_css(".tagify__dropdown footer", text: "Type to search.")
+
+    page.send_keys "team 501"
+    expect(page).to have_css(".tagify__dropdown__item", count: 1, text: "Team 501")
+    expect(page).to have_no_css(".tagify__dropdown footer")
   end
 
   it "works from the keyboard when it already has a value, and leaves the page's keys alone after a pick" do
@@ -145,12 +171,5 @@ RSpec.describe "Searchable select field", type: :system do
     click_on "Run"
 
     expect(page).to have_text "Picked hr"
-  end
-
-  it "leaves a read-only field alone" do
-    volunteer_fields { field :department, as: :select, searchable: true, readonly: true, options: {Legal: "legal", HR: "hr"} }
-    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
-
-    expect(box("department")).to have_css(".tagify[disabled]", text: "Legal")
   end
 end

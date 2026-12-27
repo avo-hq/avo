@@ -75,7 +75,7 @@ Without the menu editor the sidebar is auto-generated; control it from each reso
 
 ## Search
 
-Search is configured **once per resource** via `self.search`, and that one `query:` proc powers every surface: the Index search bar, the global Cmd+K palette, searchable association pickers, and kanban card pickers. **Without `self.search`, a resource has no Index search bar and is skipped by global search.**
+Search is configured **once per resource** via `self.search`, and that one `query:` proc powers every surface: the Index search bar, the global Cmd+K palette, searchable association pickers, the `belongs_to` dynamic filter, and kanban card pickers. **Without `self.search`, a resource has no Index search bar and is skipped by global search.**
 
 ```ruby
 # app/avo/resources/user.rb
@@ -168,7 +168,7 @@ One palette spanning every resource is the `avo-advanced_search` add-on, and its
 
 ### Custom (non-ActiveRecord) providers
 
-Back search with Elasticsearch etc. by returning an **array of hashes** from `query:` instead of a relation. **Only two surfaces render an Array** — global search (the Cmd+K palette and its results page) and searchable associations. The resource Index search bar and the kanban card picker build a table from database records, so they sort, filter, scope and paginate the result and require an `ActiveRecord::Relation`.
+Back search with Elasticsearch etc. by returning an **array of hashes** from `query:` instead of a relation. **Only three surfaces take an Array** — global search (the Cmd+K palette and its results page), searchable associations, and the `belongs_to` dynamic filter, which asks as `:association`. The resource Index search bar and the kanban card picker build a table from database records, so they sort, filter, scope and paginate the result and require an `ActiveRecord::Relation`.
 
 So branch on `search_type` and return the Array only where it's rendered, keeping the relation as the **fallback** so a surface that doesn't inject the local still gets a usable query:
 

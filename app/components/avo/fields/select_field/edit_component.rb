@@ -14,11 +14,4 @@ class Avo::Fields::SelectField::EditComponent < Avo::Fields::EditComponent
 
     content_tag :div, data: helpers.searchable_select_data(label: @field.name), &block
   end
-
-  def data
-    html_data = @field.get_html(:data, view: view, element: :input)
-    return html_data unless @field.searchable
-
-    {**html_data.to_h, searchable_select_target: "select"}
-  end
 end

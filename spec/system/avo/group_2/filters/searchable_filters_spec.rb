@@ -11,13 +11,8 @@ RSpec.describe "Searchable filters", type: :system do
     filter_control(name).find(".tagify__input").send_keys(text)
   end
 
-  def pick(text)
-    find(".tagify__dropdown__item", text: text).click
-  end
-
-  # The list slides open, and a click aimed at an option lands beside it until the slide ends.
   def open_filters
-    page.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>.tagify__dropdown__wrapper { transition: none !important; transform: none !important; max-height: 300px !important; }</style>')")
+    stop_the_slide
     open_filters_menu
   end
 
@@ -58,6 +53,18 @@ RSpec.describe "Searchable filters", type: :system do
       expect(page).to have_text "Written by Ana"
       expect(page).to have_text "Written by Bogdan"
     end
+
+    it "is still a search box on a lazy index, after the table loaded again" do
+      allow(Avo::Resources::Post).to receive(:index_view_loading).and_return(:lazy)
+      visit "/admin/resources/posts?view_type=table"
+      open_filters
+      type_in "Author", "rui"
+      pick "Ana Ruiz"
+      expect(page).to have_no_text "Written by Bogdan"
+
+      open_filters
+      expect(filter_control("Author")).to have_css(".tagify__tag", text: "Ana Ruiz")
+    end
   end
 
   it "shows an option's markup as text, in the list and in the pick" do
@@ -89,13 +96,14 @@ RSpec.describe "Searchable filters", type: :system do
       open_filters
     end
 
-    it "keeps the list closed for a user who left the field" do
+    it "lets Tab leave the field, and keeps the list closed" do
       type_in "Author", "bog"
-      page.execute_script("document.activeElement.blur()")
+      page.send_keys :tab
       # Longer than the debounce and the request
       sleep 1
 
       expect(page).to have_no_css(".tagify__dropdown")
+      expect(filter_control("Author")).to have_no_css(".tagify__input:focus")
     end
 
     it "keeps what was typed when Enter comes before the results" do
