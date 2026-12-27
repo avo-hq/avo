@@ -8,4 +8,10 @@ class Avo::Fields::SelectField::EditComponent < Avo::Fields::EditComponent
       options_for_select(@field.options_for_select, selected: @field.value)
     end
   end
+
+  def searchable_wrapper(&block)
+    return capture(&block) unless @field.searchable
+
+    content_tag :div, data: helpers.searchable_select_data(label: @field.name), &block
+  end
 end

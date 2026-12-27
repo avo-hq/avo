@@ -3,7 +3,7 @@ module Avo
     class SelectField < BaseField
       include Avo::Fields::FieldExtensions::HasIncludeBlank
 
-      attr_reader :display_value, :multiple
+      attr_reader :display_value, :multiple, :searchable
 
       def initialize(id, **args, &block)
         super
@@ -19,6 +19,7 @@ module Avo
         @grouped_options = args[:grouped_options]
         @enum = args[:enum]
         @multiple = args[:multiple]
+        @searchable = args[:searchable] == true
         @display_value = args[:display_value] || false
       end
 

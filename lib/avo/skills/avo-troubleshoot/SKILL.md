@@ -196,7 +196,7 @@ Prefer Rails route helpers (with `main_app.` / `avo.`) over hardcoded paths ever
 
 Typing in a resource's index search box leaves the previous, unfiltered rows on screen with no visible error. The request actually failed with `NoMethodError: undefined method 'order' for an instance of Array` — the resource's `self.search[:query]` returns the Array shape used by [custom search providers](https://docs.avohq.io/4.0/search-api.md#custom-search-providers), and the index builds a table from database records, so it needs an `ActiveRecord::Relation` to sort, filter, scope and paginate.
 
-Only **global search** and **searchable associations** render an Array. Branch on `search_type` and keep the relation as the fallback, so any surface that doesn't inject the local still gets a usable query:
+Only **global search**, **searchable associations** and the `belongs_to` dynamic filter take an Array. Branch on `search_type` and keep the relation as the fallback, so any surface that doesn't inject the local still gets a usable query:
 
 ```ruby
 self.search = {
@@ -367,7 +367,7 @@ These are the ones that break a "working" app without any error:
 
 - **`explicit_authorization` now defaults to `true`**: a missing policy class or association rule now **denies**. A missing resource method (`search?`, `destroy?`...) refuses with Pundit either way. See [Authorization suddenly denies everything](#authorization-suddenly-denies-everything).
 - **Action `no_confirmation` → `confirmation`, default flipped.** v3 skipped the modal by default; v4 **shows** it by default. `self.no_confirmation = true` becomes `self.confirmation = false`.
-- **`params[:via_association]` removed.** The v4 searchable-association picker no longer sets it, so any `if params[:via_association] == 'has_many'` branch silently falls through to `else` (wrong scope, no error). Migrate to the `search_type` local (`:global` / `:resource` / `:association` / `:kanban`). Only avo-advanced_search and avo-kanban inject it; core search without avo-advanced_search, avo-ai and avo-mcp_server run the proc without it, and a bare reference raises there, so guard it: `defined?(search_type) && search_type == :association`. `params[:for_kanban_board]` is likewise gone → the same guarded check against `:kanban`.
+- **`params[:via_association]` removed.** The v4 searchable-association picker no longer sets it, so any `if params[:via_association] == 'has_many'` branch silently falls through to `else` (wrong scope, no error). Migrate to the `search_type` local (`:global` / `:resource` / `:association` / `:kanban`). Only avo-advanced_search, avo-dynamic_filters (its `belongs_to` filter, as `:association`) and avo-kanban inject it; core search without avo-advanced_search, avo-ai and avo-mcp_server run the proc without it, and a bare reference raises there, so guard it: `defined?(search_type) && search_type == :association`. `params[:for_kanban_board]` is likewise gone → the same guarded check against `:kanban`.
 - **Field `help` / `label_help` render as text** (avo 4.5.1+). v3 rendered (sanitized) HTML; v4 shows the tags unless the value is a safe string. Append `.html_safe` to help markup you wrote yourself, or build it with `link_to`/`safe_join`; never `.html_safe` a string that interpolates record data.
 - **Dynamic filters `always_expanded` now defaults to `true`** — the filter bar shows expanded and the toggle button is hidden. Set `config.dynamic_filters.always_expanded = false` inside `Avo.configure` to restore.
 
