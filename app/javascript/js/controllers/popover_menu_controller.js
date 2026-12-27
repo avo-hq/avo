@@ -11,10 +11,12 @@ const holdsLetters = (text, query) => {
   })
 }
 
-// Text as people type it: no case, no accents, single spaces. "romana" finds "Română".
+// Text as people type it: no case, no accents, single spaces. "romana" finds "Română". Only the Latin, Greek and
+// Cyrillic accents go: in Japanese, Hindi or Thai a combining mark makes another letter, so another word.
 const fold = (text) => text
   .normalize('NFD')
-  .replace(/\p{M}/gu, '')
+  .replace(/[\u0300-\u036f]/g, '')
+  .normalize('NFC')
   .replace(/\s+/g, ' ')
   .trim()
   .toLowerCase()
