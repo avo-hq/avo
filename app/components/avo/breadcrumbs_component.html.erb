@@ -1,4 +1,4 @@
-<%= tag.nav class: "breadcrumbs", aria: { label: "Breadcrumb" } do %>
+<%= tag.nav class: "breadcrumbs", aria: {label: "Breadcrumb"} do %>
   <div class="breadcrumbs__container">
     <% @items.each_with_index do |item, index| %>
       <% is_last = index == @items.length - 1 %>
@@ -9,7 +9,8 @@
         icon: item.icon,
         avatar: item.avatar,
         initials: item.initials,
-        color: item.respond_to?(:color) ? item.color : nil
+        color: item.respond_to?(:color) ? item.color : nil,
+        data: item.try(:data)
       ) %>
 
       <% unless is_last %>

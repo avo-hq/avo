@@ -54,7 +54,8 @@ class Avo::Fields::ShowComponent < Avo::BaseComponent
       stacked: stacked,
       full_width: full_width,
       density: density,
-      view: view
+      view: view,
+      inline_edit: kwargs[:inline_edit]
     }
   end
 

@@ -8,7 +8,7 @@ Each entry is a directory beside this file: `<skill>/SKILL.md`.
 
 | Skill | Covers |
 | --- | --- |
-| `avo-resources` | Generate and configure resources — title, includes, sorting, pagination, cover/avatar, array (non-DB) resources |
+| `avo-resources` | Generate and configure resources — title, includes, sorting, pagination, inline editing, cover/avatar, array (non-DB) resources |
 | `avo-fields` | Add and configure fields in `def fields` — pick the `as:` type, options, formatting, layout |
 | `avo-associations` | Wire `belongs_to` / `has_many` / `has_one` / HABTM fields, polymorphism, STI |
 | `avo-actions` | Actions that run Ruby on selected, single, or no records — bulk ops, forms, modals, responses |
