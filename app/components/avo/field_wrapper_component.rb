@@ -109,8 +109,7 @@ class Avo::FieldWrapperComponent < Avo::BaseComponent
     class_names("self-center", "label-tooltip": label_tooltip.present?)
   end
 
-  # Collapsable content fills the row like a block-shaped field does, so its
-  # anchor keeps that width too.
+  # Collapsable content fills the row like a block-shaped field does, so its anchor keeps that width too.
   def block_tooltip_anchor?
     collapsable? || @field.tooltip_anchor == :block
   end

@@ -3,8 +3,7 @@
 class Avo::Index::FieldWrapperComponent < Avo::BaseComponent
   include Avo::Concerns::HasFieldTooltips
 
-  # Vertical padding for each density step. `nil` density falls back to
-  # `Avo.configuration.density`.
+  # Vertical padding for each density step. `nil` density falls back to `Avo.configuration.density`.
   DENSITY_PADDING = {
     tight: "py-2",
     normal: "py-4",
