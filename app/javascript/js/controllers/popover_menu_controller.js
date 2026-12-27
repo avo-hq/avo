@@ -12,7 +12,12 @@ const holdsLetters = (text, query) => {
 }
 
 // Text as people type it: no case, no accents, single spaces. "romana" finds "Română".
-const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase()
+const fold = (text) => text
+  .normalize('NFD')
+  .replace(/\p{M}/gu, '')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLowerCase()
 
 export default class extends Controller {
   static targets = ['searchInput', 'empty']
