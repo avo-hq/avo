@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
-import { Turbo } from '@hotwired/turbo-rails'
+import { focusFirstInput, reloadPage } from '../helpers/inline_edit'
 
 const VIEWPORT_MARGIN = 8
 
@@ -11,6 +11,8 @@ export default class extends Controller {
 
   #trigger = null
 
+  #saving = false
+
   disconnect() {
     this.#remove()
   }
@@ -18,16 +20,19 @@ export default class extends Controller {
   open({ currentTarget, params }) {
     // One cell at a time, whichever row holds it.
     document.querySelector('.inline-edit')?.dispatchEvent(new CustomEvent('inline-edit:close'))
+    if (document.querySelector('.inline-edit')) return
 
     this.#trigger = currentTarget
     this.#panel = document.createElement('div')
     this.#panel.className = 'inline-edit'
     this.#panel.dataset.turboTemporary = ''
-    this.#panel.addEventListener('inline-edit:close', () => this.#remove())
+    this.#panel.addEventListener('inline-edit:close', () => this.#close())
     this.#panel.addEventListener('keydown', (event) => this.#closeOnEscape(event))
     this.#panel.addEventListener('turbo:before-fetch-response', (event) => this.#releaseSelection(event))
-    this.#panel.addEventListener('turbo:frame-load', () => this.#focusInput())
-    this.#panel.addEventListener('turbo:frame-missing', (event) => this.#reload(event))
+    this.#panel.addEventListener('turbo:frame-load', () => focusFirstInput(this.#panel))
+    this.#panel.addEventListener('turbo:frame-missing', reloadPage)
+    this.#panel.addEventListener('turbo:submit-start', () => { this.#saving = true })
+    this.#panel.addEventListener('turbo:submit-end', () => { this.#saving = false })
 
     const frame = document.createElement('turbo-frame')
     frame.id = 'inline_edit'
@@ -44,11 +49,16 @@ export default class extends Controller {
   }
 
   close() {
-    this.#remove()
-    this.#trigger?.focus()
+    this.#close()
+    if (!this.#panel) this.#trigger?.focus()
   }
 
   // Private
+
+  // Stays open while a save runs, or a refused one would go unnoticed.
+  #close() {
+    if (!this.#saving) this.#remove()
+  }
 
   #remove() {
     this.resizeObserver?.disconnect()
@@ -56,6 +66,7 @@ export default class extends Controller {
     window.removeEventListener('scroll', this.#place, true)
     this.#panel?.remove()
     this.#panel = null
+    this.#saving = false
   }
 
   #closeOnEscape(event) {
@@ -65,25 +76,11 @@ export default class extends Controller {
     this.close()
   }
 
-  // Some inputs, like the date picker and tags, hide the one marked `autofocus` behind their own.
-  #focusInput() {
-    if (this.#panel?.contains(document.activeElement)) return
-
-    const inputs = this.#panel?.querySelectorAll('input, select, textarea, [contenteditable]') ?? []
-    Array.from(inputs).find((input) => input.tabIndex >= 0 && input.checkVisibility())?.focus()
-  }
-
   // A saved row is about to be replaced, or removed. The new one selects itself again, under the id it has by then.
   #releaseSelection({ detail: { fetchResponse } }) {
     if (!fetchResponse.succeeded || !fetchResponse.contentType?.startsWith('text/vnd.turbo-stream.html')) return
 
     this.application.getControllerForElementAndIdentifier(this.element, 'item-selector')?.removeFromSelected()
-  }
-
-  // The record or the user's access changed since the table loaded, so show the table as it is now.
-  #reload(event) {
-    event.preventDefault()
-    Turbo.visit(window.location.href, { action: 'replace' })
   }
 
   // What the server needs to draw this row again under the page's columns.

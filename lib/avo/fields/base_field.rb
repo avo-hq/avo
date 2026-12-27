@@ -60,7 +60,7 @@ module Avo
       attr_reader :computed # if block is present
       attr_reader :computed_value # the value after computation
       attr_reader :copyable # if allowed to be copyable
-      attr_reader :inline_edit # false keeps its Index cells out of inline editing
+      attr_reader :inline_edit # false keeps it out of inline editing
 
       # Hydrated payload
       attr_accessor :record

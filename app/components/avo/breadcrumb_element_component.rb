@@ -6,6 +6,7 @@ class Avo::BreadcrumbElementComponent < Avo::BaseComponent
   prop :icon, default: nil
   prop :initials, default: nil
   prop :avatar
+  prop :data, default: nil
   # Resource color: tints the initials chip, same palette as the sidebar icon.
   prop :color, default: nil do |value|
     next nil if value.blank?

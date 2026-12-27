@@ -31,6 +31,7 @@ import IndexRowNavigatorController from './controllers/index_row_navigator_contr
 import IndexScrollController from './controllers/index_scroll_controller'
 import InputAutofocusController from './controllers/input_autofocus_controller'
 import InlineEditController from './controllers/inline_edit_controller'
+import InlineEditRowController from './controllers/inline_edit_row_controller'
 import ItemSelectAllController from './controllers/item_select_all_controller'
 import ItemSelectorController from './controllers/item_selector_controller'
 import KeyboardShortcutsSearchController from './controllers/keyboard_shortcuts_search_controller'
@@ -105,6 +106,7 @@ application.register('index-scroll', IndexScrollController)
 application.register('input-autofocus', InputAutofocusController)
 application.register('keyboard-shortcuts-search', KeyboardShortcutsSearchController)
 application.register('inline-edit', InlineEditController)
+application.register('inline-edit-row', InlineEditRowController)
 application.register('item-select-all', ItemSelectAllController)
 application.register('item-selector', ItemSelectorController)
 application.register('loading-button', LoadingButtonController)

@@ -35,7 +35,7 @@
       <% end %>
 
       <% header.with_title_content do %>
-        <%= render_resource_slot(:title) { title } %>
+        <%= render_resource_slot(:title) { @resource.show_inline_edit_ids.present? ? tag.span(title, data: {inline_edit_title: true}) : title } %>
       <% end %>
 
       <% header.with_controls do %>

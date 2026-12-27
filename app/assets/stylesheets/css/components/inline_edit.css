@@ -104,3 +104,37 @@
 .inline-edit__errors {
   @apply col-span-2 w-0 min-w-full px-2 pb-2 text-xs text-danger-content;
 }
+
+/* On the Show page the form takes the place of the field's row, so it looks as it does on the edit page. */
+.inline-edit-form {
+  @apply block;
+}
+
+.inline-edit-form__form {
+  @apply relative;
+}
+
+/* The form around it already has the width the field asks for. */
+.inline-edit-form__form > .field-wrapper {
+  @apply w-full!;
+}
+
+/* On the label's line, whose end is free when the label is stacked, so the input keeps the full width. */
+.inline-edit-form__controls {
+  @apply absolute top-1.5 end-4 flex items-center gap-0.5 h-6;
+}
+
+/* Beside its label, the input makes room for the controls. */
+.inline-edit-form__form:not(.all-fields-stacked *, :has(> .field-wrapper--stacked)) {
+  @variant md {
+    @apply pe-16;
+
+    .inline-edit-form__controls {
+      @apply top-1 h-10;
+    }
+  }
+}
+
+.inline-edit-form__errors {
+  @apply px-4 pb-3 text-xs text-danger-content;
+}
