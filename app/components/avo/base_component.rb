@@ -15,8 +15,7 @@ class Avo::BaseComponent < ViewComponent::Base
 
   def component_name = self.class.name.to_s.underscore
 
-  # Renders a <kbd> badge for a hotkey string.
-  # Supports modifier tokens rendered in a friendly OS-aware way.
+  # Renders a <kbd> badge for a hotkey string. Supports modifier tokens rendered in a friendly OS-aware way.
   def hotkey_badge(hotkey, **html_options)
     return unless Avo.configuration.hotkeys[:enabled] && Avo.configuration.hotkeys[:show_key_badges]
 
@@ -29,8 +28,7 @@ class Avo::BaseComponent < ViewComponent::Base
     html_options[:class] = class_names("hotkey-badge", html_options[:class])
 
     content_tag(:span, **html_options) do
-      # Render multiple keys (e.g. "g n") inside a wrapper so any provided
-      # classes (like `ms-auto`) are applied once.
+      # Render multiple keys (e.g. "g n") inside a wrapper so any provided classes (like `ms-auto`) are applied once.
       safe_join(keys.map { |key| render_hotkey_badge_key(key) }, " ")
     end
   end
