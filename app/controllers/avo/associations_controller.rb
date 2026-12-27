@@ -158,9 +158,8 @@ module Avo
 
     # Base's index calls it once the pagination params are set, so an array field can fetch only the page shown.
     def set_query
-      # When array field the records are fetched from the field block, from the parent record or from the resource def records
-      # When other field type, like has_many the @query is directly fetched from the parent record
-      # Don't apply policy on array type since it can return an array of hashes where `.all` and other methods used on policy will fail.
+      # Array fields fetch from the field block, the parent record or the resource's records; others read the parent.
+      # No policy on arrays: they can return hashes, which `.all` and the other methods a policy uses fail on.
       @query = if @field.type == "array"
         @resource.index_params = @index_params
         @resource.fetch_records(@resource.records_from_field(@field, @parent_record))
@@ -319,17 +318,8 @@ module Avo
       @reflection.source_reflection.foreign_key
     end
 
-    # Resolve the join record through the (scoped) through association rather
-    # than an unscoped `find_by` on the join model. When a pair of records is
-    # linked more than once, the association's scope is the only thing that
-    # tells one join row from another — `-> { where level: :admin }` picking the
-    # admin row out of a user's memberships, say. An unscoped lookup matches on
-    # the two foreign keys alone and destroys whichever row it happens to hit.
-    #
-    # A `has_many :through` narrows the association down to the record being
-    # detached. A `has_one :through` already *is* that record, so it only has to
-    # be checked against the one named in the URL — otherwise a stale page or a
-    # double detach would destroy whatever is currently attached.
+    # Not an unscoped `find_by`: only the association's scope (`where level: :admin`) tells two links of one pair apart.
+    # A has_one :through is checked against the URL's record, so a stale page or double detach destroys nothing else.
     def join_record
       return through_association.find_by(source_foreign_key => @attachment_record.id) if @reflection.collection?
 
@@ -337,9 +327,8 @@ module Avo
       record if record.present? && record[source_foreign_key] == @attachment_record.id
     end
 
-    # The through association itself: a collection proxy for `has_many :through`,
-    # the join record (or nil) for `has_one :through`. Reading it rather than the
-    # join model is what keeps the association's scope in play.
+    # A collection proxy for `has_many :through`, the join record (or nil) for `has_one :through`. Reading it rather
+    # than the join model is what keeps the association's scope in play.
     def through_association
       @record.send(@reflection.through_reflection.name)
     end
@@ -355,9 +344,8 @@ module Avo
       @reflection.instance_of? ActiveRecord::Reflection::ThroughReflection
     end
 
-    # Rails uses ThroughReflection for both `has_many :through` and
-    # `has_one :through`, so `through_reflection?` alone can't tell a collection
-    # from a singular association.
+    # Rails uses ThroughReflection for both `has_many :through` and `has_one :through`, so `through_reflection?` alone
+    # can't tell a collection from a singular association.
     def collection_through_reflection?
       through_reflection? && @reflection.collection?
     end
@@ -385,20 +373,12 @@ module Avo
     end
 
     def attach_record(association_name, attachment_record)
-      # Hand-build the join record only when attach fields have to land before
-      # the insert: `<<` saves immediately, and a join model that validates one
-      # of those columns (StorePatron#review) fails before we could fill it.
-      # Otherwise prefer `<<` — it fills in the polymorphic source type and
-      # handles composite primary keys, neither of which we do by hand.
-      #
-      # Collection-only, and not merely by preference: it builds *through* the
-      # association, and `new` is a collection proxy method. A singular through
-      # also needs replace semantics, which only assignment gives — building a
-      # second join record would leave the association with two rows to pick
-      # from.
+      # Hand-build only when attach fields must precede the insert: `<<` saves at once, so a join validating one fails.
+      # Collection-only: `new` is a collection proxy method, and a singular through must replace, not add a second row.
       if collection_through_reflection? && additional_params.present?
         new_join_record(attachment_record).save!
       elsif has_many_reflection? || collection_through_reflection?
+        # Preferred otherwise: `<<` sets the polymorphic source type and composite keys, which the hand-build does not.
         # A plain has_many saves the child with `save` and swallows the rollback, so `<<` returns nil instead of raising
         raise ActiveRecord::RecordInvalid, attachment_record unless @record.send(association_name) << attachment_record
       else
@@ -409,9 +389,8 @@ module Avo
       end
     end
 
-    # A singular through association owns exactly one join record, and the
-    # assignment in `attach_record` already created or replaced it through the
-    # (scoped) through association.
+    # A singular through association owns exactly one join record, and the assignment in `attach_record` already
+    # created or replaced it through the (scoped) through association.
     def persist_join_record
       through_record = through_association
 
@@ -424,13 +403,8 @@ module Avo
       save_join_record!(through_record)
     end
 
-    # Build the join record *through* the (scoped) through association, so Rails
-    # stamps the scope's attributes on it — `-> { where level: :admin }` writing
-    # `level` — along with the through foreign key. Building it on the join
-    # model instead writes the two foreign keys and nothing else, so a scoped
-    # association reports a successful attach and then doesn't match the row it
-    # just wrote. The `<<` arm below already goes through the association; this
-    # only differs in having attach fields to fill.
+    # Built through the scoped association so Rails stamps the scope's attributes (`level`) and the through key; on the
+    # join model a scoped attach would succeed and then not match its own row. Like the `<<` arm, plus attach fields.
     def new_join_record(attachment_record)
       @resource.fill_record(
         through_association.new(source_foreign_key => attachment_record.id),
@@ -524,9 +498,8 @@ module Avo
     def checkbox_list_option(record)
       resource = @attachment_resource.new(record:, view: Avo::ViewInquirer.new(:new), params:)
       search_item = (@attachment_resource.fetch_search(:item, record:) || {}).with_indifferent_access
-      # Same split as the global search controller: `record_title` is the fallback, and a
-      # declared `self.search[:item]` supplies title, description and image itself. Those
-      # values are app-authored and outside what a title-attribute rule governs.
+      # As in the global search: `record_title` is the fallback, and a declared `self.search[:item]` supplies title,
+      # description and image itself. Those values are app-authored and outside what a title-attribute rule governs.
       title = search_item[:title] || resource.record_title
 
       {
