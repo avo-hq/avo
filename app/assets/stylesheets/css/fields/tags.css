@@ -13,6 +13,8 @@ tags.tagify {
   --tag-remove-btn-color: var(--color-content);
   --tag-bg: var(--color-secondary);
   --tag-hover: var(--color-tertiary);
+  /* Tagify paints a tag's background as an inset shadow only deep enough for one line of text. */
+  --tag-inset-shadow-size: 5em;
 
   padding-block: var(--input-py);
   align-items: center;
@@ -36,6 +38,13 @@ tags.tagify .tagify__input {
 tags.tagify.tagify--loading .tagify__input::after {
   position: static;
   display: inline-block;
+}
+
+/* Tagify pins a select's arrow to the right, where the text starts in a right-to-left language. Its ">" is mirrored
+   there too, so the other glyph keeps it pointing down. */
+[dir="rtl"] tags.tagify.tagify--select::after {
+  inset-inline: auto 3ch;
+  content: "<";
 }
 
 tags.tagify.tagify--focus {
