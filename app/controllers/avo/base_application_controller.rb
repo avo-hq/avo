@@ -49,16 +49,14 @@ module Avo
       end
     end
 
-    # This is coming from Turbo::Frames::FrameRequest module.
-    # Exposing it as public method
+    # This is coming from Turbo::Frames::FrameRequest module. Exposing it as public method
     def turbo_frame_request?
       super
     end
 
     private
 
-    # Get the pluralized resource name for this request
-    # Ex: projects, teams, users
+    # Get the pluralized resource name for this request. Ex: projects, teams, users
     def resource_name
       return params[:resource_name] if params[:resource_name].present?
 

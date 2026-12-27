@@ -91,9 +91,8 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
     )
   end
 
-  # Feeds the "%{item}" interpolation in the index create/attach buttons, so it
-  # returns the sentence form: a translated name stays verbatim, a generated one
-  # is lowercased. The buttons upcase_first the sentence.
+  # Feeds the "%{item}" interpolation in the index create/attach buttons, so it returns the sentence form: a translated
+  # name stays verbatim, a generated one is lowercased. The buttons upcase_first the sentence.
   def singular_resource_name
     return field.sentence_name.singularize if @parent_resource.present? && field.present?
     return reflection_resource.sentence_name if @reflection.present?
@@ -156,8 +155,7 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
     # The `return_to` param takes precedence over anything else.
     return params[:return_to] if params[:return_to].present?
 
-    # Show Go Back link only when association page is opened
-    # as a standalone page
+    # Show Go Back link only when association page is opened as a standalone page
     if @parent_resource.present? && !helpers.turbo_frame_request?
       helpers.resource_path(record: @parent_record, resource: @parent_resource)
     end
@@ -243,8 +241,7 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
     @resource.available_view_types.count > 1
   end
 
-  # Generate a unique component id for the current component.
-  # This is used to identify the component in the DOM.
+  # Generate a unique component id for the current component. This is used to identify the component in the DOM.
   def dynamic_filters_component_id
     @dynamic_filters_component_id ||= "dynamic_filters_component_id_#{SecureRandom.hex(3)}"
   end
