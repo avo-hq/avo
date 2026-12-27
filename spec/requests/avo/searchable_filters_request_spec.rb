@@ -33,9 +33,14 @@ RSpec.describe "Searchable filters", type: :request do
     expect(response.parsed_body).to eq([author_choice])
   end
 
-  it "cuts a very long search text, also for a search that reads it from the params" do
+  it "hands a search the first 200 characters of a very long text" do
+    searched = nil
+    allow_any_instance_of(Avo::Filters::PostAuthorFilter).to receive(:search_options) { |_filter, query| (searched = query) && [] }
+
     get "/admin/resources/posts/filter_options/post_author_filter", params: {q: "a" * 500}
 
+    expect(searched.length).to eq 200
+    # What a gem's filter search reads
     expect(controller.params[:q].length).to eq 200
   end
 

@@ -161,7 +161,8 @@ export default class extends Controller {
       tagTextProp: 'label',
       dropdown: {
         enabled: 0,
-        maxItems: MAX_SHOWN,
+        // One past what is shown, so the footer can tell a list that was cut from one that fits
+        maxItems: MAX_SHOWN + 1,
         searchKeys: ['label'],
         mapValueTo: 'label',
         closeOnSelect: !this.multiple,
@@ -172,7 +173,7 @@ export default class extends Controller {
         dropdownItem: suggestionItemTemplate,
         dropdownItemNoMatch: () => `<div class="searchable-select__empty">${escapeHTML(emptyLabelValue)}</div>`,
         dropdownFooter: (matches) => (
-          matches.length < MAX_SHOWN ? '' : `<footer class="searchable-select__empty">${escapeHTML(moreLabelValue)}</footer>`
+          matches.length > MAX_SHOWN ? `<footer class="searchable-select__empty">${escapeHTML(moreLabelValue)}</footer>` : ''
         ),
       },
     })
@@ -186,11 +187,14 @@ export default class extends Controller {
 
     this.describeInput()
     this.groupSuggestions()
+    this.editOnlyAPick()
     this.tagify.addTags(this.selected, true, true)
     // Tagify renders the whole list on every tag it adds, open or not, so it only gets the list now
     this.tagify.whitelist = this.choices
     this.describePick()
     this.tagify.on('change', () => this.updateSelect())
+    // An edit that changes nothing reports no change, and still leaves a new pick in the old one's place
+    this.tagify.on('edit:updated', () => this.describePick())
     // Text that was typed and not picked is no value, so it does not stay in the box.
     this.tagify.on('blur', () => this.tagify.input.set.call(this.tagify, ''))
     this.tagify.DOM.scope.addEventListener('keydown', this.onKeydown, true)
@@ -244,10 +248,11 @@ export default class extends Controller {
     const values = picks.length > 0 || this.multiple ? picks.map(({ value }) => value) : ['']
     this.options.forEach((option) => { option.selected = values.includes(option.value) })
     this.describePick()
-    setTimeout(this.restoreFocus)
 
+    // Tagify also reports the value a box is built with, and that one must not bring the focus here
     if (String(before.map(({ value }) => value)) === String(this.selected.map(({ value }) => value))) return
 
+    setTimeout(this.restoreFocus)
     this.selectTarget.dispatchEvent(new Event('input', { bubbles: true }))
     this.selectTarget.dispatchEvent(new Event('change', { bubbles: true }))
   }
@@ -258,10 +263,23 @@ export default class extends Controller {
   }
 
   onKeydown = (event) => {
-    const { key } = event
+    const { key, ctrlKey, metaKey } = event
+
+    // The form's save shortcut. Tagify would take the Enter, so the select stands in as the key's target.
+    if (key === 'Enter' && (ctrlKey || metaKey)) {
+      event.preventDefault()
+      event.stopPropagation()
+      this.tagify.dropdown.hide()
+      // A pick made a moment ago is still on its way to the select
+      this.updateSelect()
+      const shortcut = new KeyboardEvent('keydown', { key, ctrlKey, metaKey, bubbles: true, cancelable: true })
+      this.selectTarget.dispatchEvent(shortcut)
+
+      return
+    }
 
     if (event.target === this.pick) {
-      const types = key.length === 1 && key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey
+      const types = key.length === 1 && key !== ' ' && !ctrlKey && !metaKey && !event.altKey
       if (types || ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(key)) {
         // A typed letter goes on to replace the pick's text
         if (!types) event.preventDefault()
@@ -274,8 +292,9 @@ export default class extends Controller {
 
     // Text that matches nothing would get a line break
     if (key === 'Enter') event.preventDefault()
-    // Before the results are in there is nothing to pick, and Tagify would clear what was typed. Tab moves on.
-    if (['Enter', 'Tab'].includes(key) && this.tagify.state.isLoading) event.stopPropagation()
+    // Tab moves on, where Tagify would fill in the first option and add it on the next one. Before the results
+    // are in there is nothing to pick either, and Tagify would clear what was typed.
+    if (key === 'Tab' || (key === 'Enter' && this.tagify.state.isLoading)) event.stopPropagation()
     if (['Enter', 'Escape'].includes(key)) setTimeout(this.restoreFocus)
   }
 
@@ -285,6 +304,9 @@ export default class extends Controller {
 
     this.tagify.whitelist = null
     this.tagify.loading(true).dropdown.hide()
+    // Tagify has listed the last results for this key already, and puts that list on the page a moment from now.
+    // Its rows answer no click.
+    setTimeout(() => { if (this.tagify?.state.isLoading) this.tagify.dropdown.hide() })
 
     let choices = []
     try {
@@ -303,17 +325,27 @@ export default class extends Controller {
     this.tagify.loading(false).dropdown.show(choices.length > 0 ? '' : query)
   }
 
+  // On a click in a single box whose list is closed, Tagify 4.39 edits the pick, and throws when there is none.
+  editOnlyAPick() {
+    const { events } = this.tagify
+    const { onDoubleClickScope } = events.callbacks
+    const callbacks = { ...events.callbacks, onDoubleClickScope(event) { if (event.target) onDoubleClickScope.call(this, event) } }
+
+    this.tagify.events = { ...events, callbacks }
+  }
+
   groupSuggestions() {
     const { dropdown } = this.tagify
     const { createListHTML } = dropdown
 
     dropdown.createListHTML = (suggestions) => {
-      const groups = [...new Set(suggestions.map(({ group }) => group))]
+      const shown = suggestions.slice(0, MAX_SHOWN)
+      const groups = [...new Set(shown.map(({ group }) => group))]
 
       return groups.map((name) => {
         const heading = name ? `<div class="searchable-select__group">${escapeHTML(name)}</div>` : ''
 
-        return heading + createListHTML(suggestions.filter(({ group }) => group === name))
+        return heading + createListHTML(shown.filter(({ group }) => group === name))
       }).join('')
     }
   }

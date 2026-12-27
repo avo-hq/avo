@@ -28,8 +28,10 @@ RSpec.describe "Searchable select field", type: :system do
     expect(page).to have_css(".searchable-select__group", text: "Operations")
     expect(page).to have_css(".tagify__dropdown__item", count: 1)
     pick "Logistics"
-    save
+    # The form's shortcut, from inside the box
+    page.send_keys [:control, :enter]
 
+    expect(page).to have_current_path "/admin/resources/volunteers/#{volunteer.to_param}"
     expect(volunteer.reload.department).to eq "logistics"
   end
 
@@ -78,10 +80,16 @@ RSpec.describe "Searchable select field", type: :system do
     page.send_keys "zz", :tab
     expect(box("department")).to have_css(".tagify__tag", text: "Legal")
     expect(box("department").find("select", visible: :all).value).to eq "legal"
+    # That one Tab went on to the next field, and the pick is still a stop on the way back
+    page.send_keys [:shift, :tab]
+    expect(box("department")).to have_css(".tagify__tag:focus")
 
-    box("skills").find(".tagify__input").send_keys("program")
-    find("[data-field-id='name'] input").click
+    box("skills").find(".tagify__input").click
+    page.send_keys "program"
+    expect(page).to have_css(".tagify__dropdown__item", text: "Programming")
+    page.send_keys :tab
     expect(box("skills")).to have_css(".tagify__input", exact_text: "")
+    expect(box("skills")).to have_no_css(":focus")
     save
 
     expect(volunteer.reload).to have_attributes(department: "legal", skills: ["writing"])
@@ -99,6 +107,12 @@ RSpec.describe "Searchable select field", type: :system do
     page.send_keys "team 501"
     expect(page).to have_css(".tagify__dropdown__item", count: 1, text: "Team 501")
     expect(page).to have_no_css(".tagify__dropdown footer")
+
+    # A list of exactly 500 is all there, so it does not say to type
+    page.execute_script("document.querySelector(\"[data-field-id='department'] select\").lastElementChild.remove()")
+    box("department").find(".tagify__input").click
+    expect(page).to have_css(".tagify__dropdown__item", count: 500)
+    expect(page).to have_no_css(".tagify__dropdown footer")
   end
 
   it "works from the keyboard when it already has a value, and leaves the page's keys alone after a pick" do
@@ -107,6 +121,11 @@ RSpec.describe "Searchable select field", type: :system do
       field :department, as: :select, searchable: true, options: {Legal: "legal", HR: "hr", Logistics: "logistics"}
     end
     visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+
+    # A box that opens with a value leaves the focus, and with it the page's keys, where they were
+    expect(box("department")).to have_css(".tagify__tag", text: "Legal")
+    sleep 0.3
+    expect(page).to have_no_css(".tagify__tag:focus")
 
     find("[data-field-id='name'] input").click
     page.send_keys :tab, "logi"
@@ -168,7 +187,8 @@ RSpec.describe "Searchable select field", type: :system do
     stop_the_slide
     find("[role=dialog] .tagify__input").send_keys("hr")
     pick "HR"
-    click_on "Run"
+    # The modal's own shortcut, from inside the box
+    page.send_keys [:control, :enter]
 
     expect(page).to have_text "Picked hr"
   end

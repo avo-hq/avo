@@ -17,8 +17,8 @@ RSpec.describe "Searchable filters", type: :system do
   end
 
   describe "a select filter with its own search" do
-    let!(:ana) { create :user, first_name: "Ana", last_name: "Ruiz" }
-    let!(:bogdan) { create :user, first_name: "Bogdan", last_name: "Pop" }
+    let!(:ana) { create :user, first_name: "Ana", last_name: "Ruiz", email: "ana@example.com" }
+    let!(:bogdan) { create :user, first_name: "Bogdan", last_name: "Pop", email: "bogdan@example.com" }
     let!(:ana_post) { create :post, name: "Written by Ana", user: ana }
     let!(:bogdan_post) { create :post, name: "Written by Bogdan", user: bogdan }
 
@@ -89,7 +89,7 @@ RSpec.describe "Searchable filters", type: :system do
   end
 
   describe "while a search is on its way" do
-    let!(:bogdan) { create :user, first_name: "Bogdan", last_name: "Pop" }
+    let!(:bogdan) { create :user, first_name: "Bogdan", last_name: "Pop", email: "bogdan@example.com" }
 
     before do
       visit "/admin/resources/posts?view_type=table"
@@ -104,6 +104,20 @@ RSpec.describe "Searchable filters", type: :system do
 
       expect(page).to have_no_css(".tagify__dropdown")
       expect(filter_control("Author")).to have_no_css(".tagify__input:focus")
+    end
+
+    it "lists nothing from the last search" do
+      allow_any_instance_of(Avo::Filters::PostAuthorFilter).to receive(:search_options).and_wrap_original do |original, query|
+        sleep 1
+        original.call(query)
+      end
+      filter_control("Author").find(".tagify__input").click
+      expect(page).to have_css(".tagify__dropdown__item", minimum: 2)
+
+      page.send_keys "b"
+      sleep 0.3
+      expect(page).to have_no_css(".tagify__dropdown__item", wait: 0)
+      expect(page).to have_css(".tagify__dropdown__item", count: 1, text: bogdan.name)
     end
 
     it "keeps what was typed when Enter comes before the results" do
