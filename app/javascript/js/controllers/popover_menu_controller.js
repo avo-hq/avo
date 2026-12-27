@@ -11,6 +11,9 @@ const holdsLetters = (text, query) => {
   })
 }
 
+// Text as people type it: no case, no accents, single spaces. "romana" finds "Română".
+const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase()
+
 export default class extends Controller {
   static targets = ['searchInput', 'empty']
 
@@ -75,9 +78,9 @@ export default class extends Controller {
   // carrying data-filter-text matches on that instead of its full text, so
   // decorations (timestamps, tags) don't count as matches.
   filter(event) {
-    const query = this.searchInputTarget.value.trim().toLowerCase()
+    const query = fold(this.searchInputTarget.value)
     const items = [...this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button')]
-    const textOf = (item) => (item.dataset.filterText ?? item.textContent).replace(/\s+/g, ' ').trim().toLowerCase()
+    const textOf = (item) => fold(item.dataset.filterText ?? item.textContent)
 
     let matches = items.filter((item) => textOf(item).includes(query))
     // Only when nothing holds the query as typed, so a loose match never sits above or among the exact ones.
@@ -108,8 +111,9 @@ export default class extends Controller {
 
         event.preventDefault()
         let idx = items.indexOf(document.activeElement)
-        // The first item is already the marked one while the user types, so Down moves on to the second.
-        if (this.searchInputTargets.includes(event.target) && items[0] === this.firstResult) idx = 0
+        // The first result is already the marked one while the user types, so Down moves on to the second, if any.
+        const marked = items[0] === this.firstResult && items[1]?.closest('.dropdown-menu__list')
+        if (this.searchInputTargets.includes(event.target) && marked) idx = 0
         if (event.key === 'ArrowDown') items[idx < items.length - 1 ? idx + 1 : 0].focus()
         else items[idx > 0 ? idx - 1 : items.length - 1].focus()
         break

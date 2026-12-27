@@ -41,12 +41,12 @@ RSpec.feature "Locale selector", type: :system do
     expect(page).to have_css("html[lang='ro']")
   end
 
-  it "filters a long list as the viewer types" do
+  it "filters a long list as the viewer types, accents or not" do
     visit "/admin/resources/posts"
     open_locale_menu
 
     within(".locale-selector__panel") do
-      find("input[type='search']").fill_in with: "rom"
+      find("input[type='search']").fill_in with: "romana"
       expect(page).to have_css(".locale-selector__item", text: "Română")
       expect(page).not_to have_css(".locale-selector__item", text: "Deutsch")
     end
