@@ -906,7 +906,8 @@ module Avo
         (attachment.macro == :has_one_attached) ? {"#{attachment.name}_attachment": :blob} : :"#{attachment.name}_attachments"
       end
 
-      associations -= Array.wrap(@resource.includes)
+      included = Array.wrap(@resource.includes).flatten.flat_map { |entry| entry.is_a?(Hash) ? entry.keys : entry }.map(&:to_sym)
+      associations.reject! { |association| included.include?(association.is_a?(Hash) ? association.keys.first : association) }
       return if associations.empty?
 
       # The page only: @query is also the select-all query actions run on. Countless pagination returns an Array.
