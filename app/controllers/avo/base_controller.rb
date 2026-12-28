@@ -881,7 +881,8 @@ module Avo
     def preload_table_associations
       return unless @resource.view_type.table? && @query.respond_to?(:preload)
 
-      associations = @resource.only_fields(only_root: true).filter_map do |field|
+      fields = @resource.only_fields(only_root: true)
+      associations = fields.filter_map do |field|
         next unless field.is_a?(Avo::Fields::TagsField) && !field.computed && field.visible_in_view?(view: @resource.view)
 
         reflection = @resource.model_class.reflect_on_association(field.attribute_id)
@@ -895,7 +896,7 @@ module Avo
       end
 
       # A file cell reads its attachment and blob, a files cell only counts its attachments.
-      associations += @resource.only_fields(only_root: true).filter_map do |field|
+      associations += fields.filter_map do |field|
         next unless field.is_a?(Avo::Fields::FileField) || field.is_a?(Avo::Fields::FilesField)
         next if field.computed || !field.visible_in_view?(view: @resource.view)
 
