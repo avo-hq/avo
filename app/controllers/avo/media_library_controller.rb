@@ -8,7 +8,7 @@ module Avo
 
     def index
       @attaching = false
-      add_breadcrumb title: "Media Library", initials: "ML"
+      add_breadcrumb title: t("avo.media_library.title"), initials: "ML"
     end
 
     def show
@@ -16,7 +16,7 @@ module Avo
     end
 
     def edit
-      add_breadcrumb title: "Media Library", path: avo.media_library_index_path, initials: "ML"
+      add_breadcrumb title: t("avo.media_library.title"), path: avo.media_library_index_path, initials: "ML"
       add_breadcrumb title: @blob.filename.to_s, path: nil, initials: extract_initials(@blob.filename.to_s)
     end
 

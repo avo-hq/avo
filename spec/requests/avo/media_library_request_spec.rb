@@ -36,6 +36,13 @@ RSpec.describe "Media library edit", type: :request do
     expect(response.body).to include('value="report.pdf"')
   end
 
+  it "renders in a locale that has no long time format, with its own labels" do
+    get "/admin/media-library/#{create_blob.id}/edit", params: {force_locale: "fr"}
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t("avo.media_library.title", locale: :fr), I18n.t("avo.download", locale: :fr))
+  end
+
   it "renders the edit page for an image blob with a blank filename instead of raising" do
     # Exact repro of blob #28: an image (so the preview reaches `.variant`)
     # whose filename was wiped, which 500'd on every representation url_for.
