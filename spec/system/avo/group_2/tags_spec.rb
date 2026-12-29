@@ -350,6 +350,19 @@ RSpec.describe "Tags", type: :system do
       Avo::Resources::Course.restore_items_from_backup
     end
 
+    it "stops loading when the search fails" do
+      page.driver.browser.network.intercept(pattern: "*get_users*")
+      page.driver.browser.on(:request) { |request| request.url.include?("get_users") ? request.abort : request.continue }
+
+      visit avo.edit_resources_course_path(course)
+
+      tags_input.click
+      type("Bo")
+
+      expect(page).to have_css(".tagify--loading")
+      expect(page).to have_css(".tagify--loading", count: 0)
+    end
+
     it "ignores the results of a search the user already typed past" do
       # Hold the "Bo" response in the browser until after the "Box" one has answered
       page.driver.browser.network.intercept(pattern: "*get_users*")
