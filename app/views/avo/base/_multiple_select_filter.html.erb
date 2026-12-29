@@ -12,6 +12,7 @@
       multiple: true,
       size: filter_options_rows(options).clamp(2, 4),
       id: "avo_filters_#{filter.id.parameterize.underscore}",
+      "aria-label": filter.name,
       "data-filter-class": filter.class.to_s,
       "data-multiple-select-filter-target": "selector" %>
 

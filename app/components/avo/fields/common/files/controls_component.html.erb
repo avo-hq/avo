@@ -3,6 +3,7 @@
     class: "file-upload-item__action",
     download: true,
     title: t("avo.download_file"),
+    aria: {label: t("avo.download_file")},
     data: { tippy: :tooltip } do %>
     <%= svg "tabler/outline/download" %>
   <% end %>
@@ -12,6 +13,7 @@
   <%= link_to destroy_path,
     class: "file-upload-item__action",
     title: t("avo.delete_file", item: @file.filename),
+    aria: {label: t("avo.delete_file", item: @file.filename)},
     data: {
       turbo_method: :delete,
       turbo_confirm: t("avo.are_you_sure"),
@@ -24,6 +26,7 @@
   <%= link_to "#",
     class: "file-upload-item__action",
     title: t("avo.reupload_file", item: @file.filename),
+    aria: {label: t("avo.reupload_file", item: @file.filename)},
     data: {
       tippy: :tooltip
     } do %>

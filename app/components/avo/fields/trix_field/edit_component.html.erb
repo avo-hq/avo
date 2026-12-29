@@ -11,6 +11,7 @@
         <%= content_tag 'trix-editor',
           class: 'trix-content',
           toolbar: toolbar_id,
+          aria: {label: @field.name},
           data: {
             "trix-field-target": "editor",
             **@field.get_html(:data, view: view, element: :input)
