@@ -1,5 +1,4 @@
 /* eslint-disable max-len */
-import DOMPurify from 'dompurify'
 import { Controller } from '@hotwired/stimulus'
 import { castBoolean } from '../../helpers/cast_boolean'
 import Sortable from 'sortablejs'
@@ -332,7 +331,7 @@ export default class extends Controller {
     let index = 0
     this.fieldValue.forEach((row) => {
       const [key, value] = row
-      result += this.interpolatedRow(DOMPurify.sanitize(key), DOMPurify.sanitize(value), index)
+      result += this.interpolatedRow(key, value, index)
       index++
     })
     this.rowsTarget.innerHTML = result
