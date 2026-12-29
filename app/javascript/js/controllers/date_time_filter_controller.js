@@ -22,6 +22,12 @@ export default class extends BaseFilterController {
     this.initFlatpickr()
   }
 
+  disconnect() {
+    if (this.pickerInstance) {
+      this.pickerInstance.destroy()
+    }
+  }
+
   initFlatpickr() {
     this.pickerInstance = flatpickr(this.inputTarget, this.pickerOptionsValue)
   }
