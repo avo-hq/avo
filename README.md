@@ -14,8 +14,7 @@
 <a href="https://github.com/testdouble/standard">
   <img alt="Ruby Style" src="https://img.shields.io/badge/style-standard-168AFE?logo=ruby&logoColor=FE1616" />
 </a>
-[![codecov](https://codecov.io/gh/avo-hq/avo/branch/master/graph/badge.svg?token=Q2LMFE4989)](https://codecov.io/gh/avo-hq/avo)
-[![Maintainability](https://api.codeclimate.com/v1/badges/676a0afa2cc79f03aa29/maintainability)](https://codeclimate.com/github/avo-hq/avo/maintainability)
+[![codecov](https://codecov.io/gh/avo-hq/avo/branch/main/graph/badge.svg?token=Q2LMFE4989)](https://codecov.io/gh/avo-hq/avo)
 
 ![](./app/assets/images/avo/logo-on-white.png)
 
@@ -44,7 +43,7 @@ Avo is a very custom Admin Panel Framework, Content Management System, and Inter
 ## Features
 
   - **Powered by Hotwire** - Rails ❤️  Hotwire
-  - **Code driven configuration** - Configure your Rails dashboard entirely by writing Ruby code. [docs](https://docs.avohq.io/4.0/resources.html#manually-defining-resources)
+  - **Code driven configuration** - Configure your Rails dashboard entirely by writing Ruby code. [docs](https://docs.avohq.io/4.0/resources.html#manually-registering-resources)
   - **Resource Management** - Create a CRUD interface for Active Record from one command. No more copy-pasting view and controller files around.
   - **Dashboard widgets and metrics** - Create metrics, charts, and custom cards amazingly fast. [docs](https://docs.avohq.io/4.0/dashboards.html)
   - **Resource Search** - Quickly run a search through one or more resources at once. [docs](https://docs.avohq.io/4.0/search/resource-search.html)
