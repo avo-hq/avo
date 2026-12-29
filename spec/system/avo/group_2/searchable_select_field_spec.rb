@@ -45,6 +45,8 @@ RSpec.describe "Searchable select field", type: :system do
     box("skills").find(".tagify__input").send_keys("transl")
     pick "Translation"
     box("skills").find(".tagify__tag", text: "Writing").find(".tagify__tag__removeBtn").click
+    # Tagify tells the select about a removed pick a moment later.
+    expect(box("skills")).to have_select(visible: :all, selected: ["Programming", "Translation"])
     save
 
     expect(volunteer.reload.skills).to match_array ["programming", "translation"]
@@ -54,6 +56,7 @@ RSpec.describe "Searchable select field", type: :system do
     volunteer_fields { field :department, as: :select, searchable: true, include_blank: "None", options: {Legal: "legal", HR: "hr"} }
     visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
     box("department").find(".tagify__tag__removeBtn").click
+    expect(box("department")).to have_select(visible: :all, selected: "None")
     save
     expect(volunteer.reload.department).to be_blank
 
@@ -155,7 +158,7 @@ RSpec.describe "Searchable select field", type: :system do
     box("department").find(".tagify__tag-text").click
     expect(page).to have_css(".tagify__dropdown__item", count: 2)
     pick "Logistics"
-    expect(page.evaluate_script("select.value")).to eq "logistics"
+    expect(box("department")).to have_select(visible: :all, selected: "Logistics")
 
     page.execute_script("select.disabled = true")
     expect(box("department")).to have_css(".tagify[disabled]", text: "Logistics")
