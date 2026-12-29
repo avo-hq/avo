@@ -10,6 +10,7 @@ RSpec.feature "InvalidField", type: :feature do
 
       expect(page.body).to include "Invalid field configuration"
       expect(page.body).to include "field :invalid, as: :invalid_field"
+      expect(page.body).to include "Avo::Fields::InvalidFieldField"
     end
   end
 
