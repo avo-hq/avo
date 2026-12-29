@@ -63,6 +63,8 @@ export default class extends Controller {
   disconnect() {
     if (this.observer) this.observer.disconnect()
     if (this.easyMde) {
+      // toTextArea leaves the document listener that closes full screen on Escape
+      this.easyMde.cleanup()
       this.easyMde.toTextArea()
       this.easyMde = null
     }
