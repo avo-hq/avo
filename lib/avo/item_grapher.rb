@@ -50,7 +50,7 @@ class Avo::ItemGrapher
       payload = if item.respond_to?(:items) && item.items.present?
         {
           id: label,
-          items: unwrap(item, level + 1),
+          items: unwrap(item, level + 1, view: view),
         }
       else
         {

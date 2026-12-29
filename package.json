@@ -13,7 +13,7 @@
     "build:custom-js": "esbuild spec/dummy/app/javascript/*.js --bundle --sourcemap --minify --outdir=app/assets/builds/avo",
     "build:dependencies-css": "npx @tailwindcss/cli -i ./app/assets/stylesheets/dependencies.css -o ./app/assets/builds/avo/dependencies.css",
     "build:css": "yarn build:dependencies-css && npx @tailwindcss/cli -i ./app/assets/stylesheets/application.css -o ./app/assets/builds/avo/application.css",
-    "export": "yarn export:heroicons && yarn export:tailwind-safelist",
+    "export": "yarn export:tailwind-safelist",
     "export:tailwind-safelist": "node scripts/export-tailwind-safelist.js"
   },
   "dependencies": {
