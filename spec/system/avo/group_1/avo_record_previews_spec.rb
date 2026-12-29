@@ -19,4 +19,13 @@ RSpec.describe "Record previews", type: :system do
       expect(page).to have_text "#cc00cc"
     end
   end
+
+  it "closes when the preview fails to load" do
+    visit "/admin/resources/teams"
+    page.driver.url_blocklist = [/preview/]
+    find("[data-resource-id='#{team.id}'] [data-field-id='preview'] a[title='View team']").hover
+    sleep 0.5
+
+    expect(page).to have_no_css("[data-tippy-root]")
+  end
 end

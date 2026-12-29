@@ -88,6 +88,8 @@ export default class extends Controller {
     // (absolute inset-0, opacity-0) so it's clickable and keyboard-focusable,
     // and the existing :focus-visible ring lifts onto the drop zone.
     this.fileInput.id = 'media-library-file-upload'
+    // The page refresh after an upload morphs the page, and the server's markup has no input here.
+    this.fileInput.dataset.turboPermanent = ''
     this.dropzoneTarget.querySelector('.file-upload-input__native-input').appendChild(this.fileInput)
 
     // Handle file selection

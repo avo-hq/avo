@@ -15,9 +15,14 @@ export default class extends Controller {
       theme: 'preview',
       maxWidth: 550,
       async onShow(instance) {
-        const response = await fetch(vm.urlValue)
-        const content = await response.text()
-        instance.setContent(content)
+        try {
+          const response = await fetch(vm.urlValue)
+          if (!response.ok) throw new Error(response.statusText)
+          instance.setContent(await response.text())
+        } catch {
+          // Nothing to preview. The next hover asks again.
+          instance.hide()
+        }
       },
     })
   }
