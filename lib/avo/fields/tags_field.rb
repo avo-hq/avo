@@ -26,9 +26,8 @@ module Avo
         @mode&.to_sym == :select
       end
 
-      # Reset the field_value to nil when hydrating
-      # This keeps the performance of the memoized field_value when used in different components
-      # And avoid the wrong memoized value to be used when field is hydrated with new data
+      # Reset the memoized field_value when hydrating: components keep reusing it, and a field hydrated with new
+      # data does not get the stale value
       def hydrate(...)
         @field_value = nil
         @fetched_suggestions = nil
@@ -46,10 +45,8 @@ module Avo
       end
 
       def acts_as_taggable_on_values
-        # When record is DB persistent the values are fetched from the DB
-        # Else the array values are fetched from the record using the tag_list_on helper
-        # values_array examples: ["1", "2"]
-        #                        ["example suggestion","example tag"]
+        # A persisted record's values come from the DB, a new record's from the tag_list_on helper
+        # Values look like ["1", "2"] or ["example suggestion","example tag"]
         if record.persisted?
           value.map { |item| item.name }
         else

@@ -38,9 +38,7 @@ class Avo::UIInstance
       @cache_mutex.synchronize { @component_cache.clear }
     end
 
-    # Used in parent apps like this `ui.panel(...)`
-    # @method: string "panel"
-    # @return: (method: String) -> Component
+    # Used in parent apps like this `ui.panel(...)`: the method name ("panel") resolves to the component it returns
     def method_missing(method, ...)
       component_class = resolve_component(method)
 

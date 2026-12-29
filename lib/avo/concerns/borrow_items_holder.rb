@@ -12,13 +12,8 @@ module Avo
           # item = Avo::Resources::Items:: ...
           item = new(parent: parent, **args)
 
-          # Borrow the current items holder to the parent (parent = Action || Resource, etc.)
-          # Save parent's items holder to restore it after the block is parsed
-          # This is useful when you execute parent's methods like `some_fields_method` inside some DSL block.
-          # When you do that, Docile will not find the method in the current object (item), but in the parent.
-          # So we need to temporarily replace the parent's items holder with the current one because the parent's methods
-          # will be executed in the parent's context.
-          # For more context: https://github.com/ms-ati/docile/issues/107
+          # Docile runs a parent's methods (like `some_fields_method`) called in the block in the parent's context, so
+          # lend the parent this item's holder until the block is parsed. https://github.com/ms-ati/docile/issues/107
           parent_item_holder = parent.items_holder
           parent.items_holder = item.items_holder
 

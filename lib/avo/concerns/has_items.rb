@@ -21,10 +21,6 @@ module Avo
         @items_holder || Avo::Resources::Items::Holder.new
       end
 
-      # def items
-      #   items_holder.items
-      # end
-
       def invalid_fields
         invalid_fields = items_holder.invalid_fields
 
@@ -297,11 +293,8 @@ module Avo
             # Skip items that don't have an id
             next true if !item.respond_to?(:id)
 
-            # Skip tab groups and tabs
-            # Skip headings
-            # Skip location fields
-            # On location field we can have field coordinates and setters with different names
-            #   like latitude and longitude
+            # Skip tab groups, tabs, headings and location fields: a location field can have coordinates and setters
+            # with different names, like latitude and longitude
             next true if item.is_a?(Avo::Resources::Items::TabGroup) ||
               item.is_a?(Avo::Resources::Items::Tab) ||
               item.is_heading? ||
