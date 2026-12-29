@@ -27,4 +27,11 @@ RSpec.describe Avo::Fields::TagsField, type: :model do
       expect(JSON.parse(field.whitelist_items)).to eq ["Coaster", "Custom"]
     end
   end
+
+  it "asks for the suggestions of each record it is hydrated with" do
+    field = described_class.new(:skills, suggestions: -> { ["for #{record.id}"] })
+
+    expect(field.hydrate(record: Post.new(id: 1)).suggestions).to eq ["for 1"]
+    expect(field.hydrate(record: Post.new(id: 2)).suggestions).to eq ["for 2"]
+  end
 end

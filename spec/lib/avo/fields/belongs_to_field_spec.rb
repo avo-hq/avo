@@ -51,4 +51,21 @@ RSpec.describe Avo::Fields::BelongsToField, type: :model do
       expect(field.target_resource(polymorphic_model_class: ::Project).model_class).to eq ::Project
     end
   end
+
+  describe "#options" do
+    before { Avo::Current.resource_manager = Avo::Resources::ResourceManager.build }
+
+    it "lists the options of each record it is hydrated with" do
+      first_post = create :post, user: create(:user)
+      second_post = create :post, user: create(:user)
+      field = described_class.new(:user, attach_scope: -> { query.where(id: parent.user_id) })
+
+      values = [first_post, second_post].map do |post|
+        resource = Avo::Resources::Post.new(record: post, view: Avo::ViewInquirer.new(:edit))
+        field.hydrate(record: post, resource:, view: Avo::ViewInquirer.new(:edit)).options.map(&:last)
+      end
+
+      expect(values).to eq [[first_post.user.to_param], [second_post.user.to_param]]
+    end
+  end
 end
