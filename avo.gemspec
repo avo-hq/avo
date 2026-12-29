@@ -44,6 +44,8 @@ Gem::Specification.new do |spec|
   spec.files = Dir["{bin,app,config,db,lib,public}/**/*", "Rakefile", "README.md", "NOTICE", "avo.gemspec", "Gemfile", "Gemfile.lock", "tailwind.preset.js", "tailwind.custom.js", "safelist.txt"]
     .reject { |f| f.start_with?("public/") }
     .reject { |f| f.start_with?("app/assets/builds/") && !f.start_with?("app/assets/builds/avo/") }
+    # The dummy app's test bundle, which `yarn build:custom-js` writes next to ours.
+    .reject { |f| f.start_with?("app/assets/builds/avo/avo.custom.js") }
 
   spec.add_dependency "activerecord", ">= 6.1"
   spec.add_dependency "activesupport", ">= 6.1"

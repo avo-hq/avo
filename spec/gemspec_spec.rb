@@ -27,6 +27,18 @@ RSpec.describe "the avo gem package" do
     )
   end
 
+  it "leaves the dummy app's test bundle out" do
+    bundle = root.join("app", "assets", "builds", "avo", "avo.custom.js")
+    planted = !bundle.exist?
+    bundle.write("// planted by #{__FILE__}\n") if planted
+
+    begin
+      expect(packaged_files(root)).not_to include(a_string_starting_with("app/assets/builds/avo/avo.custom"))
+    ensure
+      bundle.delete if planted
+    end
+  end
+
   # The regression itself: a file directly under app/assets/builds is never ours to ship.
   it "leaves a stray build artifact out, whatever a working copy holds" do
     stray = root.join("app", "assets", "builds", "avo.custom.js")
