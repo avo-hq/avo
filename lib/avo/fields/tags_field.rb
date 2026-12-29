@@ -31,6 +31,7 @@ module Avo
       # And avoid the wrong memoized value to be used when field is hydrated with new data
       def hydrate(...)
         @field_value = nil
+        @fetched_suggestions = nil
 
         super
       end
