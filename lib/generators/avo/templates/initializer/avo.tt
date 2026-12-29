@@ -51,11 +51,11 @@ Avo.configure do |config|
   # Put this in app/avo/base_resource.rb, not here. Avo can check permissions
   # before creating a resource instance, so override the class method:
   #
-  # class Avo::BaseResource < Avo::Resources::Base
-  #   def self.authorization_policy
-  #     super || "Avo::#{model_class}Policy".safe_constantize || Avo::DefaultPolicy
+  #   class Avo::BaseResource < Avo::Resources::Base
+  #     def self.authorization_policy
+  #       super || "Avo::#{model_class}Policy".safe_constantize || Avo::DefaultPolicy
+  #     end
   #   end
-  # end
   #
   # A resource can still set self.authorization_policy = Avo::CustomPolicy.
 
