@@ -49,7 +49,10 @@ module Avo
     # Only use this when every allowed text column is safe to expose to search.
     def compile_ransack_attributes_for(model)
       attributes = model.ransackable_attributes.map(&:to_s)
-      predicate = (model.connection_pool.db_config.adapter == "postgresql") ? "i_cont" : "cont"
+      postgresql = model.connection_pool.with_connection do |connection|
+        defined?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter) && connection.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+      end
+      predicate = postgresql ? "i_cont" : "cont"
       predicates = {m: "or"}
       model.columns.each do |column|
         next unless attributes.include?(column.name) && [:string, :text, :citext].include?(column.type)
