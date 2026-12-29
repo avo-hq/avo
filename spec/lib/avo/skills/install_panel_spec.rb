@@ -195,8 +195,8 @@ RSpec.describe Generators::Avo::SkillsInstallPanel do
       expect(run(radio, [:enter], defaults: {where: "machine"})[:where]).to eq "machine"
     end
 
-    it "puts the cursor on the seeded option, so enter keeps it" do
-      expect(run(radio, [:enter], defaults: {where: "machine"})[:where]).to eq "machine"
+    it "puts the cursor on the seeded option, so up moves off it" do
+      expect(run(radio, [:up, :enter], defaults: {where: "machine"})[:where]).to eq "app"
     end
   end
 
