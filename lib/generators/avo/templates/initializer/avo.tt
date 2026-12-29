@@ -317,16 +317,16 @@ end
 # To share a method across fields, define a module here and include it after
 # Rails loads the classes. For example, use `format_using: -> { initials(value) }`.
 #
-# module FieldExtensions
-#   def initials(name)
-#     name.to_s.split.map(&:first).join.upcase
+#   module FieldExtensions
+#     def initials(name)
+#       name.to_s.split.map(&:first).join.upcase
+#     end
 #   end
-# end
 #
-# Rails.application.config.to_prepare do
-#   Avo::Fields::BaseField.include FieldExtensions
-#   # Define separate modules for the other classes you want to extend:
-#   # Avo::Resources::Base.include ResourceExtensions
-#   # Avo::BaseAction.include ActionExtensions
-#   # Avo::Filters::BaseFilter.include FilterExtensions
-# end
+#   Rails.application.config.to_prepare do
+#     Avo::Fields::BaseField.include FieldExtensions
+#     # Define separate modules for the other classes you want to extend:
+#     # Avo::Resources::Base.include ResourceExtensions
+#     # Avo::BaseAction.include ActionExtensions
+#     # Avo::Filters::BaseFilter.include FilterExtensions
+#   end
