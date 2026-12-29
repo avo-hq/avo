@@ -113,22 +113,10 @@ all_repo_files.each do |file|
   all_violations.concat(violations)
 end
 
-# Only report if there are violations
-if all_violations.any?
-  errors = all_violations.reject { |v| v[:severity] == :warning }
-  warnings = all_violations.select { |v| v[:severity] == :warning }
-
-  # Report errors (will fail CI)
-  errors.each do |violation|
-    fail("`#{violation[:file]}:#{violation[:line]}` #{violation[:message]}\n" \
-         "```\n#{violation[:matched]}\n```")
-  end
-
-  # Report warnings
-  warnings.each do |violation|
-    warn("`#{violation[:file]}:#{violation[:line]}` #{violation[:message]}\n" \
-         "```\n#{violation[:matched]}\n```")
-  end
+# Report errors (will fail CI)
+all_violations.each do |violation|
+  fail("`#{violation[:file]}:#{violation[:line]}` #{violation[:message]}\n" \
+       "```\n#{violation[:matched]}\n```")
 end
 
 # =============================================================================
