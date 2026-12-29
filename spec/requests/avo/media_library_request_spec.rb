@@ -40,7 +40,8 @@ RSpec.describe "Media library edit", type: :request do
     get "/admin/media-library/#{create_blob.id}/edit", params: {force_locale: "fr"}
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(I18n.t("avo.media_library.title", locale: :fr), I18n.t("avo.download", locale: :fr))
+    expect(response.body).to include(I18n.t("avo.download", locale: :fr), I18n.t("avo.created_at", locale: :fr))
+    expect(response.body).not_to include("Media Library")
   end
 
   it "renders the edit page for an image blob with a blank filename instead of raising" do
