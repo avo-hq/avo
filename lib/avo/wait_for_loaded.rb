@@ -47,7 +47,7 @@ module Avo
 
     def wait_for_path_to_be(path:, time: Capybara.default_max_wait_time)
       Timeout.timeout(time) do
-        break if current_path == path
+        sleep(0.05) until current_path == path
       end
     rescue Timeout::Error
       puts "\n\nMethod '#{__method__}' raised 'Timeout::Error' after #{time}s"
