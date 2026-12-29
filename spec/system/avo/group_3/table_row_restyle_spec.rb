@@ -28,6 +28,8 @@ RSpec.describe "Index table rows", type: :system do
     short_table = elements_restyled_per_move(12)
     long_table = elements_restyled_per_move(72)
 
-    expect((long_table - short_table) / 60).to be < 10
+    # Zero means the trace no longer reports restyles, which would pass the comparison below without measuring.
+    expect([short_table, long_table]).to all(be > 0)
+    expect((long_table - short_table) / (72 - 12)).to be < 10
   end
 end
