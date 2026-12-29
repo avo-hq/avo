@@ -212,7 +212,7 @@ pt-BR:
     resources: Recursos
     retry: Tentar novamente
     retry_item: Tentar novamente %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: Enviar novamente %{item}
     run: Executar
     save: Salvar
     search:

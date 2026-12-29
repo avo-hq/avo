@@ -130,7 +130,7 @@ ar:
       one: ملف
       other: ملفات
       two: ملفات
-      zero:
+      zero: ملفات
     filter_by: تصفية حسب
     filters: مرشحات
     global_search:
@@ -228,7 +228,7 @@ ar:
     resources: المصادر
     retry: إعادة المحاولة
     retry_item: إعادة المحاولة %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: إعادة رفع %{item}
     run: تشغيل
     save: حفظ
     search:

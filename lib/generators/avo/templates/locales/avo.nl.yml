@@ -210,7 +210,7 @@ nl:
     resources: Bronnen
     retry: Opnieuw proberen
     retry_item: Probeer %{item} opnieuw
-    reupload_file: Reupload %{item}
+    reupload_file: "%{item} opnieuw uploaden"
     run: Uitvoeren
     save: Opslaan
     search:

@@ -210,7 +210,7 @@ zh-TW:
     resources: 資源
     retry: 重試
     retry_item: 重試 %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: 重新上傳 %{item}
     run: 執行
     save: 保存
     search:

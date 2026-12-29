@@ -212,7 +212,7 @@ ja:
     resources: リソース
     retry: 再試行
     retry_item: "%{item}を再試行"
-    reupload_file: Reupload %{item}
+    reupload_file: "%{item}を再アップロード"
     run: 実行
     save: 保存
     search:
