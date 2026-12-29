@@ -35,12 +35,12 @@
 }
 
 .tiptap__toolbar-area {
-  @apply flex flex-wrap items-center sm:divide-x sm:rtl:divide-x-reverse divide-tertiary;
+  @apply flex flex-wrap items-center sm:divide-x divide-tertiary;
   --tw-divide-opacity: 1;
 }
 
 .tiptap__button-group {
-  @apply flex flex-wrap items-center space-x-1 rtl:space-x-reverse;
+  @apply flex flex-wrap items-center space-x-1;
 
   &:not(:first-child):not(:last-child) {
     @apply px-4;
