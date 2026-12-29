@@ -23,6 +23,10 @@ export default class extends BaseFilterController {
     this.initFlatpickr()
   }
 
+  disconnect() {
+    this.pickerInstance?.destroy()
+  }
+
   initFlatpickr() {
     const { locale, ...options } = this.pickerOptionsValue
 

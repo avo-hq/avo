@@ -4,6 +4,9 @@ export default class extends Controller {
   static values = { styles: Object }
 
   connect() {
+    // Read now: the next page can draw a map with the same id before this one disconnects.
+    this.mapkick = this.mapkickInstance
+
     // No styles pair means the resource passed its own `style:` through
     // `mapkick_options`. Avo doesn't retheme a map it didn't style.
     if (!this.hasStylesValue) return
@@ -24,6 +27,10 @@ export default class extends Controller {
     if (this.observer) {
       this.observer.disconnect()
     }
+
+    // Mapkick keeps every map it drew, each holding a WebGL context and listeners on window and document.
+    const mapkick = this.mapkick ?? this.mapkickInstance
+    if (!this.element.isConnected && mapkick?.map && this.element.contains(mapkick.map.getContainer())) mapkick.destroy()
   }
 
   waitForMap() {

@@ -105,6 +105,7 @@ RSpec.describe "Inline edit", type: :system do
     save_may_end << true
 
     expect(page).to have_css(".inline-edit .field-wrapper__error", text: "Name can't be blank")
+    expect(page).to have_css(".inline-edit form :focus")
     page.driver.browser.keyboard.type(:escape)
     expect(page).to have_no_css(".inline-edit")
     expect(cell(:name)).to have_text("Apollo")
@@ -223,6 +224,7 @@ RSpec.describe "Inline edit", type: :system do
       save_may_end << true
 
       expect(page).to have_css(".inline-edit-form .field-wrapper__error", text: "Name can't be blank")
+      expect(page).to have_css(".inline-edit-form form :focus")
       type(:escape)
       expect(row(:name)).to have_text("Apollo")
     end

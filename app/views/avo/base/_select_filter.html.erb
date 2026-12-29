@@ -10,6 +10,7 @@
       class: input_classes("w-full mb-0"),
       include_blank: filter.class.empty_message || "—",
       id: "avo_filters_#{filter.id.parameterize.underscore}",
+      "aria-label": filter.name,
       "data-filter-class": filter.class,
       "data-select-filter-target": "selector",
       "data-action": "change->select-filter#changeFilter" %>
