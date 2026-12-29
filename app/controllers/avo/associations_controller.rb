@@ -5,6 +5,7 @@ module Avo
     before_action :set_related_resource, only: [:show, :index, :new, :create, :destroy, :filter_options]
     before_action :set_related_authorization
     before_action :set_reflection_field
+    before_action :refuse_field_without_page, only: [:index, :new]
     before_action :set_related_record, only: [:show]
     before_action :set_reflection
     before_action :set_attachment_class, only: [:show, :index, :new, :create, :destroy]
@@ -219,6 +220,13 @@ module Avo
       @field = find_association_field(resource: @resource, association: @related_resource_name)
       @field.hydrate(resource: @resource, record: @record, view: Avo::ViewInquirer.new(:new))
     rescue
+    end
+
+    # A has_one field loads its record through `show`, and an array field has nothing to attach.
+    def refuse_field_without_page
+      needed = (action_name == "index") ? :per_page : :attach_fields
+
+      raise ActiveRecord::RecordNotFound unless @field.respond_to?(needed)
     end
 
     def attachment_id
