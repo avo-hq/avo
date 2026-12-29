@@ -90,6 +90,8 @@ export default class extends Controller {
     this.fileInput.type = 'file'
     this.fileInput.multiple = true
     this.fileInput.style.display = 'none'
+    // The page refresh after an upload morphs the page, and the server's markup has no input here.
+    this.fileInput.dataset.turboPermanent = ''
     this.element.appendChild(this.fileInput)
 
     // Handle file selection
