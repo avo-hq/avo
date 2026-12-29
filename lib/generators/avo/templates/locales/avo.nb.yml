@@ -117,8 +117,8 @@ nb:
     failed_to_load_item: Kunne ikke laste %{item}
     'false': Falsk
     file:
-      one: file
-      other: files
+      one: fil
+      other: filer
     filter_by: Filtrer etter
     filters: Filter
     global_search:
@@ -212,7 +212,7 @@ nb:
     resources: Ressurser
     retry: Prøv igjen
     retry_item: Prøv igjen %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: Last opp %{item} på nytt
     run: Kjør
     save: Lagre
     search:

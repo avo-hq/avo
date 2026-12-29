@@ -210,7 +210,7 @@ it:
     resources: Risorse
     retry: Riprova
     retry_item: Riprova %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: Ricarica %{item}
     run: Esegui
     save: Salva
     search:
