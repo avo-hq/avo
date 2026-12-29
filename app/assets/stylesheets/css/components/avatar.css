@@ -93,7 +93,7 @@
 
 /* Initials text styling */
 .cado-avatar__initials {
-  @apply absolute top-1/2 start-1/2 transform -translate-x-1/2 -translate-y-1/2 font-medium leading-none text-center whitespace-nowrap overflow-hidden text-ellipsis;
+  @apply absolute top-1/2 start-1/2 transform -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 font-medium leading-none text-center whitespace-nowrap overflow-hidden text-ellipsis;
 }
 
 /* Initials text colors */
