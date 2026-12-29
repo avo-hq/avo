@@ -22,6 +22,19 @@ RSpec.describe "Reload button", type: :system do
 
         expect(page).to have_content("Updated review body")
       end
+
+      it "stops showing that it loads when the request fails" do
+        visit "/admin/resources/teams/4"
+        frame = find('turbo-frame[id="has_many_field_show_reviews"]')
+        scroll_to frame
+        expect(page).to have_content("Initial review body")
+
+        page.driver.browser.url_blocklist = [/has_many_field_show_reviews/]
+        frame.find("[data-controller='panel-refresh']").click
+        sleep 0.5
+
+        expect(page).to have_no_css("[data-controller='panel-refresh'] .animate-spin")
+      end
     end
   end
 end
