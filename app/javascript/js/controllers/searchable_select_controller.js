@@ -189,6 +189,9 @@ export default class extends Controller {
     this.groupSuggestions()
     this.editOnlyAPick()
     this.tagify.addTags(this.selected, true, true)
+    // Tagify reports a change 100 ms late, and only against the last value it reported. Without this one, a pick
+    // removed before then would leave the box and stay in the select.
+    this.tagify.state.lastOriginalValueReported = this.input.value
     // Tagify renders the whole list on every tag it adds, open or not, so it only gets the list now
     this.tagify.whitelist = this.choices
     this.describePick()
@@ -249,7 +252,7 @@ export default class extends Controller {
     this.options.forEach((option) => { option.selected = values.includes(option.value) })
     this.describePick()
 
-    // Tagify also reports the value a box is built with, and that one must not bring the focus here
+    // Tagify also reports a pick that was put back, and that one must not bring the focus here
     if (String(before.map(({ value }) => value)) === String(this.selected.map(({ value }) => value))) return
 
     setTimeout(this.restoreFocus)
