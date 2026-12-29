@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import Cookies from 'js-cookie'
+import elementProperties from '../helpers/element_properties'
 
 // Drag-to-resize for the desktop sidebar (Units 5-7).
 //
@@ -23,6 +24,10 @@ const RESIZING_ATTRIBUTE = 'data-sidebar-resizing'
 const STORED_PROPERTY = '--sidebar-width-stored'
 
 export default class extends Controller {
+  static blessings = [elementProperties]
+
+  static elements = { sidebar: '#main-sidebar .avo-sidebar' }
+
   connect() {
     this.pointerId = null
     this.frame = null
@@ -236,10 +241,6 @@ export default class extends Controller {
 
   get isRtl() {
     return getComputedStyle(this.element).direction === 'rtl'
-  }
-
-  get sidebarElement() {
-    return document.querySelector('#main-sidebar .avo-sidebar')
   }
 
   get sidebarIsOpen() {
