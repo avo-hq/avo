@@ -12,8 +12,8 @@ module Avo
     include Avo::TestHelpers
 
     Avo::TestHelpers.public_instance_methods.each do |method|
-      define_method(:"avo_#{method}") do |**args|
-        send(method, **args)
+      define_method(:"avo_#{method}") do |*args, **kwargs, &block|
+        send(method, *args, **kwargs, &block)
       end
     end
   end
