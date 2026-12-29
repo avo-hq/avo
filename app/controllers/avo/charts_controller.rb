@@ -1,5 +1,8 @@
 module Avo
   class ChartsController < Avo::BaseController
+    # The route takes any resource name, unlike the resource routes
+    rescue_from(Avo::ResourceNotFoundError) { head :not_found }
+
     before_action :validate_summarizable_field
 
     def distribution_chart

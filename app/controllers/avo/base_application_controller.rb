@@ -147,7 +147,8 @@ module Avo
         params[:id]
       end
 
-      @record = @resource.find_record(id, query: model_scope, params:)
+      # A finder built on find_by, or an array resource's, answers a missing record with nil
+      @record = @resource.find_record(id, query: model_scope, params:) || raise(ActiveRecord::RecordNotFound)
       @resource.hydrate(record: @record)
     end
 
@@ -158,6 +159,8 @@ module Avo
       else
         @related_resource.find_record params[:related_id], query: @related_authorization.apply_policy(@record.send(association_name)), params: params
       end
+      raise ActiveRecord::RecordNotFound if @related_record.nil?
+
       @related_resource.hydrate(record: @related_record)
     end
 

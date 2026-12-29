@@ -117,6 +117,15 @@ RSpec.describe "Media library edit", type: :request do
         expect(response.body).not_to include("Load more rows")
       end
 
+      it "starts from the first row when the offset is not a number" do
+        blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("name\nfirst-row\n"), filename: "a.csv", content_type: "text/csv")
+
+        get "/admin/media-library/#{blob.id}/rows", params: {offset: ["1"]}, as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include "first-row"
+      end
+
       it "does not offer more rows for a csv that fits in one page" do
         small = create_text_blob("name\nrow-one\n", filename: "small.csv", content_type: "text/csv")
 

@@ -573,4 +573,10 @@ RSpec.describe "Actions", type: :request do
       end
     end
   end
+
+  it "refuses arguments it can not decrypt" do
+    get "/admin/resources/users/actions/Avo::Actions::Test::DoNothing", params: {arguments: "garbage"}
+
+    expect(response).to have_http_status(:bad_request)
+  end
 end

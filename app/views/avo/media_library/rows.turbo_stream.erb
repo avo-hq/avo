@@ -1,4 +1,4 @@
-<% offset = params[:offset].to_i %>
+<% offset = params[:offset].to_s.to_i %>
 <% text = media_library_text_preview(@blob, offset: offset) %>
 <% rows, consumed = media_library_csv_rows(text) if text %>
 
