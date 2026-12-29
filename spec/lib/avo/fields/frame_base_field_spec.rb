@@ -10,6 +10,35 @@ RSpec.describe Avo::Fields::FrameBaseField, type: :model do
     )
   end
 
+  describe "#authorized?" do
+    let(:field) { Avo::Fields::HasManyField.new(:users).hydrate(resource: Avo::Resources::Project.new) }
+    let(:log) { StringIO.new }
+
+    before do
+      allow(Avo.configuration).to receive(:authorization_enabled?).and_return(true)
+      allow(Avo.configuration).to receive(:explicit_authorization).and_return(true)
+      allow(Avo).to receive(:logger).and_return(Logger.new(log))
+      allow(Rails.env).to receive(:development?).and_return(true)
+    end
+
+    it "explains which missing policy method hid the association in development" do
+      expect(field).not_to be_authorized
+      expect(log.string).to include("Avo::Resources::Project", "view_users?")
+    end
+
+    it "stays silent when the missing method does not hide the association" do
+      allow(Avo.configuration).to receive(:explicit_authorization).and_return(false)
+      expect(field).to be_authorized
+      expect(log.string).to be_empty
+    end
+
+    it "keeps the association hidden without logging outside development" do
+      allow(Rails.env).to receive(:development?).and_return(false)
+      expect(field).not_to be_authorized
+      expect(log.string).to be_empty
+    end
+  end
+
   describe "#manual?" do
     # has_many, has_one and habtm all inherit FrameBaseField, so they share the
     # `loading:` capture and the `manual?` predicate.
