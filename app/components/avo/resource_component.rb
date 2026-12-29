@@ -86,9 +86,14 @@ class Avo::ResourceComponent < Avo::BaseComponent
   end
 
   def render_cards_component
-    if Avo.plugin_manager.installed?("avo-dashboards")
-      render Avo::CardsComponent.new cards: @resource.detect_cards.visible_cards, classes: "pb-4 sm:grid-cols-3"
-    end
+    return unless Avo.plugin_manager.installed?("avo-dashboards")
+
+    cards = @resource.detect_cards.visible_cards
+    return if cards.empty?
+
+    dashboard = Avo::Dashboards::BaseDashboard.new
+    dashboard.grid_cols = @resource.grid_cols
+    render Avo::CardsComponent.new(cards: cards, classes: "pb-4 #{dashboard.classes}")
   end
 
   # Callouts belong to the resource's own pages, so a panel on another record's page doesn't repeat them.

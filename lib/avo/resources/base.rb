@@ -80,6 +80,7 @@ module Avo
       class_attribute :view_types
       class_attribute :grid_view
       class_attribute :table_view
+      class_attribute :grid_cols, default: 3
       class_attribute :confirm_on_save, default: false
       class_attribute :inline_edit
       class_attribute :visible_on_sidebar, default: true
