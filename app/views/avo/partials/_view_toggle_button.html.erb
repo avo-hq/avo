@@ -20,6 +20,7 @@
           style: :primary,
           class: is_active_view ? "button--active" : "",
           title: t('avo.switch_to_view', view_type: type),
+          aria: {label: t('avo.switch_to_view', view_type: type)},
           data: {
             tippy: 'tooltip',
             'turbo-frame': turbo_frame,

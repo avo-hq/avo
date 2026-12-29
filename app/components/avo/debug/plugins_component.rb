@@ -21,6 +21,6 @@ class Avo::Debug::PluginsComponent < Avo::BaseComponent
 
     tag.span(helpers.svg(icon, class: "size-4"),
       class: "status-page__plugin-badge status-page__plugin-badge--#{up_to_date ? "latest" : "behind"}",
-      title: tooltip, aria: {label: tooltip}, data: {tippy: "tooltip"})
+      title: tooltip, role: "img", aria: {label: tooltip}, data: {tippy: "tooltip"})
   end
 end
