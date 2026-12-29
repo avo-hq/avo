@@ -28,6 +28,25 @@ RSpec.describe Avo::ExecutionContext do
     expect(described_class.new(target: -> { [shoe_size, @shoe_size] }, shoe_size: 11).handle).to eq [11, 11]
   end
 
+  describe "#compile_ransack_attributes_for" do
+    it "matches any allowed text column without applying LIKE to arrays or numbers" do
+      allow(Course).to receive(:ransackable_attributes).and_return(%w[name country skills id])
+      by_name = create(:course, name: "Glassmaking", country: "Italy", city: "Rome")
+      by_country = create(:course, name: "Drawing", country: "Glassland", city: "Lake")
+      create(:course, name: "Painting", country: "France", city: "Glassville")
+
+      search = -> { query.ransack(compile_ransack_attributes_for(Course)).result }
+      results = described_class.new(target: search, query: Course.all, params: {q: "Glass"}).handle
+      expect(results).to contain_exactly(by_name, by_country)
+    end
+
+    it "does not silently return every row when no column supports text search" do
+      allow(Course).to receive(:ransackable_attributes).and_return(%w[id skills])
+      search = -> { compile_ransack_attributes_for(Course) }
+      expect { described_class.new(target: search, params: {q: "Glass"}).handle }.to raise_error(ArgumentError, /Course/)
+    end
+  end
+
   describe "include:" do
     let(:shouting) do
       Module.new do
