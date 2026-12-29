@@ -53,7 +53,7 @@ export default class extends Controller {
   // Invoked by the other controllers (media-library)
   insertAttachments(attachments, event) {
     if (!attachments) {
-      console.warning('[Avo->] No attachments present.')
+      console.warn('[Avo->] No attachments present.')
 
       return
     }
@@ -81,18 +81,18 @@ export default class extends Controller {
   }
 
   #removeTrixListeners() {
-    this.element.removeEventListener('trix-file-accept', this.#trixFileAccept.bind(this))
-    this.element.removeEventListener('trix-attachment-add', this.#trixAttachmentAdd.bind(this))
-    this.element.removeEventListener('trix-initialize', this.#trixInitialize.bind(this))
+    this.element.removeEventListener('trix-file-accept', this.#trixFileAccept)
+    this.element.removeEventListener('trix-attachment-add', this.#trixAttachmentAdd)
+    this.element.removeEventListener('trix-initialize', this.#trixInitialize)
   }
 
   #attachTrixListeners() {
-    this.element.addEventListener('trix-file-accept', this.#trixFileAccept.bind(this))
-    this.element.addEventListener('trix-attachment-add', this.#trixAttachmentAdd.bind(this))
-    this.element.addEventListener('trix-initialize', this.#trixInitialize.bind(this))
+    this.element.addEventListener('trix-file-accept', this.#trixFileAccept)
+    this.element.addEventListener('trix-attachment-add', this.#trixAttachmentAdd)
+    this.element.addEventListener('trix-initialize', this.#trixInitialize)
   }
 
-  #trixInitialize(event) {
+  #trixInitialize = (event) => {
     // Remove the attachments button from the toolbar if the field has attachments disabled
     if (this.attachmentsDisabledValue) {
       if (event.target === this.editorTarget) {
@@ -121,7 +121,7 @@ export default class extends Controller {
     }
   }
 
-  #trixAttachmentAdd(event) {
+  #trixAttachmentAdd = (event) => {
     if (event.target === this.editorTarget) {
       if (event.attachment.file) {
         this.uploadFileAttachment(event.attachment)
@@ -129,7 +129,7 @@ export default class extends Controller {
     }
   }
 
-  #trixFileAccept(event) {
+  #trixFileAccept = (event) => {
     if (event.target === this.editorTarget) {
       // Prevent file uploads for fields that have attachments disabled.
       if (this.attachmentsDisabledValue) {
