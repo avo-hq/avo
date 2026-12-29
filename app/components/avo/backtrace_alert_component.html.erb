@@ -11,15 +11,15 @@
       <div class="ms-3 w-0 flex-1 pt-0.5">
         <p class="text-sm leading-5 font-semibold">
           <strong>Backtrace:</strong>
-          <pre class='overflow-y-scroll max-h-64 whitespace-pre-wrap text-xs'><%= @backtrace.join("\n") %></pre>
         </p>
+        <pre class='overflow-y-scroll max-h-64 whitespace-pre-wrap text-xs'><%= @backtrace.join("\n") %></pre>
       </div>
       <div class="ms-4 shrink-0 flex items-center">
         <%= render Avo::ButtonComponent.new(
           style: :text,
           icon: "tabler/outline/x",
           class: "text-white",
-          aria: {label: "Close"},
+          aria: {label: t("avo.close")},
           data: {action: "alert#close"}
         ) %>
       </div>

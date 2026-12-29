@@ -3,7 +3,7 @@
 class Avo::CoverComponent < Avo::BaseComponent
   prop :cover
   prop :size do |value|
-    @cover&.size
+    value || @cover&.size
   end
 
   def size_class
