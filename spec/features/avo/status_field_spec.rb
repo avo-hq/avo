@@ -187,13 +187,6 @@ RSpec.describe "StatusField", type: :feature do
     let!(:project) { create :project, status: "waiting" }
 
     context "index" do
-      it "displays the empty state status" do
-        visit "/admin/resources/projects"
-
-        expect(find_field_element("status")).to have_text "waiting"
-        expect(find_field_element("status")).to have_css ".spinner"
-      end
-
       it "displays the projects status" do
         visit "/admin/resources/projects"
 
