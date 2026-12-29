@@ -26,7 +26,7 @@ module Avo
         @height = args[:height].present? ? args[:height].to_s : "auto"
         @tab_size = args[:tab_size].present? ? args[:tab_size] : 2
         @indent_with_tabs = args[:indent_with_tabs].present? ? args[:indent_with_tabs] : false
-        @line_wrapping = args[:line_wrapping].present? ? args[:line_wrapping] : true
+        @line_wrapping = args[:line_wrapping].nil? || args[:line_wrapping]
         @always_show = args[:always_show] || false
       end
 
