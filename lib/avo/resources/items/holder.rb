@@ -29,7 +29,12 @@ class Avo::Resources::Items::Holder
       as = args.fetch(:as, nil)
 
       message = "Invalid field configuration"
-      description = "Check your resource file for: <code>field :#{field_name}, as: :#{as}</code>"
+      description = if as.is_a?(Symbol)
+        "Unknown field type <code>:#{as}</code> in <code>field :#{field_name}, as: :#{as}</code>. " \
+          "Check the spelling or define <code>Avo::Fields::#{as.to_s.camelize}Field</code>."
+      else
+        "Use a symbol or a field class for <code>as:</code> in <code>field :#{field_name}, as: #{as.inspect}</code>."
+      end
 
       return add_invalid_field({
         name: field_name,
