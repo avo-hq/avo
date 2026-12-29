@@ -237,8 +237,8 @@ module Generators
               if component.starts_with?("avo/views/")
                 modified_content = File.read(path).gsub("Avo::Views::", "Avo::Views::#{options[:scope].camelize}::")
               elsif component.starts_with?("avo/fields/")
-                field_class = component.split("/")[-2].camelize
-                modified_content = File.read(path).gsub(field_class, "#{options[:scope].camelize}::#{field_class}")
+                # Only the ejected class moves; the field and its other components stay where they are
+                modified_content = File.read(path).gsub(component_to_eject.underscore.camelize, component.camelize)
               end
 
               File.open(path, "w") do |file|
