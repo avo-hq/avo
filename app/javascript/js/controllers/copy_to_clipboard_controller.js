@@ -38,14 +38,17 @@ export default class extends Controller {
     el.readOnly = storeReadOnly
 
     const target = this.element
-    const originalHTML = target.innerHTML
+    // A second click while "Copied" shows must not save that text as the original.
+    clearTimeout(this.resetTimeout)
+    this.originalHTML ??= target.innerHTML
     target.innerHTML = 'Copied 👌'
     // Scheme-reactive success treatment: success-tinted surface + success-content
     // text (readable in both light and dark) instead of a hardcoded green-100.
     target.classList.add('transition', 'opacity-80', 'bg-success/15', 'text-success-content')
 
-    setTimeout(() => {
-      target.innerHTML = originalHTML
+    this.resetTimeout = setTimeout(() => {
+      target.innerHTML = this.originalHTML
+      this.originalHTML = null
       target.classList.remove('opacity-80', 'bg-success/15', 'text-success-content')
     }, 1500)
   }

@@ -133,7 +133,9 @@ export default class extends Controller {
             .loading(false)
             .dropdown.show(query) // render the suggestions dropdown.
         })
-        .catch(() => that.tagify.dropdown.hide())
+        .catch(() => {
+          if (search === that.searchCount) that.tagify.loading(false).dropdown.hide()
+        })
     }
 
     if (this.fetchValuesFromValue) {
