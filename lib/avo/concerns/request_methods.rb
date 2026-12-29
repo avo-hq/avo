@@ -4,7 +4,7 @@ module Avo
       def referrer_params
         @referrer_params ||= begin
           Rack::Utils.parse_query(URI(request.referrer).query)
-        rescue ArgumentError => _e
+        rescue ArgumentError, URI::InvalidURIError => _e
           {}
         end
       end

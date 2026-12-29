@@ -35,6 +35,12 @@ RSpec.describe "Actions", type: :request do
     end
   end
 
+  it "runs an action submitted without any fields" do
+    post "/admin/resources/users/actions/Avo::Actions::Test::DoNothing", headers: {"Accept" => "text/vnd.turbo-stream.html"}
+
+    expect(response).to have_http_status(:ok)
+  end
+
   describe "modal_width" do
     around do |example|
       original = Avo::Actions::ToggleAdmin.modal_width

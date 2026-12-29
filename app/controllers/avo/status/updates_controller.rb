@@ -7,7 +7,7 @@ module Avo::Status
 
     def index
       @installed = Avo::Services::GemVersions.installed
-      @page = [params[:page].to_i, 1].max
+      @page = [params[:page].to_s.to_i, 1].max
       changelog = Avo::Services::GemVersions.releases(page: @page)
       @releases = changelog["releases"]
       @installed_releases, @available_releases = @releases.partition { |release| installed?(release) }
