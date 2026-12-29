@@ -124,6 +124,35 @@ RSpec.describe "KeyValueFields", type: :system do
     end
   end
 
+  describe "with a value that looks like markup" do
+    let!(:project) { create :project, meta: {"width < 10" => "1 < 2 & 3", "img" => "<img src=x onerror=alert(1)>"} }
+
+    before do
+      Avo::Resources::Project.with_temporary_items do
+        field :name
+        field :meta, as: :key_value
+      end
+    end
+
+    after { Avo::Resources::Project.restore_items_from_backup }
+
+    it "shows it as text and saves it unchanged" do
+      visit "/admin/resources/projects/#{project.id}/edit"
+      wait_for_loaded
+
+      meta_element = find_field_element("meta")
+      expect(meta_element.all(".key-value-input-key").map(&:value)).to contain_exactly("width < 10", "img")
+      expect(meta_element.all(".key-value-input-value").map(&:value)).to contain_exactly("1 < 2 & 3", "<img src=x onerror=alert(1)>")
+      expect(meta_element).not_to have_css "img"
+
+      meta_element.all(".key-value-input-value").find { |input| input.value == "1 < 2 & 3" }.fill_in with: "1 < 2 & 4"
+      save
+
+      expect(page).to have_current_path("/admin/resources/projects/#{project.id}")
+      expect(project.reload.meta).to eq("width < 10" => "1 < 2 & 4", "img" => "<img src=x onerror=alert(1)>")
+    end
+  end
+
   describe "with value" do
     let!(:meta_data) { {foo: "bar", hey: "hi"} }
     let!(:project) { create :project, meta: meta_data }
