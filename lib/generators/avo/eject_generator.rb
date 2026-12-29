@@ -236,8 +236,9 @@ module Generators
             [dest_rb, dest_erb].each do |path|
               if component.starts_with?("avo/views/")
                 modified_content = File.read(path).gsub("Avo::Views::", "Avo::Views::#{options[:scope].camelize}::")
-              elsif component.starts_with?("avo/fields/") && options["field-components"].present?
-                modified_content = File.read(path).gsub("#{options["field-components"].camelize}Field", "#{options[:scope].camelize}::#{options["field-components"].camelize}Field")
+              elsif component.starts_with?("avo/fields/")
+                # Only the ejected class moves; the field and its other components stay where they are
+                modified_content = File.read(path).gsub(component_to_eject.underscore.camelize, component.camelize)
               end
 
               File.open(path, "w") do |file|
@@ -252,7 +253,7 @@ module Generators
                   "  }", :green
             elsif component.starts_with?("avo/fields/")
               say "You can now use this component on any field by configuring the 'components' option.\n" \
-                  "  field :name, as: :#{options["field-components"]}, components: {\n" \
+                  "  field :name, as: :#{component.split("/")[-2].delete_suffix("_field")}, components: {\n" \
                   "    #{component.split("/").last}: #{component.camelize}\n" \
                   "  }", :green
             end
@@ -281,7 +282,7 @@ module Generators
           end
 
           # Confirm the ejection
-          confirm_ejection_on destination_components_path, is_directory: true
+          return if !confirm_ejection_on(destination_components_path, is_directory: true)
 
           # Eject the components directory
           eject components_path, destination_components_path, is_directory: true
