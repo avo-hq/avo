@@ -49,12 +49,13 @@ module Avo
     # Only use this when every allowed text column is safe to expose to search.
     def compile_ransack_attributes_for(model)
       attributes = model.ransackable_attributes.map(&:to_s)
+      predicate = (model.connection_pool.db_config.adapter == "postgresql") ? "i_cont" : "cont"
       predicates = {m: "or"}
       model.columns.each do |column|
-        next unless attributes.include?(column.name) && [:string, :text].include?(column.type)
+        next unless attributes.include?(column.name) && [:string, :text, :citext].include?(column.type)
         next if column.respond_to?(:array) && column.array
 
-        predicates[:"#{column.name}_cont"] = params[:q]
+        predicates[:"#{column.name}_#{predicate}"] = q
       end
       raise ArgumentError, "#{model} has no Ransack-searchable text columns" if predicates.size == 1
 

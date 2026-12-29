@@ -36,14 +36,14 @@ RSpec.describe Avo::ExecutionContext do
       create(:course, name: "Painting", country: "France", city: "Glassville")
 
       search = -> { query.ransack(compile_ransack_attributes_for(Course)).result }
-      results = described_class.new(target: search, query: Course.all, params: {q: "Glass"}).handle
+      results = described_class.new(target: search, query: Course.all, q: "glass", params: {q: " glass "}).handle
       expect(results).to contain_exactly(by_name, by_country)
     end
 
     it "does not silently return every row when no column supports text search" do
       allow(Course).to receive(:ransackable_attributes).and_return(%w[id skills])
       search = -> { compile_ransack_attributes_for(Course) }
-      expect { described_class.new(target: search, params: {q: "Glass"}).handle }.to raise_error(ArgumentError, /Course/)
+      expect { described_class.new(target: search, q: "glass").handle }.to raise_error(ArgumentError, /Course/)
     end
   end
 
