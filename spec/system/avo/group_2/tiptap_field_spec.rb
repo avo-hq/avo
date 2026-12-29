@@ -49,6 +49,23 @@ RSpec.describe "TiptapField", type: :system do
     end
 
     context "edit" do
+      it "undoes and redoes formatting in the submitted description" do
+        visit "/admin/resources/products/#{product.id}/edit"
+
+        editor = find("#tiptap_product_description_editor .ProseMirror")
+        modifier = (Gem::Platform.local.os == "darwin") ? :meta : :control
+        editor.click.send_keys([modifier, "a"], [modifier, "b"])
+        expect(editor).to have_css("strong", text: "Example tiptap text.")
+
+        editor.send_keys([modifier, "z"])
+        expect(editor).to have_no_css("strong")
+        editor.send_keys([modifier, :shift, "z"])
+        expect(editor).to have_css("strong", text: "Example tiptap text.")
+
+        save
+        expect(find_field_value_element("description")).to have_css("strong", text: "Example tiptap text.")
+      end
+
       it "has the products description label" do
         visit "/admin/resources/products/#{product.id}/edit"
 
