@@ -8,6 +8,9 @@ RSpec.describe "Language tag", type: :request do
     page = Nokogiri::HTML5(response.body, max_errors: 100)
 
     expect(page.at_css("html")["lang"]).to eq "uk"
-    expect(page.css(".locale-selector__form [lang='ua']")).to be_empty
+
+    button_languages = page.css(".locale-selector__form [lang]").map { |button| button["lang"] }
+    expect(button_languages).to include "uk"
+    expect(button_languages).not_to include "ua"
   end
 end
