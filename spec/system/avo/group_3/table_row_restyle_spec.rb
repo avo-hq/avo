@@ -21,9 +21,7 @@ RSpec.describe "Index table rows", type: :system do
       JS
     end
 
-    events = JSON.parse(trace)
-    events = events["traceEvents"] if events.is_a?(Hash)
-    events.select { |event| event["name"] == "UpdateLayoutTree" }.sum { |event| event.dig("args", "elementCount").to_i } / 5.0
+    JSON.parse(trace)["traceEvents"].select { |event| event["name"] == "UpdateLayoutTree" }.sum { |event| event.dig("args", "elementCount").to_i } / 5.0
   end
 
   it "restyles only the rows around a moved row, not every row of the table" do
