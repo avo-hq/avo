@@ -133,10 +133,11 @@ yarn build
 
 ### Watching for changes
 
-To watch for changes in the assets, run the following command:
+To watch for changes in the assets, run these commands in two terminals:
 
 ```bash
-yarn build --watch
+yarn build:js --watch
+yarn build:css --watch
 ```
 
 # Running tests
@@ -157,7 +158,7 @@ We've set up a few helpers to get you going:
 - Run all tests (slow): `bin/test`
 - Run unit tests (fast): `bin/test unit`
 - Run system tests (slow): `bin/test system`
-- Run a particular spec file/test (fast): `bin/test ./spec/features/hq_spec.rb`
+- Run a particular spec file/test (fast): `bin/test ./spec/features/avo/breadcrumbs_spec.rb`
 
 ## Running tests using the docker container
 
@@ -308,7 +309,7 @@ const DIRECT_HOTKEYS = [
 
 # Custom JS
 
-To test the custom Stimulus integration, we need to have some JS content injected into the dummy app. We also need not to have that content present in every Avo installation. That's why we ejected the `_head.html.erb` partial that loads the `avo_custom.js` file from the engine's `build` directory. The build directory is not committed to git, so we're all good on that. To have that file built and watched, we use a `cjs` (short for `custom-js`) process in the `Procfile.dev` (used only in development).
+To test the custom Stimulus integration, we need to have some JS content injected into the dummy app. We also need not to have that content present in every Avo installation. That's why we ejected the `_head.html.erb` partial that loads the `avo.custom.js` file from the engine's `app/assets/builds/avo` directory. The build directory is not committed to git, so we're all good on that. To have that file built and watched, we use a `cjs` (short for `custom-js`) process in the `Procfile.dev` (used only in development).
 
 # Misc
 
