@@ -26,4 +26,10 @@ RSpec.describe "Referrer param", type: :request do
       expect(response).to redirect_to referrer
     end
   end
+
+  it "shows the record when the Referer header is not a valid URL" do
+    get post_path, headers: {"Referer" => "http://www.example.com/admin/resources/posts a?page=2"}
+
+    expect(response).to have_http_status(:ok)
+  end
 end

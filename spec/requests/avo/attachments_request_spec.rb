@@ -437,4 +437,11 @@ RSpec.describe "Attachments", type: :request do
       }.not_to change { ActiveStorage::Attachment.exists?(mine.id) }.from(true)
     end
   end
+  it "answers an upload without a file as a bad request" do
+    sign_in admin_user
+
+    expect {
+      post "/admin/avo_api/resources/posts/#{post_record.id}/attachments", params: {key: "abc", filename: "a.txt"}
+    }.to raise_error(ActionController::ParameterMissing)
+  end
 end

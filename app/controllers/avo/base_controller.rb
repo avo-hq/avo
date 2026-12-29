@@ -911,7 +911,7 @@ module Avo
       # Ordering needs a model query. A plain array can't take it, and an HTTP loader sorts on the remote API.
       return unless @query.respond_to?(:unscope)
 
-      sort_by = @index_params[:sort_by].to_sym
+      sort_by = @index_params[:sort_by].to_s.to_sym
       if sort_by != :created_at
         @query = @query.unscope(:order)
       end
@@ -1177,10 +1177,10 @@ module Avo
     end
 
     def apply_search
-      return if @resource.class.search_query.nil? || params[:q].nil?
+      return if @resource.class.search_query.nil? || !params[:q].is_a?(String)
 
       # Search procs often run LIKE on several columns, so a very long text costs seconds on a big table.
-      params[:q] = params[:q].first(SEARCH_TEXT_MAX_LENGTH) if params[:q].is_a?(String)
+      params[:q] = params[:q].first(SEARCH_TEXT_MAX_LENGTH)
 
       @query = Avo::ExecutionContext.new(
         target: @resource.class.search_query,
