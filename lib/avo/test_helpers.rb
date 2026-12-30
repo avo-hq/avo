@@ -303,8 +303,6 @@ module Avo
     #   expect(tags(field: :tags)).to eq ["one", "two", "three"]
     #   expect(tags(field: :tags)).to eq []
     def tags(field:)
-      # Find all elements with class 'tagify__tag'
-      # Map the elements to text and return the array of texts
       page.all(".tagify__tag").map(&:text)
     end
 

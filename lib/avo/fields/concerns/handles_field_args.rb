@@ -6,8 +6,7 @@ module Avo
 
         private
 
-        # Add an instance variable from args
-        # That may be a string, boolean, or array
+        # Add an instance variable from args that may be a string, boolean, or array
         # Each args should also have a default value
         def add_prop_from_args(args = {}, name: nil, type: :string, default: nil)
           value = default

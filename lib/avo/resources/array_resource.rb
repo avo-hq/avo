@@ -110,8 +110,7 @@ module Avo
         raise "Unable to fetch any #{class_name}" if array_of_records.nil?
 
         # When the array of records is declared in a field's block, we need to get that block from the parent resource
-        # If there is no block try to pick those from the parent_record
-        # Fallback to resource's def records method
+        # If there is no block try to pick those from the parent_record, else fall back to the resource's def records
         via_resource = Avo.resource_manager.get_resource(params[:via_resource_class]) if params[:via_resource_class].present?
 
         # Finding that parent reads the same via_* params, so a parent must not follow them back to itself

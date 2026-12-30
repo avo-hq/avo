@@ -27,13 +27,8 @@ module Avo
           end
       end
 
-      # This method will find all fields available in the Avo::Fields namespace and add them to the fields class_variable array
-      # so later we can instantiate them on our resources.
-      #
-      # If the field has their `def_method` set up it will follow that convention, if not it will snake_case the name:
-      #
-      # Avo::Fields::TextField -> text
-      # Avo::Fields::DateTimeField -> date_time
+      # Loads every field class so resources can instantiate it, named by its registered field_name_attribute or else
+      # by its snake_cased class name: Avo::Fields::DateTimeField -> date_time
       def init_fields
         Avo::Fields::BaseField.descendants.each do |class_name|
           next if class_name.to_s == "BaseField"

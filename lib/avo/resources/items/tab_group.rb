@@ -22,9 +22,6 @@ class Avo::Resources::Items::TabGroup
     post_initialize if respond_to?(:post_initialize)
   end
 
-  # The user might assign an id to a group.
-  # If not, we'll use the title.
-  # If not, we'll use the index
   def id
     return @id if @id.present?
     return @title.parameterize if @title.present?
