@@ -47,7 +47,7 @@ module Avo
         set_query
         build_index_query
         apply_pagination
-        preload_table_tags
+        preload_table_associations
 
         # Create resources for each record
         # Duplicate the @resource before hydration to avoid @resource keeping last record.
@@ -876,12 +876,13 @@ module Avo
       @query
     end
 
-    # A tags field reads an association, so each table row would query its own tags. `preload`, as taggings are
-    # polymorphic and `includes` could turn into a JOIN. Computed fields and array columns have nothing to preload.
-    def preload_table_tags
+    # Tags, file and files fields read an association, so each table row would query its own. `preload`, as taggings
+    # and attachments are polymorphic and `includes` could become a JOIN. Computed fields and array columns have none.
+    def preload_table_associations
       return unless @resource.view_type.table? && @query.respond_to?(:preload)
 
-      associations = @resource.only_fields(only_root: true).filter_map do |field|
+      fields = @resource.only_fields(only_root: true)
+      associations = fields.filter_map do |field|
         next unless field.is_a?(Avo::Fields::TagsField) && !field.computed && field.visible_in_view?(view: @resource.view)
 
         reflection = @resource.model_class.reflect_on_association(field.attribute_id)
@@ -894,7 +895,19 @@ module Avo
         field.attribute_id.to_sym
       end
 
-      associations -= Array.wrap(@resource.includes)
+      # A file cell reads its attachment and blob, a files cell only counts its attachments.
+      associations += fields.filter_map do |field|
+        next unless field.is_a?(Avo::Fields::FileField) || field.is_a?(Avo::Fields::FilesField)
+        next if field.computed || !field.visible_in_view?(view: @resource.view)
+
+        attachment = @resource.model_class.reflect_on_attachment(field.attribute_id)
+        next if attachment.nil? || Array.wrap(@resource.attachments).map(&:to_sym).include?(attachment.name)
+
+        (attachment.macro == :has_one_attached) ? {"#{attachment.name}_attachment": :blob} : :"#{attachment.name}_attachments"
+      end
+
+      included = Array.wrap(@resource.includes).flatten.flat_map { |entry| entry.is_a?(Hash) ? entry.keys : entry }.map(&:to_sym)
+      associations.reject! { |association| included.include?(association.is_a?(Hash) ? association.keys.first : association) }
       return if associations.empty?
 
       # The page only: @query is also the select-all query actions run on. Countless pagination returns an Array.
