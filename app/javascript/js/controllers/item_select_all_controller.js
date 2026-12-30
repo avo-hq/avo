@@ -53,18 +53,22 @@ export default class extends Controller {
   restoreSelection(ids) {
     if (!this.element.isConnected) return
 
-    this.itemCheckboxTargets.forEach((checkbox) => {
+    this.setItems(this.itemCheckboxTargets.filter((checkbox) => {
       const resourceId = checkbox.closest('[data-resource-id]')?.dataset?.resourceId
 
-      if (checkbox.checked || !ids.includes(resourceId)) return
-
-      this.setItem(checkbox, true)
-    })
+      return !checkbox.checked && ids.includes(resourceId)
+    }), true)
   }
 
   elementAttributeValueChanged(element) {
+    // A page-wide toggle writes the attribute once per row, and every record of the batch reads the final value.
+    const value = element.dataset.selectedResources
+    if (value === this.handledSelection) return
+    this.handledSelection = value
+    queueMicrotask(() => { this.handledSelection = undefined })
+
     // Check if anything is selected.
-    const selectedResources = JSON.parse(element.dataset.selectedResources)
+    const selectedResources = JSON.parse(value)
 
     setSelection(this.resourceName, this.stateUrl, this.page, selectedResources.map(String))
 
@@ -93,7 +97,7 @@ export default class extends Controller {
   }
 
   deselectAll() {
-    this.itemCheckboxTargets.forEach((checkbox) => checkbox.checked && this.setItem(checkbox, false))
+    this.setItems(this.itemCheckboxTargets.filter((checkbox) => checkbox.checked), false)
 
     if (this.hasCheckboxTarget) {
       this.checkboxTarget.checked = false
@@ -107,7 +111,7 @@ export default class extends Controller {
 
   toggle(event) {
     const checked = !!event.target.checked
-    this.itemCheckboxTargets.forEach((checkbox) => checkbox.checked !== checked && this.setItem(checkbox, checked))
+    this.setItems(this.itemCheckboxTargets.filter((checkbox) => checkbox.checked !== checked), checked)
 
     if (this.selectAllEnabled()) {
       this.selectAllOverlay(checked)
@@ -119,18 +123,31 @@ export default class extends Controller {
     }
   }
 
+  // selectRow reads every row, so it runs once after the batch instead of once per row's input event.
+  setItems(checkboxes, checked) {
+    this.settingItems = true
+    const changed = checkboxes.filter((checkbox) => this.setItem(checkbox, checked)).length > 0
+    this.settingItems = false
+
+    if (changed) this.selectRow()
+  }
+
   // click() makes the browser recompute styles once per row. Sending input and change runs the handlers a click
   // would, minus the shift-range one, which a page-wide toggle has no use for.
   setItem(checkbox, checked) {
     // click() leaves a disabled checkbox alone; setting checked would not.
-    if (checkbox.disabled) return
+    if (checkbox.disabled) return false
 
     checkbox.checked = checked
     checkbox.dispatchEvent(new Event('input', { bubbles: true }))
     checkbox.dispatchEvent(new Event('change', { bubbles: true }))
+
+    return true
   }
 
   selectRow() {
+    if (this.settingItems) return
+
     let allSelected = true
     // eslint-disable-next-line no-return-assign
     this.itemCheckboxTargets.forEach((checkbox) => allSelected = allSelected && checkbox.checked)
