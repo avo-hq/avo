@@ -40,9 +40,8 @@ export default class extends Controller {
   static targets = ['table']
 
   initialize() {
-    // Bind here, not in connect(). Stimulus fires tableTargetConnected() BEFORE
-    // connect(), so binding in connect() would register the unbound prototype
-    // method as the blur listener.
+    // Bind here, not in connect(): Stimulus fires tableTargetConnected() before connect(), so binding there would
+    // register the unbound prototype method as the blur listener.
     this.handleKeydown = this.handleKeydown.bind(this)
     this.handleRowHotkey = this.handleRowHotkey.bind(this)
     this.handleDropdownOpen = this.handleDropdownOpen.bind(this)

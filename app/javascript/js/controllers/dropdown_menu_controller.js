@@ -93,13 +93,8 @@ export default class extends Controller {
     document.body.classList.remove('dropdown-open')
   }
 
-  // Re-align the panel when `flip` is enabled. Measure from the start-aligned
-  // position first, then switch to end-aligned only if the panel would spill
-  // past the viewport edge on the end side (right in LTR, left in RTL), so it
-  // opens toward the free space instead of being clipped. The two modifiers are
-  // defined in components/ui/dropdown.css. Dropdowns that don't opt in are
-  // untouched. One that fits neither way stays start-aligned, where the page can
-  // still scroll to the rest of it.
+  // With `flip` on, go end-aligned (dropdown.css) only when start-aligned would spill past the end edge (right in
+  // LTR, left in RTL), opening toward free space. One fitting neither way stays start-aligned: the page scrolls to it.
   maybeFlip() {
     if (!this.flipValue || !this.hasMenuTarget) return
 

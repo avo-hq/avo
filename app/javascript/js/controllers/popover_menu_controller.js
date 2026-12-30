@@ -78,12 +78,8 @@ export default class extends Controller {
     })
   }
 
-  // Narrows the rendered items to those whose text matches the query. Items are
-  // queried at call time (not cached) so lazily loaded content — e.g. a
-  // turbo-frame inside the list — is filterable as soon as it arrives, which
-  // may be after the user started typing, so its load filters again. An item
-  // carrying data-filter-text matches on that instead of its full text, so
-  // decorations (timestamps, tags) don't count as matches.
+  // Items are queried at call time, not cached, so lazy content (a turbo-frame) can be filtered, and its load filters
+  // again if typing began first. If set, data-filter-text is matched instead of the text, so decorations don't count.
   filter(event) {
     const query = fold(this.searchInputTarget.value)
     const items = [...this.element.querySelectorAll('.dropdown-menu__list a, .dropdown-menu__list button')]
@@ -135,10 +131,8 @@ export default class extends Controller {
         break
       }
       case 'Escape':
-        // Close on Escape ourselves. Native popover light-dismiss is unreliable
-        // here because other document-level keydown handlers (e.g. the index-row
-        // navigator) can consume Escape first. stopPropagation keeps them from
-        // also reacting; hidePopover restores focus to the trigger.
+        // Close on Escape ourselves: other document keydown handlers (e.g. the index-row navigator) can take it
+        // first, so light-dismiss is unreliable. stopPropagation keeps them out; hidePopover refocuses the trigger.
         event.preventDefault()
         event.stopPropagation()
         // With a non-empty search query the first Escape only clears it; the next closes.

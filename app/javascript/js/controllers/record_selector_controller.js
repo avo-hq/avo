@@ -7,9 +7,8 @@ import range from 'lodash/range'
 export default class extends Controller {
   lastCheckedIndex = null
 
-  // Every lookup in here is scoped to this controller's element. A page can hold several tables (a
-  // show page renders one per has_many association) and each numbers its rows from zero, so a
-  // document-wide lookup by index always lands in the first table.
+  // Lookups are scoped to this element: a page can hold several tables (a show page renders one per has_many), each
+  // numbering its rows from zero, so a document-wide lookup by index always lands in the first table.
   get itemSelectorCells() {
     return this.element.querySelectorAll('.item-selector-cell')
   }
