@@ -34,9 +34,8 @@ export default class extends Controller {
     this.lockedScheme = this.appearance.schemeLocked ? this.appearance.scheme : null
     this.lockedAppearanceTheme = this.appearance.themeLocked ? this.appearance.theme : null
 
-    // The user's own picks come from the server (`picks`), because the
-    // classes on <html> already have the active theme's locks applied and
-    // would read back a forced value as the user's choice.
+    // The user's own picks come from the server (`picks`): the classes on <html> already carry the active theme's
+    // locks and would read a forced value back as the user's choice.
     const picks = this.appearance.picks || {}
     this.currentAppearanceThemeValue = this.readCurrentAppearanceTheme()
     this.currentSchemeValue = picks.scheme || this.readCurrentScheme()
@@ -191,10 +190,8 @@ export default class extends Controller {
     this.endAppearanceThemePreview()
   }
 
-  // Transitions are off while a preview is on screen (see .theme-previewing
-  // in color_scheme_switcher.css). They stay off until the last swap has been
-  // styled, or the swap itself would animate: reading offsetWidth forces that
-  // style pass before the class comes off.
+  // Transitions stay off while a preview is on screen (.theme-previewing in color_scheme_switcher.css) until the last
+  // swap is styled, or the swap would animate: reading offsetWidth forces that style pass before the class comes off.
   endAppearanceThemePreview() {
     const root = document.documentElement
     if (!root.classList.contains('theme-previewing')) return
@@ -472,10 +469,8 @@ export default class extends Controller {
     }
   }
 
-  // Picking the neutral default ("auto" scheme, "brand" neutral/accent) drops the
-  // sample five semitones, any other pick plays it as recorded. Only fires on an
-  // explicit user pick — not on hover previews, nor when the system flips the
-  // scheme under "auto".
+  // Picking the neutral default ("auto" scheme, "brand" neutral/accent) drops the sample five semitones, any other
+  // pick plays it as recorded. Only on an explicit pick: not on hover previews, nor when "auto" follows the system.
   playPickSound(isDefault) {
     if (document.documentElement.classList.contains('appearance-muted')) return
 
@@ -595,9 +590,8 @@ export default class extends Controller {
     this.themeLabelTarget.textContent = label
   }
 
-  // Same shape as setKeyBadges: the preference rides on <html> so CSS can drive
-  // the active state and it survives Turbo navigations, and it lives in
-  // localStorage because it's per-client rather than per-account.
+  // Same shape as setKeyBadges: the preference rides on <html> so CSS drives the active state and it survives Turbo
+  // navigations, and it lives in localStorage because it is per-client rather than per-account.
   setSound(event) {
     event.preventDefault()
     const { sound } = event.currentTarget.dataset

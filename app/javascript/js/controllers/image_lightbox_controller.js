@@ -60,9 +60,8 @@ export default class extends Controller {
     document.removeEventListener('keydown', this.handleKeydown)
   }
 
-  // A press that starts on the image and is released over the backdrop dispatches its click to
-  // their common ancestor, the dialog. Remember where the press started so only a click that
-  // both began and ended on the dialog's own area closes it.
+  // A press that starts on the image and ends over the backdrop clicks their common ancestor, the dialog. Track where
+  // it started, so only a click that began and ended on the dialog's own area closes it.
   trackPointerDown(event) {
     this.pointerDownOnDialog = event.target === this.dialogTarget
   }
