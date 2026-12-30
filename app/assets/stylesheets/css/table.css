@@ -49,8 +49,9 @@
   }
 }
 
-/* The separators between rows only; the first row's top border and the side borders frame the table. */
-.table-row + .table-row > td {
+/* The separators between rows only; the first row's top border and the side borders frame the table.
+   Not a sibling combinator: with one, moving a row (a drag to reorder) restyles every row of the table. */
+.table-row:not(:first-child) > td {
   border-top-color: var(--color-row-border, var(--color-tertiary));
 }
 
