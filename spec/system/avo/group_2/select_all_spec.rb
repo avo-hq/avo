@@ -308,6 +308,8 @@ RSpec.describe "SelectAll", type: :system do
       JS
       expect(page).to have_css("[data-item-select-all-target='itemCheckbox']:checked", count: rows)
       expect(page).to have_css("tr.selected-row", count: rows)
+      # Zero would mean the counter missed the getter, and 0 == 0 would pass.
+      expect(reads).to be_positive
 
       reads
     end

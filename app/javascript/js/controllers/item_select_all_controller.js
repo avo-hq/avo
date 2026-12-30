@@ -19,6 +19,10 @@ export default class extends Controller {
     selectedAllQuery: String,
   }
 
+  #settingItems = false
+
+  #handledSelection
+
   connect() {
     this.resourceName = this.element.dataset.resourceName
     // Read it before anything on the page can change the selection and overwrite it.
@@ -63,9 +67,9 @@ export default class extends Controller {
   elementAttributeValueChanged(element) {
     // A page-wide toggle writes the attribute once per row, and every record of the batch reads the final value.
     const value = element.dataset.selectedResources
-    if (value === this.handledSelection) return
-    this.handledSelection = value
-    queueMicrotask(() => { this.handledSelection = undefined })
+    if (value === this.#handledSelection) return
+    this.#handledSelection = value
+    queueMicrotask(() => { this.#handledSelection = undefined })
 
     // Check if anything is selected.
     const selectedResources = JSON.parse(value)
@@ -125,15 +129,15 @@ export default class extends Controller {
 
   // selectRow reads every row, so it runs once after the batch instead of once per row's input event.
   setItems(checkboxes, checked) {
-    this.settingItems = true
+    this.#settingItems = true
     const changed = checkboxes.filter((checkbox) => this.setItem(checkbox, checked)).length > 0
-    this.settingItems = false
+    this.#settingItems = false
 
     if (changed) this.selectRow()
   }
 
-  // click() makes the browser recompute styles once per row. Sending input and change runs the handlers a click
-  // would, minus the shift-range one, which a page-wide toggle has no use for.
+  // click() makes the browser recompute styles once per row. Input and change reach a click's handlers, minus the
+  // shift-range one; setItems runs selectRow once after the batch.
   setItem(checkbox, checked) {
     // click() leaves a disabled checkbox alone; setting checked would not.
     if (checkbox.disabled) return false
@@ -146,7 +150,7 @@ export default class extends Controller {
   }
 
   selectRow() {
-    if (this.settingItems) return
+    if (this.#settingItems) return
 
     let allSelected = true
     // eslint-disable-next-line no-return-assign
