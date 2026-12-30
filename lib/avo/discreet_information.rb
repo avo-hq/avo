@@ -64,8 +64,8 @@ class Avo::DiscreetInformation
     time_format = "%Y-%m-%d %H:%M:%S"
     timestamp = record[key].strftime(time_format)
 
-    # Older versions of rails don't have the relative_time_in_words helper
-    value = if defined?(relative_time_in_words)
+    # Older versions of rails don't have the relative_time_in_words helper, and Rails ships its text only in English
+    value = if defined?(relative_time_in_words) && I18n.exists?(:"datetime.relative.past")
       relative_time_in_words(record[key])
     else
       timestamp

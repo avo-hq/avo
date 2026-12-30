@@ -9,7 +9,7 @@ module Generators
         super
 
         # Don't output the version if requested so
-        unless args.include?(["--skip-avo-version"])
+        unless args.flatten.include?("--skip-avo-version")
           invoke "avo:version", *args
         end
       end

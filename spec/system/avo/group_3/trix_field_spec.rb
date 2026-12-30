@@ -138,6 +138,33 @@ RSpec.describe "TrixField", type: :system do
       expect(find_field_value_element("trix_content")).to have_text "report.pdf"
     end
 
+    it "uploads a file once after the field was detached and attached again" do
+      visit "/admin/resources/playgrounds/new"
+      expect(page).to have_css("trix-editor")
+
+      page.execute_script(<<~JS)
+        window.trixUploads = 0
+        const open = XMLHttpRequest.prototype.open
+        XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+          if (String(url).includes("/attachments")) window.trixUploads += 1
+          return open.call(this, method, url, ...rest)
+        }
+        const field = document.querySelector("trix-editor").closest("[data-controller~='trix-field']")
+        const parent = field.parentNode
+        const next = field.nextSibling
+        field.remove()
+        setTimeout(() => parent.insertBefore(field, next), 100)
+      JS
+      sleep 0.5
+
+      page.execute_script(<<~JS)
+        document.querySelector("trix-editor").editor.insertFile(new File(["%PDF-1.4"], "report.pdf", {type: "application/pdf"}))
+      JS
+      expect(page).to have_css("trix-editor figure[data-trix-attachment*='sgid']")
+
+      expect(page.evaluate_script("window.trixUploads")).to eq 1
+    end
+
     it "keeps a file inserted from the media library attached to the saved record" do
       blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("%PDF-1.4"), filename: "library.pdf", content_type: "application/pdf")
       playground = Playground.create!

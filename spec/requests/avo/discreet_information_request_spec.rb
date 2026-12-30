@@ -34,4 +34,18 @@ RSpec.describe "Discreet information", type: :request do
   ensure
     Avo::Resources::Project.discreet_information, Avo::Resources::Project.external_link = declared
   end
+
+  it "shows the plain time in a locale without relative times" do
+    login_as create(:user, roles: {admin: true})
+    project = create :project, created_at: Time.utc(2026, 5, 22, 10, 13, 34)
+    declared = Avo::Resources::Project.discreet_information
+    Avo::Resources::Project.discreet_information = :created_at
+
+    get "/admin/resources/projects/#{project.to_param}", params: {force_locale: "de"}
+
+    value = Nokogiri::HTML(response.body).at_css(".discreet-information__value").text.strip
+    expect(value).to eq project.created_at.strftime("%Y-%m-%d %H:%M:%S")
+  ensure
+    Avo::Resources::Project.discreet_information = declared
+  end
 end

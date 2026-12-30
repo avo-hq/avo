@@ -124,24 +124,24 @@ ua:
     global_search:
       direct_match: Пряме співпадіння
       empty_state:
-        no_results_for_query: We couldn't find anything matching "%{query}"
-        no_results_found: No results found
+        no_results_for_query: Ми не змогли знайти нічого, що відповідає "%{query}"
+        no_results_found: Результатів не знайдено
         start_typing: Почніть вводити текст для пошуку
         start_typing_with_resource_list: Ви можете шукати на %{resources}
         start_typing_with_resources: Ви можете шукати на %{resources} %{other_resources}
-        try_adjusting_search: Try adjusting your search terms or checking for typos
-      go_to: Go to
+        try_adjusting_search: Спробуйте змінити пошуковий запит або перевірте написання
+      go_to: Перейти до
       keyboard_hints:
         close: Закрити
         navigate: Навігація
-        press: Press
+        press: Натисніть
         select: Вибрати
       press_enter_to_search: Натисніть Enter для пошуку
       results:
-        count_of_total: "%{count} of %{total}"
+        count_of_total: "%{count} з %{total}"
       search_results: Результати пошуку
       searching_on: 'Пошук у:'
-      show_all_results_for: Show all results for
+      show_all_results_for: Показати всі результати для
     go_back: Назад
     grid_view: Плитка
     hide_content: Приховати вміст
@@ -167,7 +167,7 @@ ua:
     more_content: Більше вмісту
     more_records_available: Є більше доступних записів.
     nested:
-      add_new_item: Add new %{item}
+      add_new_item: Додати %{item}
     new: новий
     next_image: Наступне зображення
     next_page: Наступна сторінка
@@ -191,7 +191,7 @@ ua:
       reorder_record: Перепорядкувати запис
       to_bottom: Перемістити запис вниз
       to_top: Перемістити запис вгору
-    pages: Pages
+    pages: Сторінки
     per_page: На сторінці
     prev_page: Попередня сторінка
     preview_item: Попередній перегляд %{item}
@@ -214,7 +214,7 @@ ua:
     resources: Ресурси
     retry: Спробувати ще раз
     retry_item: Спробувати ще раз %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: Завантажити повторно %{item}
     run: Виконати
     save: Зберегти
     search:

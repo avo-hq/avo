@@ -216,7 +216,7 @@ ru:
     resources: Ресурсы
     retry: Повторить
     retry_item: Повторить %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: Загрузить заново %{item}
     run: Запустить
     save: Сохранить
     search:
@@ -250,6 +250,8 @@ ru:
     was_successfully_created: успешно создана
     was_successfully_updated: успешно обновлена
     x_items_more:
+      few: ещё %{count} элемента
+      many: ещё %{count} элементов
       one: ещё %{count} элемент
       other: "%{count} других элементов"
       zero: нет других элементов

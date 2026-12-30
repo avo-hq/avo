@@ -65,7 +65,7 @@
 
     <% if blob_url %>
       <%= a_link blob_url, style: :text, download: true do %>
-        Download
+        <%= t("avo.download") %>
       <% end %>
 
       <%= a_button style: :text,

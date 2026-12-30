@@ -106,6 +106,13 @@ module Avo
         @foreign_key = @target_resource = @lookup_lists = nil
       end
 
+      # The options can depend on the record, and nested forms hydrate one field with many records
+      def hydrate(...)
+        @lookup_lists = nil
+
+        super
+      end
+
       def default_placeholder
         I18n.t("avo.choose_an_option")
       end

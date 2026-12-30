@@ -11,12 +11,12 @@ module Avo
         return render_upload_unauthorized if upload_refused?(association_name)
         return render_upload_unauthorized unless authorized_to_upload(association_name)
 
-        blob = ActiveStorage::Blob.create_and_upload! io: params[:file].to_io, filename: params[:filename]
+        blob = ActiveStorage::Blob.create_and_upload! io: params.require(:file).to_io, filename: params[:filename]
         @record.send(association_name).attach blob
       elsif params[:key].present?
         return render_upload_unauthorized unless authorized_to_trix_upload?
 
-        blob = ActiveStorage::Blob.create_and_upload! io: params[:file].to_io, filename: params[:filename]
+        blob = ActiveStorage::Blob.create_and_upload! io: params.require(:file).to_io, filename: params[:filename]
       else
         raise ActionController::BadRequest.new("Could not find the attachment association for #{params[:attachment_key]} (check the `attachment_key` for this Trix field)")
       end

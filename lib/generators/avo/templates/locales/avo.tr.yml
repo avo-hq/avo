@@ -212,7 +212,7 @@ tr:
     resources: Kaynaklar
     retry: Yeniden dene
     retry_item: "%{item}'ı yeniden dene"
-    reupload_file: Reupload %{item}
+    reupload_file: "%{item} öğesini yeniden yükle"
     run: Başlat
     save: Kaydet
     search:

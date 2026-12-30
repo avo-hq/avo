@@ -55,7 +55,7 @@
           <% end %>
 
           <% if Avo::MediaLibrary.configuration.visible? %>
-            <%= render Avo::Sidebar::LinkComponent.new label: 'Media Library', path: helpers.avo.media_library_index_path, active: :exclusive, icon: "tabler/outline/photo-star" %>
+            <%= render Avo::Sidebar::LinkComponent.new label: t("avo.media_library.title"), path: helpers.avo.media_library_index_path, active: :exclusive, icon: "tabler/outline/photo-star" %>
           <% end %>
         <% end %>
 

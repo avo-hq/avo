@@ -5,6 +5,7 @@ import Bold from '@tiptap/extension-bold'
 import BulletList from '@tiptap/extension-bullet-list'
 import Document from '@tiptap/extension-document'
 import HardBreak from '@tiptap/extension-hard-break'
+import History from '@tiptap/extension-history'
 import Italic from '@tiptap/extension-italic'
 import Link from '@tiptap/extension-link'
 import ListItem from '@tiptap/extension-list-item'
@@ -31,6 +32,7 @@ export default class extends Controller {
         BulletList,
         Document,
         HardBreak,
+        History,
         Italic,
         Link.configure({
           openOnClick: false,
@@ -48,7 +50,7 @@ export default class extends Controller {
       type: 'HTML',
       content: this.inputTarget.value,
       onUpdate: this.onUpdate,
-      onSelectionUpdate: this.onSelectionUpdate,
+      onTransaction: this.updateToolbar,
     })
 
     // A value saved as an empty paragraph reads as empty too, so clearing the editor again isn't an unsaved change.
@@ -78,7 +80,10 @@ export default class extends Controller {
     this.inputTarget.value = this.editor.isEmpty ? '' : this.editor.getHTML()
   }
 
-  onSelectionUpdate = () => {
+  updateToolbar = ({ transaction }) => {
+    // Undo and redo can change formatting without moving the selection.
+    if (!transaction.docChanged && !transaction.selectionSet && !transaction.storedMarksSet) return
+
     Object.keys(this.buttons).forEach(action => {
       const isActive = this.editor.isActive(action)
       this.buttons[action].classList.toggle("tiptap__button--selected", isActive)

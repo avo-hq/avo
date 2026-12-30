@@ -210,7 +210,7 @@ de:
     resources: Ressourcen
     retry: Erneut versuchen
     retry_item: Erneut versuchen %{item}
-    reupload_file: Reupload %{item}
+    reupload_file: "%{item} erneut hochladen"
     run: Ausführen
     save: Speichern
     search:

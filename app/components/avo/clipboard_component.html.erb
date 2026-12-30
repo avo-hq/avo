@@ -9,6 +9,7 @@
   <div class="text-xs xl:text-sm">
     <%= content_tag :button,
       type: "button",
+      aria: {label: I18n.t("avo.copy")},
       data: {
         action: "clipboard#copy",
         clipboard_target: "button",

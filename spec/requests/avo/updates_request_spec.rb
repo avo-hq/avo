@@ -23,6 +23,12 @@ RSpec.describe "Status page updates", type: :request do
     expect(response.body).not_to include("No release notes to show")
   end
 
+  it "shows the first page when page is not a number" do
+    get "/admin/updates", params: {page: ["2"]}
+
+    expect(response).to have_http_status(:ok)
+  end
+
   {
     "times out" => ->(_) { raise Net::ReadTimeout },
     "returns an error" => {status: 503},
