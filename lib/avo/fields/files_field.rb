@@ -58,7 +58,7 @@ module Avo
       end
 
       def fill_field(record, key, value, params)
-        return record unless record.methods.include? key.to_sym
+        return record unless has_attribute?(record, key)
 
         # `attach` without its immediate save on a persisted record, so the files are saved with the record and a form
         # that fails saves none. One assignment avoids an index_active_storage_attachments_uniqueness violation.

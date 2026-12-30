@@ -354,8 +354,10 @@ module Avo
         ).handle
       end
 
+      # The class answers without building the record's full method list; `methods` still decides singleton and
+      # delegated methods. Not `respond_to?`: it leaves out protected methods and the columns a `select` skipped.
       def has_attribute?(record, attribute)
-        record.methods.include? attribute.to_sym
+        record.class.method_defined?(attribute) || record.methods.include?(attribute.to_sym)
       end
 
       # Try to see if the field has a different database ID than it's name
