@@ -34,6 +34,7 @@
           size: :sm,
           class: is_active_view ? "z-20" : "bg-gray-100 border-gray-300",
           title: t('avo.switch_to_view', view_type: type),
+          aria: {label: t('avo.switch_to_view', view_type: type)},
           data: {
             tippy: 'tooltip',
             'turbo-frame': turbo_frame,

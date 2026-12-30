@@ -4,6 +4,7 @@
     data: do %>
     <%= content_tag 'trix-editor',
       class: 'trix-content',
+      aria: {label: @field.name},
       data: {
         "trix-field-target": "editor",
         **@field.get_html(:data, view: view, element: :input)

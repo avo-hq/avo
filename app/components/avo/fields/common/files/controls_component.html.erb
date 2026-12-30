@@ -6,6 +6,7 @@
       download: true,
       class: 'text-center',
       title: t('avo.download_file'),
+      aria: {label: t('avo.download_file')},
       data: { tippy: :tooltip },
       compact: true,
       size: :xs %>
@@ -20,6 +21,7 @@
       size: :xs,
       class: 'text-center',
       title: t('avo.delete_file', item: @file.filename),
+      aria: {label: t('avo.delete_file', item: @file.filename)},
       data: {
         turbo_method: :delete,
         turbo_confirm: t('avo.are_you_sure'),

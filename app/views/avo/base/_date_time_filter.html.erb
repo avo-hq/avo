@@ -20,6 +20,7 @@
         id: :reset,
         type: :button,
         title: t("avo.reset").capitalize,
+        aria: {label: t("avo.reset").capitalize},
         data: {
           action: "click->date-time-filter#clear",
           tippy: :tooltip
