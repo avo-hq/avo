@@ -289,6 +289,33 @@ RSpec.describe "SelectAll", type: :system do
       expect(style_recalculations_for_select_all(8)).to be <= style_recalculations_for_select_all(2) + 1
     end
 
+    # Each read of the row checkboxes walks the whole table, so reading them once per row made a click cost rows^2.
+    def row_reads_for_select_all(rows)
+      visit "/admin/resources/fish?per_page=#{rows}&view_type=table"
+      expect(page).to have_css("[data-item-select-all-target='itemCheckbox']", count: rows)
+
+      reads = page.evaluate_async_script(<<~JS)
+        const done = arguments[0]
+        const element = document.querySelector("[data-controller~='item-select-all']")
+        const controller = window.Stimulus.getControllerForElementAndIdentifier(element, "item-select-all")
+        let owner = controller
+        while (!Object.getOwnPropertyDescriptor(owner, "itemCheckboxTargets")) owner = Object.getPrototypeOf(owner)
+        const { get } = Object.getOwnPropertyDescriptor(owner, "itemCheckboxTargets")
+        let reads = 0
+        Object.defineProperty(controller, "itemCheckboxTargets", { get() { reads += 1; return get.call(this) } })
+        document.querySelector("[data-item-select-all-target='checkbox']").click()
+        requestAnimationFrame(() => setTimeout(() => done(reads), 0))
+      JS
+      expect(page).to have_css("[data-item-select-all-target='itemCheckbox']:checked", count: rows)
+      expect(page).to have_css("tr.selected-row", count: rows)
+
+      reads
+    end
+
+    it "reads the rows as often on a longer page" do
+      expect(row_reads_for_select_all(8)).to eq row_reads_for_select_all(2)
+    end
+
     it "leaves a disabled row checkbox unselected" do
       visit "/admin/resources/fish?per_page=8&view_type=table"
       checkboxes = all("[data-item-select-all-target='itemCheckbox']", count: 8)
