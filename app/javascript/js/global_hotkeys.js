@@ -34,14 +34,12 @@ const visit = (path) => {
   }
 }
 
-// The content-focus point is the entry into each screen's main content: the
-// index table, the grid wrapper, or a show/edit panel body. Focusing it lets the
-// user immediately Tab into the content (and Shift+Tab back to the page controls).
+// The entry into each screen's main content (index table, grid wrapper, or show/edit panel body). Focusing it lets
+// the user Tab straight into the content (and Shift+Tab back to the page controls).
 const CONTENT_FOCUS_SELECTOR = '[data-content-focus]'
 
-// Tabbed show/edit views render every panel with data-content-focus, but inactive
-// tab panels stay in the DOM with a hidden class. Skip those so the focus hotkey lands on
-// the content the user is actually viewing.
+// Tabbed show/edit views render every panel with data-content-focus, and inactive panels stay in the DOM with a
+// hidden class: skip those so the focus hotkey lands on the content the user is actually viewing.
 const isVisibleContentFocus = (element) => {
   if (!element) return false
   if (element.closest('[hidden], .hidden')) return false
@@ -59,9 +57,8 @@ const findContentFocus = () => {
   return Array.from(document.querySelectorAll(CONTENT_FOCUS_SELECTOR)).find(isVisibleContentFocus) ?? null
 }
 
-// Find any mounted appearance Stimulus controller and call `method` on it.
-// Multiple appearance switchers can be on the page (inline + dropdown fallback);
-// either works since they share state via DOM classes + cookies/database.
+// Several appearance switchers can be mounted (inline + dropdown fallback); any of them works, since they share
+// state through DOM classes and cookies/database.
 function callAppearance(method) {
   const el = document.querySelector('[data-controller~="appearance"]')
   if (!el) return
@@ -174,10 +171,8 @@ const DIRECT_HOTKEYS = [
 function hotkeyFireHandler(event) {
   const el = event.currentTarget
 
-  // Stale element left behind after a Turbo body replacement (e.g. clicking a
-  // broken resource renders Rails' error page). @github/hotkey keeps its
-  // reference, so without this guard pressing "p" would .click() the detached
-  // sidebar link and navigate. Cancel so hotkeys are inert on non-Avo pages.
+  // A stale element left by a Turbo body replacement (e.g. Rails' error page for a broken resource) is still held by
+  // @github/hotkey, so "p" would .click() the detached sidebar link: cancel, so hotkeys are inert on non-Avo pages.
   if (!el.isConnected) {
     event.preventDefault()
     return

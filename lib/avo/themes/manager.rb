@@ -34,8 +34,7 @@ module Avo
         @themes[id] = klass
       end
 
-      # Every registered theme: built-ins in their shipped order, then local and
-      # gem themes sorted by title.
+      # Every registered theme: built-ins in their shipped order, then local and gem themes sorted by title.
       def all
         builtins = Avo::BuiltinThemes.all.select { |klass| @themes[klass.id] == klass }
         others = (@themes.values - builtins).sort_by { |klass| klass.title.downcase }

@@ -105,8 +105,6 @@ module Avo
         sleep(0.05)
         current_count = page.all(".tagify__dropdown__item").count
 
-        # Break when suggestions stop appearing
-        # Or attempts reach 0
         attempts -= 1
         break if (current_count == prev_count) || (attempts == 0)
         prev_count = current_count

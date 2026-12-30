@@ -56,8 +56,7 @@ module Avo
         # by its `model_class` or by the `kanban_view` DSL the board reads.
         KANBAN_BOARD_MODEL = "Kanban::Board" unless const_defined?(:KANBAN_BOARD_MODEL)
 
-        # `field :name` with no `as:` is a text field — Avo::Dsl::FieldParser
-        # does `args.fetch(:as, :text)`.
+        # `field :name` with no `as:` is a text field: Avo::Dsl::FieldParser does `args.fetch(:as, :text)`.
         DEFAULT_FIELD_TYPE = :text unless const_defined?(:DEFAULT_FIELD_TYPE)
 
         # Avo's own field classes live under this namespace, but so do custom
@@ -476,8 +475,7 @@ module Avo
               end
             end
 
-            # A class-valued `as:` is a custom field unless it points back into
-            # Avo's own namespace.
+            # A class-valued `as:` is a custom field unless it points back into Avo's own namespace.
             def custom_field_class?(as)
               return false unless as.is_a?(Prism::ConstantReadNode) || as.is_a?(Prism::ConstantPathNode)
 

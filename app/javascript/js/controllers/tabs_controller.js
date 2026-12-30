@@ -122,10 +122,8 @@ export default class extends Controller {
     this.element.style.height = `${this.element.offsetHeight}px`
     this.element.style.overflow = 'clip'
 
-    // turbo:frame-load covers success and Avo's /failed_to_load fallback for
-    // 500s (which loads into the frame like regular content). The next two
-    // cover responses missing the frame and network errors — without them a
-    // failed load would leave the group frozen at the held height.
+    // turbo:frame-load covers success and Avo's /failed_to_load 500 fallback, which loads like regular content. The
+    // next two cover a missing frame and network errors, which would leave the group frozen at the held height.
     const events = [
       'turbo:frame-load',
       'turbo:frame-missing',
