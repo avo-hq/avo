@@ -241,7 +241,6 @@ class Avo::Views::ResourceIndexComponent < Avo::ResourceComponent
     @resource.available_view_types.count > 1
   end
 
-  # Generate a unique component id for the current component. This is used to identify the component in the DOM.
   def dynamic_filters_component_id
     @dynamic_filters_component_id ||= "dynamic_filters_component_id_#{SecureRandom.hex(3)}"
   end

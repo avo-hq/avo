@@ -1,8 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
-// Minimum slot width (px) for a truncated tail item. Below this the visible
-// portion shrinks to just "…", which reads as a glitch — so we push the
-// item into the dropdown instead.
+// Minimum slot width (px) for a truncated tail item. Below it the visible part shrinks to just "...", which reads as
+// a glitch, so the item goes into the dropdown instead.
 const MIN_TRUNCATED_WIDTH = 32
 
 export default class extends Controller {
@@ -107,9 +106,8 @@ export default class extends Controller {
       this.items[i].style.display = 'none'
     }
 
-    // Mirror visibility into the popover so it only carries items the row hides.
-    // When the row itself is hidden via CSS (e.g. below `sm`), every item belongs
-    // in the popover regardless of overflow math.
+    // Mirror visibility into the popover so it only carries items the row hides. When CSS hides the row itself (e.g.
+    // below `sm`), every item belongs in the popover regardless of overflow math.
     const rowVisible = this.rowTarget.clientWidth > 0
     const popoverHiddenStart = rowVisible ? hiddenStart : 0
     this.popoverItems.forEach((item, i) => {
