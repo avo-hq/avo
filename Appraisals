@@ -2,8 +2,9 @@
   ["7.1", "8.0"].each do |rails_version|
     appraise "rails-#{rails_version}-ruby-#{ruby_version}" do
       gem "psych", "< 4"
-      gem "rails", "~> #{rails_version}"
-      gem "activestorage", "~> #{rails_version}"
+      # The trailing .0 holds the minor: "~> 8.0" admits 8.1, and Depfu takes it
+      gem "rails", "~> #{rails_version}.0"
+      gem "activestorage", "~> #{rails_version}.0"
       gem "acts-as-taggable-on"
       # ActiveSupport before 7.2.4, and every 8.0 release, passes `quirks_mode:` to JSON.generate, which json 3 rejects
       gem "json", "< 3"
