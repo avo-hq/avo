@@ -476,7 +476,6 @@ GEM
     memory_profiler (1.1.0)
     meta-tags (2.25.0)
       actionpack (>= 6.1.0)
-    method_source (1.1.0)
     mini_histogram (0.3.1)
     mini_magick (5.4.2)
       logger
@@ -822,10 +821,10 @@ GEM
     unicode-emoji (4.3.0)
     uri (1.1.4)
     useragent (0.16.11)
-    view_component (3.27.0)
-      activesupport (>= 5.2.0, < 8.2)
-      concurrent-ruby (~> 1)
-      method_source (~> 1.0)
+    view_component (4.25.0)
+      actionview (>= 7.1.0)
+      activesupport (>= 7.1.0)
+      prism (>= 1.0)
     virtus (2.0.0)
       axiom-types (~> 0.1)
       coercible (~> 1.0)
@@ -969,7 +968,7 @@ DEPENDENCIES
   standard
   test-prof
   tzinfo-data
-  view_component (= 3.27.0)
+  view_component (>= 4.9.0)
   web-console (>= 3.3.0)
   webmock
   zeitwerk
