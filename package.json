@@ -76,7 +76,7 @@
     "urijs": "^1.19.11"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
+    "@babel/core": "^7.29.21",
     "@babel/eslint-parser": "^7.29.9",
     "@babel/preset-env": "^7.29.7",
     "@prettier/plugin-ruby": "^2.1.0",
