@@ -22,11 +22,8 @@
       // ]
     }
   },
-  "plugins": [
-    "sort-imports-es6-autofix"
-  ],
   "rules": {
-    "sort-imports-es6-autofix/sort-imports-es6": [
+    "sort-imports": [
       2,
       {
         "ignoreCase": false,
@@ -39,7 +36,6 @@
         ]
       }
     ],
-    // "sort-imports": ["error"],
     "semi": [
       "error",
       "never"

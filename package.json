@@ -13,6 +13,7 @@
     "build:custom-js": "esbuild spec/dummy/app/javascript/*.js --bundle --sourcemap --minify --outdir=app/assets/builds/avo",
     "build:dependencies-css": "npx @tailwindcss/cli -i ./app/assets/stylesheets/dependencies.css -o ./app/assets/builds/avo/dependencies.css",
     "build:css": "yarn build:dependencies-css && npx @tailwindcss/cli -i ./app/assets/stylesheets/application.css -o ./app/assets/builds/avo/application.css",
+    "lint:js": "ESLINT_USE_FLAT_CONFIG=false eslint app/javascript",
     "export": "yarn export:tailwind-safelist",
     "export:tailwind-safelist": "node scripts/export-tailwind-safelist.js"
   },
@@ -55,7 +56,6 @@
     "esbuild": "^0.28.2",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-import-resolver-alias": "^1.1.2",
-    "eslint-plugin-sort-imports-es6-autofix": "^0.6.0",
     "file-saver": "^2.0.5",
     "flatpickr": "^4.6.13",
     "js-cookie": "^3.0.8",
