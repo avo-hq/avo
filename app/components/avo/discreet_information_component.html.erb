@@ -1,7 +1,7 @@
 <div class="flex gap-2 ml-2 mt-1 items-center">
   <% items.each do |item| %>
     <% tooltip = helpers.avo_tooltip_attributes(item.tooltip) %>
-    <%= content_tag element_tag(item), **element_attributes(item), class: element_classes(item), title: tooltip[:title], data: {**tooltip[:data], **data(item)} do %>
+    <%= content_tag element_tag(item), **element_attributes(item), class: element_classes(item), title: tooltip[:title], aria: {label: (strip_tags(item.tooltip.to_s).presence if item.url.present? && item.label.blank?)}, data: {**tooltip[:data], **data(item)} do %>
       <%= item.label if item.label.present? %> <%= helpers.svg item.icon, class: icon_classes(item) %>
     <% end %>
   <% end %>

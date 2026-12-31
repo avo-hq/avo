@@ -8,6 +8,7 @@
       class: input_classes('w-full mb-0'),
       multiple: true,
       id: "avo_filters_#{filter.id.parameterize.underscore}",
+      'aria-label': filter.name,
       'data-filter-class': filter.class.to_s,
       'data-multiple-select-filter-target': 'selector'
     %>
