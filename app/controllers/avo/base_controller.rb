@@ -263,14 +263,8 @@ module Avo
     end
 
     def search
-      # Do not remove this method, it is implemented on avo-advanced_search
-      # Just a placeholder to avoid:
-      # The search action could not be found for the :authorize_base_action
-      # callback on Avo::UsersController, but it is listed in the controller's
-      # :except option.
-      # Raising for missing callback actions is a new default in Rails 7.1, if you'd
-      # like to turn this off you can delete the option from the environment configurations
-      # or set `config.action_controller.raise_on_missing_callback_actions` to `false`.
+      # Do not remove: avo-advanced_search implements it. Rails 7.1+ raises when :authorize_base_action's :except names
+      # an action the controller lacks (`config.action_controller.raise_on_missing_callback_actions` turns that off).
     end
 
     private
@@ -343,9 +337,8 @@ module Avo
       rescue => exception
         log_error exception
 
-        # In case there's an error somewhere else than the record
-        # Example: When you save a license that should create a user for it and creating that user throws and error.
-        # Example: When you Try to delete a record and has a foreign key constraint.
+        # The error came from somewhere other than the record: saving a license whose callback creates a user that
+        # fails, or deleting a record a foreign key constraint still holds.
         @record.errors.add(:base, exception.message)
         @backtrace = exception.backtrace
       end
@@ -999,10 +992,8 @@ module Avo
       @query ||= base_index_query
     end
 
-    # Returns the starting ActiveRecord relation for an index-style query,
-    # association-aware based on request params. Used by both the regular
-    # index view and the summarizable distribution chart so the two paths
-    # share one source of truth.
+    # The starting relation for an index-style query, association-aware from the request params. The index view and
+    # the summarizable distribution chart both start here, so the two paths share one source of truth.
     def base_index_query
       if associated_summary?
         build_association_scope_from_params(resource: @resource, authorization: @resource.authorization(user: _current_user))
@@ -1011,8 +1002,7 @@ module Avo
       end
     end
 
-    # The parent resource and record the current record is reached through, from the `via_*` params.
-    # e.g. a comment created from a post's has_many panel, or a project edited from a user's page.
+    # The parent resource and record from the `via_*` params, e.g. a comment created from a post's has_many panel.
     # Memoized in `@via_resource` and `@via_record` so a custom controller can read them after calling `super`.
     def via_resource
       set_via_resource_and_record

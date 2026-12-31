@@ -600,8 +600,7 @@ export default class extends Controller {
     this.applySound(sound === 'off')
   }
 
-  // Shift+S (see global_hotkeys.js). The only way to reach the mute when the
-  // developer hides the button.
+  // Shift+S (see global_hotkeys.js). The only way to reach the mute when the developer hides the button.
   toggleSound() {
     this.applySound(!document.documentElement.classList.contains('appearance-muted'))
   }
