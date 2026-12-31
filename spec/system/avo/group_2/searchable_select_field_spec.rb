@@ -71,6 +71,22 @@ RSpec.describe "Searchable select field", type: :system do
     expect(volunteer.reload.department).to eq "legal"
   end
 
+  it "empties the select when the pick is removed right after the box is built" do
+    volunteer_fields { field :department, as: :select, searchable: true, include_blank: "None", options: {Legal: "legal", HR: "hr"} }
+    visit "/admin/resources/volunteers/#{volunteer.to_param}/edit"
+    expect(box("department")).to have_css(".tagify__tag", text: "Legal")
+
+    # A new option rebuilds the box
+    page.execute_script <<~JS
+      const box = document.querySelector("[data-field-id='department'] [data-controller='searchable-select']")
+      box.querySelector("select").add(new Option("Finance", "finance"))
+      setTimeout(() => box.querySelector(".tagify__tag__removeBtn").click())
+    JS
+
+    expect(box("department")).to have_no_css(".tagify__tag")
+    expect(box("department")).to have_select(visible: :all, selected: "None")
+  end
+
   it "changes nothing when text is typed and left without picking" do
     volunteer_fields do
       field :name, as: :text
