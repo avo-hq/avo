@@ -54,9 +54,8 @@ function urlKey(url) {
   return `${pathname}${search}`
 }
 
-// A persisted selection has to survive the sidebar link, which carries none of the query params the sort and
-// filter links do, so only the page tells its keys apart. The server picks the page (a remembered one when the
-// URL has none), so it is the rendered page, not the URL's, that goes into the key.
+// A persisted selection must survive the sidebar link, which drops the sort and filter params, so only the page tells
+// keys apart. The server picks the page (a remembered one if the URL has none), so the rendered page goes in the key.
 function selectionKey(resourceName, url, page) {
   if (selectionPersisted()) {
     const { pathname } = new URL(url, window.location.href)

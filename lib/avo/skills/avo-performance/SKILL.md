@@ -43,6 +43,8 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+The Index table preloads its own cells for the records on the page: a `tags` field's association since avo 4.5.27, and a `file` or `files` field's attachments since avo 4.5.28. So a remaining N+1 on a table is something Avo cannot see - a computed field, `self.avatar`, `row_options`, a custom component - or another view type, the grid view above all. Name those in the options anyway; a name Avo already preloads is skipped, not loaded twice.
+
 To *see* where time goes, optionally turn on ViewComponent instrumentation (step 6) — but only in development, it's a perf cost itself.
 
 ### 2. Understand which cache store Avo is using

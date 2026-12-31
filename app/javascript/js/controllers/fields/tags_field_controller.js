@@ -45,9 +45,8 @@ export default class extends Controller {
         enabled: 0,
         searchKeys: [this.labelAttributeValue],
         closeOnSelect: this.closeOnSelectValue,
-        // Default is <body>; mount the suggestions dropdown into a top-layer
-        // modal when the field is inside one, otherwise it paints underneath
-        // (see helpers/tagify_top_layer).
+        // Tagify mounts suggestions in <body>, which paints under a top-layer modal: mount them in the modal when the
+        // field is inside one (see helpers/tagify_top_layer).
         appendTarget: () => tagifyAppendTarget(this.element),
       },
     }
@@ -133,7 +132,9 @@ export default class extends Controller {
             .loading(false)
             .dropdown.show(query) // render the suggestions dropdown.
         })
-        .catch(() => that.tagify.dropdown.hide())
+        .catch(() => {
+          if (search === that.searchCount) that.tagify.loading(false).dropdown.hide()
+        })
     }
 
     if (this.fetchValuesFromValue) {

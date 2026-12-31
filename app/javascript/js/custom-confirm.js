@@ -41,6 +41,10 @@ async function showDependents(dialog, form) {
   target.hidden = !message
 }
 
+function closeOnBackdropClick(event) {
+  if (event.target.nodeName === 'DIALOG') event.target.close()
+}
+
 Turbo.config.forms.confirm = (message, form) => {
   const dialog = document.getElementById('turbo-confirm')
   dialog.querySelector('p').textContent = message
@@ -49,11 +53,8 @@ Turbo.config.forms.confirm = (message, form) => {
   dialog.showModal()
   showDependents(dialog, form)
 
-  dialog.addEventListener('click', (event) => {
-    if (event.target.nodeName === 'DIALOG') {
-      dialog.close()
-    }
-  })
+  // The dialog outlives each confirmation; adding the same function again is a no-op.
+  dialog.addEventListener('click', closeOnBackdropClick)
 
   return new Promise((resolve) => {
     dialog.addEventListener('close', () => {

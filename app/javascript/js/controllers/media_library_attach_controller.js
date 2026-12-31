@@ -83,10 +83,8 @@ export default class extends Controller {
     this.fileInput = document.createElement('input')
     this.fileInput.type = 'file'
     this.fileInput.multiple = true
-    // Match the drop zone's <label for>, then drop the input into the
-    // component's native-input slot. The component CSS makes it fill the zone
-    // (absolute inset-0, opacity-0) so it's clickable and keyboard-focusable,
-    // and the existing :focus-visible ring lifts onto the drop zone.
+    // Match the drop zone's <label for> and put the input in the native-input slot. Its CSS (absolute inset-0,
+    // opacity-0) fills the zone so it is clickable and focusable, and :focus-visible lifts the ring onto the drop zone.
     this.fileInput.id = 'media-library-file-upload'
     // The page refresh after an upload morphs the page, and the server's markup has no input here.
     this.fileInput.dataset.turboPermanent = ''

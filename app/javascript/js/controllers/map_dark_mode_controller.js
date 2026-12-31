@@ -61,17 +61,15 @@ export default class extends Controller {
     const map = this.mapkickInstance?.map
     if (!map) return
 
-    // `getStyle()` throws while a style is still loading, and a theme toggle
-    // lands in that window often enough to matter. Wait the load out instead of
-    // dropping the change — nothing else would come along to re-trigger it.
+    // `getStyle()` throws while a style is still loading, and a theme toggle lands there often enough to matter. Wait
+    // the load out instead of dropping the change: nothing else would come along to re-trigger it.
     if (!map.isStyleLoaded()) {
       map.once('idle', () => this.updateMapStyle())
       return
     }
 
-    // A light and a dark style can be indistinguishable once loaded — OpenFreeMap's
-    // pair shares a sprite URL and ships no name — so track what we applied rather
-    // than sniffing it back off the map.
+    // A light and a dark style can be indistinguishable once loaded (OpenFreeMap's pair shares a sprite URL and ships
+    // no name), so track what we applied rather than sniffing it back off the map.
     const targetStyle = this.isDark ? this.stylesValue.dark : this.stylesValue.light
     if (targetStyle === this.appliedStyle) return
 
@@ -79,9 +77,8 @@ export default class extends Controller {
     const snapshot = this.captureMapkickState(map)
 
     this.appliedStyle = targetStyle
-    // `diff: false` forces a full style reload. The default diffing path drops
-    // Mapkick's sources and layers without ever firing `style.load`, so the
-    // markers would vanish with nothing to restore them.
+    // `diff: false` forces a full style reload. The default diffing path drops Mapkick's sources and layers without
+    // ever firing `style.load`, so the markers would vanish with nothing to restore them.
     map.setStyle(targetStyle, { diff: false })
 
     // Restore sources, layers, and marker images after the new style loads

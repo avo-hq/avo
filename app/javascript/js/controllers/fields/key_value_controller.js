@@ -1,5 +1,4 @@
 /* eslint-disable max-len */
-import DOMPurify from 'dompurify'
 import { Controller } from '@hotwired/stimulus'
 import { castBoolean } from '../../helpers/cast_boolean'
 import Sortable from 'sortablejs'
@@ -82,8 +81,7 @@ export default class extends Controller {
       return
     }
 
-    // Keep the (now stale) row on screen just long enough to animate it out,
-    // then rebuild the list to re-sync indices.
+    // Keep the (now stale) row on screen just long enough to animate it out, then rebuild the list to re-sync indices.
     row.classList.add('key-value__row--leaving')
     row.addEventListener('animationend', () => this.updateKeyValueComponent(), { once: true })
   }
@@ -332,7 +330,7 @@ export default class extends Controller {
     let index = 0
     this.fieldValue.forEach((row) => {
       const [key, value] = row
-      result += this.interpolatedRow(DOMPurify.sanitize(key), DOMPurify.sanitize(value), index)
+      result += this.interpolatedRow(key, value, index)
       index++
     })
     this.rowsTarget.innerHTML = result

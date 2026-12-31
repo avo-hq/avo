@@ -397,8 +397,7 @@ module Avo
       ASSOCIATIONS_DEFAULTS.deep_merge(@associations)
     end
 
-    # Backward-compatible flat accessor — the canonical home is now
-    # `config.associations[:lookup_list_limit]`.
+    # Backward-compatible flat accessor: the canonical home is now `config.associations[:lookup_list_limit]`.
     def associations_lookup_list_limit
       associations[:lookup_list_limit]
     end
@@ -470,10 +469,8 @@ module Avo
       ).handle
     end
 
-    # When not in production we'll just use the FileStore which is good enough.
-    # When running in production we'll use Rails.cache if it's not ActiveSupport::Cache::MemoryStore or ActiveSupport::Cache::NullStore.
-    # If it's one of rejected cache stores, we'll use the FileStore.
-    # We decided against the MemoryStore in production because it will not be shared between multiple processes (when using Puma).
+    # FileStore, except in production, where Rails.cache is used unless it is a MemoryStore or NullStore. A MemoryStore
+    # is not shared between multiple processes (when using Puma).
     def computed_cache_store
       file_store_instance = ActiveSupport::Cache.lookup_store(:file_store, Rails.root.join("tmp", "cache"))
 
@@ -597,8 +594,7 @@ module Avo
       config.merge(default_width: width || SIDEBAR_WIDTH_DEFAULT)
     end
 
-    # Backward-compatible flat accessor — the canonical home is now
-    # `config.sidebar[:toggle_visible]`.
+    # Backward-compatible flat accessor: the canonical home is now `config.sidebar[:toggle_visible]`.
     def sidebar_toggle_visible
       sidebar[:toggle_visible]
     end

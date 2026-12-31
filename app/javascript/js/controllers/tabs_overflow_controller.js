@@ -43,8 +43,7 @@ export default class extends Controller {
   }
 
   update() {
-    // Prefer the group-stored position so sibling rows stay in sync; fall
-    // back to this row's own last known position.
+    // Prefer the group-stored position so sibling rows stay in sync; fall back to this row's own last known position.
     const scrollLeft = Number(this.groupElement?.dataset.tabsScrollLeft ?? this.lastScrollLeft ?? 0)
 
     // Drop the modifier so we can measure the natural (wrapping) layout.

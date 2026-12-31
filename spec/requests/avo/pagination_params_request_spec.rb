@@ -24,6 +24,15 @@ RSpec.describe "Index pagination params", type: :request do
     expect(response.body).to include("1-#{per_page}")
   end
 
+  it "ignores a search text and a sort column that are not strings" do
+    [{q: ["a"]}, {sort_by: ["first_name"]}].each do |params|
+      get "/admin/resources/users", params: params
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("1-#{per_page}")
+    end
+  end
+
   it "ignores a per_page cookie that is not a number" do
     cookies[:per_page] = "abc"
 

@@ -351,7 +351,7 @@ Apply, per chapter
 ⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
 - `explicit_authorization` now defaults to true, so a missing policy class or association rule is now DENIED. `false` brings those back but not a missing resource method or file rule, which a Pundit policy refuses either way. Audit policies and define the missing methods.
 - Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
-- `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`, guarded with `defined?(search_type)`: only avo-advanced_search and avo-kanban inject it.
+- `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`, guarded with `defined?(search_type)`: only avo-advanced_search, avo-dynamic_filters and avo-kanban inject it.
 - Dynamic filters `always_expanded` now defaults to true.
 
 Output

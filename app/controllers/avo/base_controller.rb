@@ -47,7 +47,7 @@ module Avo
         set_query
         build_index_query
         apply_pagination
-        preload_table_tags
+        preload_table_associations
 
         # Create resources for each record
         # Duplicate the @resource before hydration to avoid @resource keeping last record.
@@ -263,14 +263,8 @@ module Avo
     end
 
     def search
-      # Do not remove this method, it is implemented on avo-advanced_search
-      # Just a placeholder to avoid:
-      # The search action could not be found for the :authorize_base_action
-      # callback on Avo::UsersController, but it is listed in the controller's
-      # :except option.
-      # Raising for missing callback actions is a new default in Rails 7.1, if you'd
-      # like to turn this off you can delete the option from the environment configurations
-      # or set `config.action_controller.raise_on_missing_callback_actions` to `false`.
+      # Do not remove: avo-advanced_search implements it. Rails 7.1+ raises when :authorize_base_action's :except names
+      # an action the controller lacks (`config.action_controller.raise_on_missing_callback_actions` turns that off).
     end
 
     private
@@ -343,9 +337,8 @@ module Avo
       rescue => exception
         log_error exception
 
-        # In case there's an error somewhere else than the record
-        # Example: When you save a license that should create a user for it and creating that user throws and error.
-        # Example: When you Try to delete a record and has a foreign key constraint.
+        # The error came from somewhere other than the record: saving a license whose callback creates a user that
+        # fails, or deleting a record a foreign key constraint still holds.
         @record.errors.add(:base, exception.message)
         @backtrace = exception.backtrace
       end
@@ -876,12 +869,13 @@ module Avo
       @query
     end
 
-    # A tags field reads an association, so each table row would query its own tags. `preload`, as taggings are
-    # polymorphic and `includes` could turn into a JOIN. Computed fields and array columns have nothing to preload.
-    def preload_table_tags
+    # Tags, file and files fields read an association, so each table row would query its own. `preload`, as taggings
+    # and attachments are polymorphic and `includes` could become a JOIN. Computed fields and array columns have none.
+    def preload_table_associations
       return unless @resource.view_type.table? && @query.respond_to?(:preload)
 
-      associations = @resource.only_fields(only_root: true).filter_map do |field|
+      fields = @resource.only_fields(only_root: true)
+      associations = fields.filter_map do |field|
         next unless field.is_a?(Avo::Fields::TagsField) && !field.computed && field.visible_in_view?(view: @resource.view)
 
         reflection = @resource.model_class.reflect_on_association(field.attribute_id)
@@ -894,7 +888,19 @@ module Avo
         field.attribute_id.to_sym
       end
 
-      associations -= Array.wrap(@resource.includes)
+      # A file cell reads its attachment and blob, a files cell only counts its attachments.
+      associations += fields.filter_map do |field|
+        next unless field.is_a?(Avo::Fields::FileField) || field.is_a?(Avo::Fields::FilesField)
+        next if field.computed || !field.visible_in_view?(view: @resource.view)
+
+        attachment = @resource.model_class.reflect_on_attachment(field.attribute_id)
+        next if attachment.nil? || Array.wrap(@resource.attachments).map(&:to_sym).include?(attachment.name)
+
+        (attachment.macro == :has_one_attached) ? {"#{attachment.name}_attachment": :blob} : :"#{attachment.name}_attachments"
+      end
+
+      included = Array.wrap(@resource.includes).flatten.flat_map { |entry| entry.is_a?(Hash) ? entry.keys : entry }.map(&:to_sym)
+      associations.reject! { |association| included.include?(association.is_a?(Hash) ? association.keys.first : association) }
       return if associations.empty?
 
       # The page only: @query is also the select-all query actions run on. Countless pagination returns an Array.
@@ -911,7 +917,7 @@ module Avo
       # Ordering needs a model query. A plain array can't take it, and an HTTP loader sorts on the remote API.
       return unless @query.respond_to?(:unscope)
 
-      sort_by = @index_params[:sort_by].to_sym
+      sort_by = @index_params[:sort_by].to_s.to_sym
       if sort_by != :created_at
         @query = @query.unscope(:order)
       end
@@ -986,10 +992,8 @@ module Avo
       @query ||= base_index_query
     end
 
-    # Returns the starting ActiveRecord relation for an index-style query,
-    # association-aware based on request params. Used by both the regular
-    # index view and the summarizable distribution chart so the two paths
-    # share one source of truth.
+    # The starting relation for an index-style query, association-aware from the request params. The index view and
+    # the summarizable distribution chart both start here, so the two paths share one source of truth.
     def base_index_query
       if associated_summary?
         build_association_scope_from_params(resource: @resource, authorization: @resource.authorization(user: _current_user))
@@ -998,8 +1002,7 @@ module Avo
       end
     end
 
-    # The parent resource and record the current record is reached through, from the `via_*` params.
-    # e.g. a comment created from a post's has_many panel, or a project edited from a user's page.
+    # The parent resource and record from the `via_*` params, e.g. a comment created from a post's has_many panel.
     # Memoized in `@via_resource` and `@via_record` so a custom controller can read them after calling `super`.
     def via_resource
       set_via_resource_and_record
@@ -1177,10 +1180,10 @@ module Avo
     end
 
     def apply_search
-      return if @resource.class.search_query.nil? || params[:q].nil?
+      return if @resource.class.search_query.nil? || !params[:q].is_a?(String)
 
       # Search procs often run LIKE on several columns, so a very long text costs seconds on a big table.
-      params[:q] = params[:q].first(SEARCH_TEXT_MAX_LENGTH) if params[:q].is_a?(String)
+      params[:q] = params[:q].first(SEARCH_TEXT_MAX_LENGTH)
 
       @query = Avo::ExecutionContext.new(
         target: @resource.class.search_query,

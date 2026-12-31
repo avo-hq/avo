@@ -78,6 +78,8 @@ gem "hashid-rails", "~> 1.4", ">= 1.4.1"
 gem "money-rails", "~> 1.12"
 gem "csv"
 gem "view_component", ">= 4.9.0"
+# pagy 43.9 needs Ruby 3.4 and Depfu locks it for Ruby 3.3 anyway. Appraisals lifts the cap for Ruby 3.4.
+gem "pagy", "< 43.9"
 
 # =============================================================================
 # AWS & CLOUD SERVICES
@@ -162,7 +164,8 @@ group :test do
   gem "spring-commands-rspec"
 
   # Coverage reporting
-  gem "simplecov", require: false
+  # simplecov 1.4 needs Ruby 3.4 and Depfu locks it for Ruby 3.3 anyway
+  gem "simplecov", "< 1.4", require: false
   gem "simplecov-cobertura"
   gem "simplecov-lcov"
 
