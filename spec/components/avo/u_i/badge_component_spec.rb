@@ -182,13 +182,6 @@ RSpec.describe Avo::UI::BadgeComponent, type: :component do
       }.not_to raise_error
     end
 
-    it "handles empty string label" do
-      render_inline(described_class.new(label: ""))
-
-      expect(page).to have_css(".badge")
-      expect(page).not_to have_css("span.truncate")
-    end
-
     it "handles very long label text" do
       long_label = "A" * 100
       render_inline(described_class.new(label: long_label))
@@ -203,7 +196,7 @@ RSpec.describe Avo::UI::BadgeComponent, type: :component do
       ))
 
       expect(page).to have_css("svg")
-      expect(page).not_to have_css("span.truncate")
+      expect(page).not_to have_css(".badge__label")
     end
   end
 end

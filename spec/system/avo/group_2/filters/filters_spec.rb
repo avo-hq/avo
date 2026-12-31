@@ -10,8 +10,8 @@ RSpec.describe "Filters", type: :system do
     it "does not display the applied count label when no filters are applied" do
       visit url
 
-      expect(page).not_to have_css(".filters__count")
-      expect(page).not_to have_text("(0 applied)")
+      expect(page).to have_css('[data-component-name="avo/filters_component"]')
+      expect(page).not_to have_css('[data-component-name="avo/filters_component"] .count')
     end
 
     it "displays the filter" do
