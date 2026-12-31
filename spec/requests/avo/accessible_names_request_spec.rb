@@ -35,6 +35,17 @@ RSpec.describe "Accessible names", :aggregate_failures, type: :request do
     expect(edit.at_css("[data-button='add-row']")["aria-label"]).to eq "New item"
   end
 
+  it "names the copy button and the reset buttons of time and datetime fields" do
+    users = page_at("/admin/resources/users")
+    expect(users.css("[data-clipboard-target='button']").map { |button| button["aria-label"] }).to eq [I18n.t("avo.copy")]
+
+    project = page_at("/admin/resources/projects/new")
+    expect(project.at_css("[data-controller='date-field'] button#reset")["aria-label"]).to eq "Reset"
+
+    course = page_at("/admin/resources/courses/new")
+    expect(course.at_css("[data-controller='date-field'] button#reset")["aria-label"]).to eq "Reset"
+  end
+
   it "names the editor of a trix field" do
     page = page_at("/admin/resources/posts/new")
 
