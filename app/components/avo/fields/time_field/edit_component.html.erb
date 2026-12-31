@@ -41,6 +41,7 @@
       id: :reset,
       type: :button,
       title: t("avo.reset").capitalize,
+      aria: {label: t("avo.reset").capitalize},
       disabled: disabled?,
       data: {
         action: "click->date-field#clear",
