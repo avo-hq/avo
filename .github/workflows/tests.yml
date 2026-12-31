@@ -120,11 +120,14 @@ jobs:
         rails:
           - '7.1'
           - '8.0'
-        # Only the matrix corners (oldest and newest) run; the cross-combos
-        # rarely surface version-specific failures the corners don't catch.
+          - '8.1'
+        # Only the oldest pair, and Rails 8.0 and 8.1 on the newest Ruby, run. The cross-combos rarely surface
+        # version-specific failures these don't catch.
         exclude:
           - ruby: '3.3'
             rails: '8.0'
+          - ruby: '3.3'
+            rails: '8.1'
           - ruby: '3.4'
             rails: '7.1'
     runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -194,6 +197,7 @@ jobs:
         rails:
           - '7.1'
           - '8.0'
+          - '8.1'
         spec_group:
           - name: group_1
             display: Group 1
@@ -204,12 +208,13 @@ jobs:
           - name: group_3
             display: Group 3
             rspec_paths: spec/system/avo/group_3
-        # Only the matrix corners (oldest and newest) run the full system suite;
-        # the cross-combos rarely surface version-specific failures the corners
-        # don't already catch. Halves this job class from 12 runs to 6.
+        # Only the oldest pair, and Rails 8.0 and 8.1 on the newest Ruby, run the system suite: 9 runs, not 18.
+        # The cross-combos rarely surface version-specific failures these don't catch.
         exclude:
           - ruby: '3.3'
             rails: '8.0'
+          - ruby: '3.3'
+            rails: '8.1'
           - ruby: '3.4'
             rails: '7.1'
     runs-on: blacksmith-8vcpu-ubuntu-2404
@@ -281,11 +286,14 @@ jobs:
         rails:
           - '7.1'
           - '8.0'
-        # Only the matrix corners (oldest and newest) run; the cross-combos
-        # rarely surface version-specific failures the corners don't catch.
+          - '8.1'
+        # Only the oldest pair, and Rails 8.0 and 8.1 on the newest Ruby, run. The cross-combos rarely surface
+        # version-specific failures these don't catch.
         exclude:
           - ruby: '3.3'
             rails: '8.0'
+          - ruby: '3.3'
+            rails: '8.1'
           - ruby: '3.4'
             rails: '7.1'
     runs-on: ubuntu-latest

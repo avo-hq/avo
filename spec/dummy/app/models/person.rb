@@ -17,6 +17,7 @@ class Person < ApplicationRecord
   has_many :spouses, foreign_key: :person_id, inverse_of: :person
   has_many :relatives, foreign_key: :person_id, class_name: "Person", inverse_of: :person
   has_many :peoples, foreign_key: :person_id, class_name: "Person", inverse_of: :person
+  has_one_attached :photo
 
   def link
     "<a href='https://avohq.io'>#{name}</a>"

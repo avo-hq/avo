@@ -458,7 +458,7 @@ RSpec.describe "Media library edit", type: :request do
         .and_wrap_original { |original| original.call.without(Avo::Resources::Person) }
       shown, hidden = %w[Public Private].map do |name|
         create_blob(filename: "#{name}.txt").tap do |blob|
-          ActiveStorage::Attachment.create!(name: "photo", record: Sibling.create!(name: name), blob: blob)
+          Sibling.create!(name: name).photo.attach(blob)
         end
       end
 
