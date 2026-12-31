@@ -936,6 +936,7 @@ DEPENDENCIES
   money-rails (~> 1.12)
   net-smtp
   openssl
+  pagy (< 43.9)
   parallel_tests
   pg (>= 0.18, < 2.0)
   pluggy!
@@ -958,7 +959,7 @@ DEPENDENCIES
   ruby-vips
   rubycritic
   selenium-webdriver
-  simplecov
+  simplecov (< 1.4)
   simplecov-cobertura
   simplecov-lcov
   solargraph

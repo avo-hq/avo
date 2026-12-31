@@ -740,8 +740,7 @@ GEM
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
     sexp_processor (4.17.6)
-    simplecov (1.4.0)
-      prism (>= 1.5, < 3)
+    simplecov (1.3.3)
     simplecov-cobertura (4.0.0)
       rexml
       simplecov (~> 1.0)
@@ -930,6 +929,7 @@ DEPENDENCIES
   money-rails (~> 1.12)
   net-smtp
   openssl
+  pagy
   parallel_tests
   pg (>= 0.18, < 2.0)
   pluggy!
@@ -952,7 +952,7 @@ DEPENDENCIES
   ruby-vips
   rubycritic
   selenium-webdriver
-  simplecov
+  simplecov (< 1.4)
   simplecov-cobertura
   simplecov-lcov
   solargraph
