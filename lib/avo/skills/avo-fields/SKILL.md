@@ -132,6 +132,7 @@ For anything relationship-shaped ("show the user's posts", "attach an author") u
 - **On Show** the value is clipped to a short, faded preview with a `More content` link that expands it and a `Less content` link that collapses it back. Pass `always_show: true` to render the full value instead. `code` and `easy_mde` joined this in Avo **4.1.10** — before that they rendered in full.
 - **On forms** the editor sits in a viewport that opens 20rem tall, scrolls its overflow, and can be dragged taller or shorter by its bottom-end handle. The height is remembered in the browser's local storage per mount path, resource/action and field. Change the two heights globally by defining `--avo-resizable-editor-default-height` and `--avo-resizable-editor-min-height` on `:root` in a stylesheet registered with Avo's asset manager — there is no per-field option.
 - Since **4.1.10** the `code` field's `height:` option applies on Show only; on forms the resizable viewport wins.
+- `code` wraps long lines by default. Pass `line_wrapping: false` to keep each line on one row (avo 4.5.28+; before that `false` still wrapped).
 
 Which one to reach for: `rhino` for HTML rich text (or `lexxy` on Rails >= 8.0.2), `trix` for a zero-dependency default, `markdown` (Marksmith) for markdown, `code` for source. `tip_tap` is deprecated in favor of `rhino`.
 
