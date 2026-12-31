@@ -100,6 +100,11 @@ Guards:
 - Assert slug uniqueness within the set at boot; raise and point the author at `self.param` on conflict.
 - During a transition, also accept the legacy value so bookmarked URLs keep working (`scope.param == p || scope.name == p`); drop the fallback a version later.
 
+## Comments
+
+- **Comments explain why, never what.** A comment earns its place only when it carries something the code cannot: the reason behind a non-obvious choice, the constraint or bug that forced it, the tradeoff taken, a link to the issue. If the code needs a comment to be understood, rename or simplify it first.
+- **Comments wrap at 120 and aim for one or two lines** (file header excepted). Reflow anything wrapped at 80. A third or fourth line is fine when cutting it would lose a why: a security reason, an ordering trap, a constraint from another gem. Anything longer goes in the commit message.
+
 ## Telemetry
 
 **What we collect is listed in [Avo telemetry: what we collect](https://linear.app/avo-hq/document/avo-telemetry-what-we-collect-28974df26d42) on Linear.** Add a metric there before adding it to the collector, and keep the list out of this repo.
