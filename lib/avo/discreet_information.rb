@@ -41,15 +41,13 @@ class Avo::DiscreetInformation
     return if record.created_at.blank? && record.updated_at.blank?
 
     time_format = "%Y-%m-%d %H:%M:%S"
-    created_at = record.created_at.strftime(time_format)
-    updated_at = record.updated_at.strftime(time_format)
 
     created_at_tag = if record.created_at.present?
-      I18n.t("avo.created_at_timestamp", created_at:)
+      I18n.t("avo.created_at_timestamp", created_at: record.created_at.strftime(time_format))
     end
 
     updated_at_tag = if record.updated_at.present?
-      I18n.t("avo.updated_at_timestamp", updated_at:)
+      I18n.t("avo.updated_at_timestamp", updated_at: record.updated_at.strftime(time_format))
     end
     {
       title: tag.div(safe_join([created_at_tag, updated_at_tag].compact, tag.br), style: "text-align: right;"),
