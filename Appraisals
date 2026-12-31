@@ -13,11 +13,8 @@
       # lexxy requires rails >= 8.0.2
       remove_gem "avo-lexxy_field" if rails_version == "7.1"
 
-      if rails_version == "8.0" && ruby_version == "3.3.0"
-        gem "view_component", "4.0.0"
-      else
-        gem "view_component", "3.27.0"
-      end
+      # Rails 7.1 keeps view_component 3 under test. Rails 8.0 takes the Gemfile's requirement, so CI runs 4 as well.
+      gem "view_component", "3.27.0" if rails_version == "7.1"
     end
   end
 end
