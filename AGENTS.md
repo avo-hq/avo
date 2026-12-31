@@ -238,14 +238,15 @@ never reached). Do not "fix" `bin/dev` for this.
 ```
 bundle exec standardrb        # Ruby (StandardRB) -- note: .standard.yml sets `fix: true`, so this auto-fixes files
 bundle exec erb_lint --lint-all   # ERB
-yarn eslint app/javascript        # JS -- see caveat below
+yarn lint:js                  # JS -- see caveat below
 ```
-The JS lint config (`.eslintrc.json`) is the legacy eslintrc format and only works
-with old ESLint. `package.json` pins ESLint v9, which (a) defaults to flat config
-and (b) is incompatible with the `sort-imports-es6-autofix` plugin, so
-`yarn eslint app/javascript` fails locally out of the box. CI works around this by
-installing `eslint@6.8.0` (plus matching plugins) at job time before linting
-(see `.github/workflows/lint.yml`). Do not "fix" this by changing the pinned version.
+The JS lint config (`.eslintrc.json`) is the legacy eslintrc format. `package.json` pins
+ESLint v9, which defaults to flat config, so `yarn lint:js` sets
+`ESLINT_USE_FLAT_CONFIG=false`. A bare `yarn eslint app/javascript` stops at "couldn't
+find an eslint.config file". ESLint 10 drops eslintrc, so the config moves to flat config
+before that bump. CI does not lint JavaScript: the `runner / eslint` job in
+`.github/workflows/lint.yml` is skipped on every run, because its `if` reads
+`github.env.file_exists`, which nothing sets. Do not "fix" this by changing the pinned version.
 
 ### Tests
 Tests run against `RAILS_ENV=test` with `AVO_LICENSE_KEY=license_123` (see "The license key" above for
