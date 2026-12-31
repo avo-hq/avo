@@ -35,6 +35,10 @@ categories:
       - 'dependencies'
       - 'depfu'
 change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+# GitHub credits a PR to "ghost" once its author's account or app is deleted, so that line carries no handle.
+replacers:
+  - search: ' @ghost (#'
+    replace: ' (#'
 version-resolver:
   major:
     labels:
