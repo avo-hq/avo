@@ -49,8 +49,8 @@ nn:
     failed_to_load: Lasting feila
     'false': Falsk
     file:
-      one: file
-      other: files
+      one: fil
+      other: filer
     filter_by: Filtrer etter
     filters: Filter
     go_back: Gå tilbake

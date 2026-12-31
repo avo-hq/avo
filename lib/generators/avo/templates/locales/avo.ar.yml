@@ -58,7 +58,7 @@ ar:
       one: ملف
       other: ملفات
       two: ملفات
-      zero:
+      zero: ملفات
     filter_by: تصفية حسب
     filters: مرشحات
     go_back: العودة للخلف

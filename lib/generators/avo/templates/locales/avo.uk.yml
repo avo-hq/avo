@@ -72,7 +72,7 @@ uk:
     more_content: Більше вмісту
     more_records_available: Є більше доступних записів.
     nested:
-      add_new_item: Add new %{item}
+      add_new_item: Додати %{item}
     new: новий
     next_page: Наступна сторінка
     no_cancel: Ні, скасувати

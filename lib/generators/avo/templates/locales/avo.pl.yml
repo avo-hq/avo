@@ -130,6 +130,8 @@ pl:
     was_successfully_created: został pomyślnie utworzony
     was_successfully_updated: został pomyślnie zaktualizowany
     x_items_more:
+      few: "%{count} inne elementy"
+      many: "%{count} innych elementów"
       one: jeszcze jeden element
       other: "%{count} innych elementów"
       zero: brak innych elementów
