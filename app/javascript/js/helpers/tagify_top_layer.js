@@ -47,8 +47,7 @@ function anchorDropdownToInput(tagify, ddHeight) {
   const placeAbove = dropdown.getAttribute('placement') === 'top'
   const top = placeAbove ? anchor.top - height : anchor.bottom
 
-  // The dropdown is absolute inside the fixed, inset:0 modal, so viewport
-  // coordinates map straight onto it.
+  // The dropdown is absolute inside the fixed, inset:0 modal, so viewport coordinates map straight onto it.
   dropdown.style.top = `${Math.round(top)}px`
   dropdown.style.left = `${Math.round(anchor.left)}px`
 }

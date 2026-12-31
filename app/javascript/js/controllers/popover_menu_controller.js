@@ -55,8 +55,7 @@ export default class extends Controller {
   onToggle(event) {
     if (event.newState !== 'open') return
 
-    // Each open starts unfiltered — a leftover query from the last visit would
-    // silently hide items.
+    // Each open starts unfiltered: a leftover query from the last visit would silently hide items.
     if (this.hasSearchInputTarget) this.resetFilter()
 
     // requestAnimationFrame ensures the popover is fully rendered before we focus.
@@ -71,8 +70,7 @@ export default class extends Controller {
       const items = this.focusableItems
       if (items.length === 0) return
 
-      // Focus the active item if present (e.g. current per-page selection),
-      // otherwise fall back to the first item.
+      // Focus the active item if present (e.g. current per-page selection), otherwise fall back to the first item.
       const active = items.find((el) => el.classList.contains('dropdown-menu__item--active'))
       ;(active || items[0]).focus()
     })

@@ -81,8 +81,7 @@ export default class extends Controller {
       return
     }
 
-    // Keep the (now stale) row on screen just long enough to animate it out,
-    // then rebuild the list to re-sync indices.
+    // Keep the (now stale) row on screen just long enough to animate it out, then rebuild the list to re-sync indices.
     row.classList.add('key-value__row--leaving')
     row.addEventListener('animationend', () => this.updateKeyValueComponent(), { once: true })
   }
