@@ -130,6 +130,8 @@ ru:
     was_successfully_created: успешно создана
     was_successfully_updated: успешно обновлена
     x_items_more:
+      few: ещё %{count} элемента
+      many: ещё %{count} элементов
       one: ещё один элемент
       other: "%{count} других элементов"
       zero: нет других элементов
