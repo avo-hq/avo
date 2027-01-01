@@ -10,6 +10,13 @@ module Generators
 
       source_root File.expand_path("templates", __dir__)
 
+      # Attribute types the model generator takes that are not column types
+      ARG_TYPES_MAPPING = {
+        attachment: {field: "file"},
+        attachments: {field: "files"},
+        rich_text: {field: "trix"}
+      }.freeze
+
       namespace "avo:resource"
 
       class_option "model-class",
@@ -311,8 +318,10 @@ module Generators
         def generate_fields_from_args
           @args.each do |arg|
             name, type = arg.split(":")
+            # The model generator also takes a size, as in `decimal{10,2}`
+            type = type.to_s.sub(/\{[\d,\s]*\}\z/, "")
             type = "string" if type.blank?
-            fields[name] = field(name, type.to_sym)
+            fields[name] = ARG_TYPES_MAPPING[type.to_sym] || field(name, type.to_sym)
           end
 
           generated_fields_template

@@ -47,6 +47,30 @@ RSpec.feature "resource generator", type: :feature do
     end
   end
 
+  context "when the model generator passes attribute types" do
+    it "maps sized, attachment and rich text types to their fields" do
+      files = [
+        Rails.root.join("app", "avo", "resources", "gadget.rb"),
+        Rails.root.join("app", "controllers", "avo", "gadgets_controller.rb")
+      ]
+
+      # `rails g model` hands its arguments over through this generator
+      Rails::Generators.invoke(
+        "rails:avo_resource",
+        ["gadget", "price:decimal{10,2}", "label:string{40}", "cover_file:attachment", "scans:attachments", "story:rich_text", "-q", "-s"],
+        {destination_root: Rails.root}
+      )
+
+      resource = files.first.read
+      expect(resource).to include(
+        "field :price, as: :number", "field :label, as: :text", "field :cover_file, as: :file",
+        "field :scans, as: :files", "field :story, as: :trix"
+      )
+    ensure
+      files.each { |file| FileUtils.rm_f(file) }
+    end
+  end
+
   context "when generating resources with polymorphic associations" do
     it "generates commented polymorphic fields" do
       files = [
