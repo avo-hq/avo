@@ -23,7 +23,7 @@ metadata:
 Avo is a **Ruby on Rails engine** that runs isolated and side-by-side with the host app. The moment you write custom Ruby that executes *inside* Avo — a computed field, an action's `handle`, a controller override, a breadcrumb, a menu block, a card — you're on the engine's turf, and a handful of primitives govern how that code sees routes, request state, and app helpers. This skill owns those primitives:
 
 - **Path helpers** — `avo.` vs `main_app.` prefixes for isolated engine routing.
-- **`Avo::Current`** — per-request state (`user`, `params`, `request`, `context`, `view_context`, `locale`, `tenant`).
+- **`Avo::Current`** — per-request state (`user`, `params`, `request`, `context`, `view_context`, `locale`, `interface`, `tenant`).
 - **`Avo::ExecutionContext`** — how your blocks receive `record` / `resource` / `view` / `current_user` and delegate to the view.
 - **Reserved model names** — names that collide with Avo's internal controllers/routes, and the escape hatches.
 - **`Avo::Services::EncryptionService`** — encrypt/decrypt values passed through params.
@@ -93,6 +93,7 @@ Inside an `ExecutionContext` block (fields, actions, most DSL lambdas) `main_app
 | `Avo::Current.context` | The `context` hash you configured in the initializer, evaluated in `Avo::ApplicationController`. |
 | `Avo::Current.view_context` | An `ActionView` context — call any helper/variable available in your partials, e.g. `Avo::Current.view_context.link_to "Avo", "https://avohq.io"`. |
 | `Avo::Current.locale` | The app locale for the request. |
+| `Avo::Current.interface` | The surface the request came through: `:ui` (the panel, and the default), `:api` (avo-api and the CLI), `:ai` (avo-ai), `:mcp` (avo-mcp_server). Read it in a `visible:` block, a `self.search` block or anywhere else to answer differently per surface. |
 | `Avo::Current.tenant` / `Avo::Current.tenant_id` | **Writable.** Avo leaves these for you to set — assign the current tenant early (e.g. in an `Avo::ApplicationController` override) and read it back later in the request. |
 
 ```ruby
