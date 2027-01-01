@@ -8,8 +8,8 @@ import { toggleHidden } from '../helpers/toggle_hidden'
 // The controller is attached to the `<turbo-frame>` element itself, so
 // `this.element` is the frame.
 //
-// We deliberately do NOT set `loading="lazy"`, so neither Turbo's lazy
-// auto-fetch nor the #886 strip handler touches this frame.
+// We deliberately do NOT set `loading="lazy"`, so Turbo's lazy auto-fetch
+// never touches this frame.
 //
 // Auto-load memory: when the frame is configured with a window
 // (`auto_load_for`), a successful load writes a short-lived cookie. The SERVER
