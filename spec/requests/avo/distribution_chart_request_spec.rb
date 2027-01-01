@@ -46,4 +46,12 @@ RSpec.describe "Distribution chart", type: :request do
     dot = Nokogiri::HTML(response.body).at_css("#status-summary li .rounded-full")
     expect(dot["style"]).to eq "background-color: var(--chart-color-1, #{Avo.configuration.appearance.chart_colors.first})"
   end
+
+  it "is not found for a resource that does not exist" do
+    get "/admin/summary/nope", params: {field_id: "status"}
+    expect(response).to have_http_status(:not_found)
+
+    get "/admin/nope/status/distribution_chart"
+    expect(response).to have_http_status(:not_found)
+  end
 end

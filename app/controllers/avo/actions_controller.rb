@@ -2,6 +2,9 @@ module Avo
   class ActionsController < Avo::ApplicationController
     include Avo::Concerns::AssociationQueryScope
 
+    # A page rendered before `secret_key_base` changed. Going on without the value would change what the action does.
+    rescue_from(ActiveSupport::MessageEncryptor::InvalidMessage) { head :bad_request }
+
     before_action :set_resource_name, :set_resource
     before_action :set_query, :set_record, :set_parent, :set_action, :verify_authorization, only: [:show, :handle]
     before_action :set_fields, only: :handle
