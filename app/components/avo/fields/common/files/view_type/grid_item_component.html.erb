@@ -23,7 +23,7 @@
       <span class="text-content-secondary mt-1 text-sm truncate" title="<%= file.filename %>"><%= file.filename %></span>
     <% end %>
   </div>
-  <div class="flex space-x-2 rtl:space-x-reverse">
+  <div class="flex space-x-2">
     <%= render Avo::Fields::Common::Files::ControlsComponent.new(field: @field, file: file, resource: @resource) %>
   </div>
 </div>

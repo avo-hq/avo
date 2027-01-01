@@ -6,7 +6,7 @@
         <ul class="col-span-5 overflow-y-auto pe-4" style="max-height: <%= chart_height %>" id="<%= @field_id %>-summary">
           <% @values_summary.each_with_index do |(key, value), index| %>
             <li class="grid grid-cols-6 items-center gap-3 text-sm font-semibold text-(--color-content-secondary) uppercase">
-              <div class="col-span-5 flex items-center space-x-1 truncate rtl:space-x-reverse">
+              <div class="col-span-5 flex items-center space-x-1 truncate">
                 <%= tag.div class: "inline-block size-3 rounded-full", style: "background-color: #{chart_color(index)}" %>
                 <span><%= key %></span>
               </div>

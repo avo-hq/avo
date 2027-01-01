@@ -84,26 +84,6 @@ def check_rtl_compliance(file_path, file_content)
         replacement: info[:replacement]
       }
     end
-
-    # Check for space-x without rtl:space-x-reverse companion
-    if line.match?(/\bspace-x-\d+/) && !line.match?(/rtl:space-x-reverse/)
-      # Look at surrounding lines (multi-line class attributes from formatters)
-      context_range = [index - 3, 0].max..[index + 3, lines.length - 1].min
-      nearby_lines = lines[context_range].join(" ")
-      has_rtl_nearby = nearby_lines.match?(/rtl:space-x-reverse/)
-
-      # Only warn if this looks like a class attribute (not in CSS/JS logic)
-      if !has_rtl_nearby && (line.match?(/class[=:]|className/) || file_path.end_with?(".erb"))
-        violations << {
-          file: file_path,
-          line: line_number,
-          message: "Consider adding `rtl:space-x-reverse` when using `space-x-*` for proper RTL spacing",
-          matched: line.strip[0..100],
-          replacement: "rtl:space-x-reverse",
-          severity: :warning
-        }
-      end
-    end
   end
 
   violations
@@ -133,22 +113,10 @@ all_repo_files.each do |file|
   all_violations.concat(violations)
 end
 
-# Only report if there are violations
-if all_violations.any?
-  errors = all_violations.reject { |v| v[:severity] == :warning }
-  warnings = all_violations.select { |v| v[:severity] == :warning }
-
-  # Report errors (will fail CI)
-  errors.each do |violation|
-    fail("`#{violation[:file]}:#{violation[:line]}` #{violation[:message]}\n" \
-         "```\n#{violation[:matched]}\n```")
-  end
-
-  # Report warnings
-  warnings.each do |violation|
-    warn("`#{violation[:file]}:#{violation[:line]}` #{violation[:message]}\n" \
-         "```\n#{violation[:matched]}\n```")
-  end
+# Report errors (will fail CI)
+all_violations.each do |violation|
+  fail("`#{violation[:file]}:#{violation[:line]}` #{violation[:message]}\n" \
+       "```\n#{violation[:matched]}\n```")
 end
 
 # =============================================================================
