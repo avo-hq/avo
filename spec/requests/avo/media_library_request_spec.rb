@@ -32,6 +32,14 @@ RSpec.describe "Media library", type: :request do
     expect(response.body).to include("Post ##{gone.id}", "RemovedModel ##{removed.id}")
   end
 
+  it "renders a file in another locale with its own labels" do
+    get "/admin/media-library/#{create_blob.id}", params: {force_locale: "fr"}
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t("avo.download", locale: :fr))
+    expect(response.body).not_to include("Media Library")
+  end
+
   describe "with an authorization client" do
     let(:other_user) { create :user }
     let(:own_post) { create :post, user: admin_user, name: "Mine" }
