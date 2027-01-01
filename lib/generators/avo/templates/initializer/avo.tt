@@ -45,6 +45,20 @@ Avo.configure do |config|
   config.authorization_client = nil
   # config.explicit_authorization = true
 
+  # To keep admin policies separate, install avo-authorization and set the client
+  # above to :pundit. Define Avo::PostPolicy in app/policies/avo/post_policy.rb
+  # and a fallback Avo::DefaultPolicy in app/policies/avo/default_policy.rb.
+  # Put this in app/avo/base_resource.rb, not here. Avo can check permissions
+  # before creating a resource instance, so override the class method:
+  #
+  #   class Avo::BaseResource < Avo::Resources::Base
+  #     def self.authorization_policy
+  #       super || "Avo::#{model_class}Policy".safe_constantize || Avo::DefaultPolicy
+  #     end
+  #   end
+  #
+  # A resource can still set self.authorization_policy = Avo::CustomPolicy.
+
   ## == Localization ==
   # config.locale = nil # nil follows I18n.default_locale; set a locale the app enables, e.g. :en
 
