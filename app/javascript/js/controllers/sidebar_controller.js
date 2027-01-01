@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import Cookies from 'js-cookie'
+import elementProperties from '../helpers/element_properties'
 import { matches } from '../hotkeys'
 
 // Detect whether an element is in view inside a parent element.
@@ -27,6 +28,13 @@ function scrollSidebarMenuItemIntoView() {
 }
 
 export default class extends Controller {
+  static blessings = [elementProperties]
+
+  static elements = {
+    scrollArea: '.avo-sidebar .mac-styled-scrollbar',
+    toggleButton: '[data-sidebar-toggle-icon]',
+  }
+
   static targets = ['sidebar', 'mobileSidebar', 'mainArea']
 
   static values = {
@@ -58,7 +66,7 @@ export default class extends Controller {
 
     // Restore sidebar scroll position
     if (this.sidebarScrollPosition) {
-      document.querySelector('.avo-sidebar .mac-styled-scrollbar').scrollTo({
+      this.scrollAreaElement.scrollTo({
         top: this.sidebarScrollPosition,
         behavior: 'instant',
       })
@@ -90,7 +98,7 @@ export default class extends Controller {
 
     document.addEventListener('turbo:visit', handler = () => {
       // Remember sidebar scroll position before changing pages.
-      this.sidebarScrollPosition = document.querySelector('.avo-sidebar .mac-styled-scrollbar').scrollTop
+      this.sidebarScrollPosition = this.scrollAreaElement.scrollTop
       // remove event handler after disconnection
       document.removeEventListener('turbo:visit', handler)
     })
@@ -100,12 +108,8 @@ export default class extends Controller {
     scrollSidebarMenuItemIntoView()
   }
 
-  get toggleButtons() {
-    return document.querySelectorAll('[data-sidebar-toggle-icon]')
-  }
-
   setToggleButtonsState(state) {
-    this.toggleButtons.forEach((button) => {
+    this.toggleButtonElements.forEach((button) => {
       button.dataset.sidebarState = state
     })
   }
