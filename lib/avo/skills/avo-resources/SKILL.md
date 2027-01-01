@@ -176,7 +176,7 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-The Index table already preloads what its own cells read, for the records on the page: a `tags` field's association (avo 4.5.27) and a `file` or `files` field's attachments (avo 4.5.28). The options still carry everything Avo cannot see - computed fields, `self.avatar`, `row_options`, custom components - and every other view type, the grid view included.
+The Index table already preloads what its own cells read, for the records on the page: a `tags` field's association (avo 4.5.27) and a `file` or `files` field's attachments (avo 4.5.28). The options still carry everything Avo cannot see - computed fields, `self.avatar`, `row_options`, custom components - and every other view type, the grid view included. One `tags` case is left out on purpose: a tag association ordered on the join table (`acts_as_ordered_taggable_on`) still queries per row, because any preload loses the tag order. `self.includes` loses it too, so list that association only when the order does not matter.
 
 `single_includes` applies only to the one record Show/Edit loads, so list what the parent's own fields read (a computed field walking `line_items: :product`). A `has_many` / HABTM field loads its table in a separate request, as the associated resource's Index: put what that table shows in the **associated** resource's `self.includes`, not the parent's `single_includes` (Bullet flags it there as unused). The exception is a `nested` field on Edit, which renders from the record `single_includes` loaded.
 
