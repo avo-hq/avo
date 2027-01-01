@@ -231,7 +231,7 @@ self.search = {
 6. **The status badge on the sidebar profile widget is amber, not orange.** That is not a license failure — it is a running trial that needs attention, or a license check that failed while the app runs on its last valid answer. The status page shows an **Action needed before <date>** tag below the license name, the date being when access stops. Access continues until the date the status page reports. For a failed check the status page also shows "Failing since", the last successful check and the next attempt, and Avo retries hourly. Fix the cause (key, network, hosts) or set the new key before that date, then press **Refresh license**. For a trial, each case is fixed on https://avohq.io/licenses:
    - No payment method is on file: add one.
    - The subscription behind the trial was cancelled: resume it. A payment method won't help.
-   - An Avo 4 trial runs beside an Avo 3 subscription: press **Migrate to Avo 4** before the trial's end date, or Avo 4 stops working in the app when the trial ends (the Avo 3 license stays active, so the app can move back to Avo 3). A payment method won't help. An older `avo-licensing` shows add-a-payment-method steps for this case; migrating is still the fix.
+   - An Avo 4 trial runs beside an Avo 3 subscription: press **Keep Avo 4** (an older `avo-licensing` calls it **Migrate to Avo 4**) before the trial's end date, or Avo 4 stops working in the app when the trial ends (the Avo 3 license stays active, so the app can move back to Avo 3). A payment method won't help. Some versions show add-a-payment-method steps for this case instead; keeping Avo 4 is still the fix.
 
    For a trial, press **Refresh license** on the status page afterwards, since Avo caches the license response between checks.
 
