@@ -39,4 +39,17 @@ RSpec.describe "Header control titles", type: :request do
     expect(tooltip_of("a[data-target='attach']")).to eq ["Attach a post", "tooltip", "Attach a post"]
     expect(tooltip_of("a[data-target='create']")).to eq ["Write a post", "tooltip", "Write a post"]
   end
+
+  it "shows the title set on the back, edit and delete buttons as their tooltip and accessible name", :aggregate_failures do
+    allow_any_instance_of(Avo::Resources::Fish).to receive(:render_show_controls).and_return([
+      Avo::Resources::Controls::BackButton.new(title: "Back to fish"),
+      Avo::Resources::Controls::EditButton.new(title: "Edit this fish"),
+      Avo::Resources::Controls::DeleteButton.new(title: "Delete this fish")
+    ])
+
+    get "/admin/resources/fish/#{fish.to_param}"
+    expect(tooltip_of("a[data-go-back='true']")).to eq ["Back to fish", "tooltip", "Back to fish"]
+    expect(tooltip_of("a[href*='/fish/#{fish.to_param}/edit']")).to eq ["Edit this fish", "tooltip", "Edit this fish"]
+    expect(tooltip_of("a[data-control='destroy']")).to eq ["Delete this fish", "tooltip", "Delete this fish"]
+  end
 end
