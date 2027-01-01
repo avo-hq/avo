@@ -22,7 +22,7 @@
           form_class: "locale-selector__form",
           form: {data: {turbo: false}},
           class: item_classes(locale),
-          lang: locale,
+          lang: locale.to_s.sub(/\Aua\z/, "uk"),
           data: {filter_text: "#{name_for(locale)} #{locale}"},
           aria: {current: current?(locale) ? "true" : nil} do %>
           <span class="locale-selector__name"><%= name_for(locale) %></span>

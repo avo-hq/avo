@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 
 <!-- ✨ Built with Avo • https://www.avohq.io/ -->
-<html lang="<%= I18n.locale %>" dir="<%= text_direction %>" class="<%= class_names(*html_theme_classes) %>">
+<%# Avo names its Ukrainian locale "ua", but the language tag is "uk" %>
+<html lang="<%= I18n.locale.to_s.sub(/\Aua\z/, "uk") %>" dir="<%= text_direction %>" class="<%= class_names(*html_theme_classes) %>">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="<%= current_scheme.in?(%w[light dark]) ? current_scheme : "light dark" %>">
