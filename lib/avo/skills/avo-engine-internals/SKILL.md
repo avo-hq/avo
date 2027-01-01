@@ -147,6 +147,8 @@ Avo::ExecutionContext.new(
 ).handle
 ```
 
+The modules reach that block and nothing else (avo 4.5.26+), so pass them on every call whose block needs them -- an earlier call elsewhere no longer leaves them behind. The context's own accessors win a name clash: a module that defines `current_user`, `params` or `request` does not replace Avo's, which bites when the module is one of the app's own helpers.
+
 ### Using your app's helpers inside Avo
 
 Three ways, from most to least direct:
