@@ -43,7 +43,7 @@ module Avo
         if value.blank?
           related_record = nil
         else
-          related_class = record.class.reflections[name.to_s.downcase].class_name
+          related_class = record.class.reflections[association_name].class_name
           related_resource = Avo.resource_manager.get_resource_by_model_class(related_class)
           related_record = related_resource.find_record value
         end
