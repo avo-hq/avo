@@ -99,8 +99,13 @@ module Avo
 
         if service.has_method? method
           service.authorize_action(method, raise_exception: false)
+        elsif Avo.configuration.explicit_authorization
+          if Rails.env.development?
+            Avo.logger.warn "[Avo] #{field_resource.class} hides :#{id} because its policy does not define #{method} and explicit authorization is enabled."
+          end
+          false
         else
-          !Avo.configuration.explicit_authorization
+          true
         end
       end
 
