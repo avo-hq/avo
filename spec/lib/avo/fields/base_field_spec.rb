@@ -7,6 +7,18 @@ RSpec.describe Avo::Fields::BaseField, type: :model do
     described_class.new(id, **args).hydrate(resource: product_resource, view: Avo::ViewInquirer.new(:show))
   end
 
+  it "reuses a callable formatter with each field's own value and context" do
+    formatter = Class.new(Avo::Callable) do
+      def call
+        @label ||= "#{field.id}: #{value.downcase}"
+      end
+    end
+    product = Product.new(title: "Notebook", description: "Lined")
+
+    expect(build_field(:title, format_using: formatter).hydrate(record: product).value).to eq "title: notebook"
+    expect(build_field(:description, format_using: formatter).hydrate(record: product).value).to eq "description: lined"
+  end
+
   describe "#visible?" do
     it "runs the formatter once per blank check" do
       calls = 0
